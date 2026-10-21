@@ -1,0 +1,84 @@
+# Architecture
+
+Technical decisions for the project and the reasons behind them.
+Rules Claude Code must follow live in `CLAUDE.md`; this file explains the *why*.
+Update it whenever a decision changes, adding a line to the decision log at the end.
+
+## Overview
+
+A full-stack Next.js app that generates Romanian product descriptions for small online shops.
+All business and AI logic lives in one services layer; the UI (and later the REST API and the MCP server) only call it.
+
+```
+Shop owner        ──→  UI (Next.js pages, server actions)  ──┐
+n8n (later)       ──→  REST API /api/v1 + API keys         ──┼──→  src/server/services/
+Claude (later)    ──→  MCP server                          ──┘           │
+                                                          ┌──────────────┴──────────────┐
+                                                          ↓                             ↓
+                                                 PostgreSQL (Drizzle)          Anthropic API (via ai.ts)
+```
+
+## Stack
+
+| Area | Choice | Why |
+| --- | --- | --- |
+| Framework | Next.js (App Router) + TypeScript | Existing experience; frontend and backend in one repo |
+| Database | PostgreSQL | Standard; pgvector for embeddings in Phase 3 |
+| DB hosting | Local Docker (dev), Neon (production) | Free; same Postgres everywhere, only `DATABASE_URL` differs |
+| ORM | Drizzle | TypeScript schema, SQL-like queries, good pgvector support |
+| Auth | Better Auth (email + password) | TypeScript-first, integrates with Drizzle |
+| AI | Anthropic TypeScript SDK | Official SDK |
+| Validation | Zod | User input and Claude's structured output |
+| Tests | Vitest (unit/integration), Playwright (e2e) | Fast, TypeScript-native |
+| Hosting | Vercel Hobby | Free for a non-commercial portfolio project |
+| CI | GitHub Actions | typecheck + lint + test on every push |
+
+## Folder structure
+
+```
+src/
+  app/                 Next.js pages and route handlers (thin: no business logic)
+  components/          UI components
+  server/
+    services/          ALL business and AI logic
+      ai.ts            the only place that calls the Anthropic SDK
+    db/
+      schema.ts        Drizzle schema
+      index.ts         DB client
+  lib/                 shared helpers, Zod schemas
+scripts/seed.ts        mock data (~200 products)
+tests/e2e/             Playwright tests
+docs/                  roadmap.md, PRD.md, architecture.md
+```
+
+## Key rules
+
+1. **Services layer:** route handlers, server actions, the future API and MCP server only validate input and call a service.
+2. **One AI wrapper:** every Claude call goes through `src/server/services/ai.ts`, so the model can be changed, mocked or logged in one place.
+3. **Validate at the edges:** Zod on all user input and on every structured response from Claude.
+4. **Secrets:** API keys only in `.env.local` (never committed); `.env.example` lists the variable names.
+
+## Environments
+
+| | Database | Claude model | Where it runs |
+| --- | --- | --- | --- |
+| Local dev | Postgres in Docker | Haiku while building, Sonnet to judge quality | your machine |
+| Tests | Postgres in Docker | mocked (no real calls) | your machine, GitHub Actions |
+| Production | Neon | Sonnet | Vercel |
+
+## Testing strategy
+
+- Unit tests next to each service file (`foo.ts` → `foo.test.ts`), Claude always mocked.
+- Playwright e2e test for every user-facing flow.
+- Evals (Phase 2) are the only tests that call the real API; run them manually.
+
+## Open decisions
+
+- Background jobs for bulk generation: Inngest or Trigger.dev (decide in Phase 2).
+- Embedding model details (decide in Phase 3; Voyage AI planned).
+
+## Decision log
+
+| Date | Decision |
+| --- | --- |
+| 2026-10-21 | Stack chosen: Next.js, Drizzle, Better Auth, Neon + local Docker, Vercel |
