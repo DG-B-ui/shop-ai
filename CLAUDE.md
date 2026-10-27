@@ -16,10 +16,14 @@ Check package.json before assuming a dependency exist
 npm run dev          # dev server on http://localhost:3000 (Turbopack)
 npm run build        # production build
 npm run lint         # ESLint (flat config, eslint-config-next core-web-vitals + typescript)
-npx tsc --noEmit     # typecheck (no script yet)
+npm run typecheck    # next typegen && tsc --noEmit
+npm test             # Vitest unit tests, single run
+npm run test:watch   # Vitest in watch mode
+npm run test:e2e     # Playwright e2e tests (starts the dev server itself)
+npx playwright install chromium   # once, before the first e2e run
 ```
 
-No test runner is configured yet. The plan is Vitest with unit tests colocated next to each service (`foo.ts` → `foo.test.ts`) and Playwright e2e tests in `tests/e2e/`.
+Vitest runs unit tests colocated next to the code (`foo.ts` → `foo.test.ts`, matched by `src/**/*.test.ts`; config in `vitest.config.mts`). Playwright runs e2e tests in `tests/e2e/` (`playwright.config.ts`, Chromium only). CI (`.github/workflows/ci.yml`) runs typecheck, lint and unit tests on every push and pull request; e2e is not in CI yet.
 
 ## Next.js version notes
 
