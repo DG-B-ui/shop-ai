@@ -88,3 +88,4 @@ docs/                  roadmap.md, PRD.md, architecture.md
 | --- | --- |
 | 2026-10-21 | Stack chosen: Next.js, Drizzle, Better Auth, Neon + local Docker, Vercel |
 | 2026-10-28 | Product input goes through importers (`src/server/services/importers/`), one per format, mapping to an internal `Product` type; Shopify CSV first. Seed data is a Shopify CSV loaded through the same importer. UI text is Romanian. |
+| 2026-10-28 | Database driver is postgres-js (`postgres`) for both local Docker and Neon, so dev and production use the same code path. Schema changes are committed SQL migrations (`drizzle-kit generate` + `migrate`), never `push`, so every change is reviewed and repeatable. DB integration tests run against a separate `shop_ai_test` database. |
