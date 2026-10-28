@@ -51,7 +51,7 @@ Shopify CSV  ──→  Shopify importer  ──→  Product  ──→  DB, gen
 (later) WooCommerce CSV  ──→  WooCommerce importer  ──┘
 ```
 
-- Importers live in `src/server/importers/`, one file per format, each with its own unit tests and fixture files.
+- Importers are business logic, so they live in the services layer: `src/server/services/importers/`, one file per format (`shopify.ts` + `shopify.test.ts`). Test fixture CSVs go in `src/server/services/importers/__fixtures__/`.
 - Adding a platform = adding one importer. Nothing else changes.
 
 ## 6. Data model
@@ -61,9 +61,13 @@ Shopify CSV  ──→  Shopify importer  ──→  Product  ──→  DB, gen
 | `users` | from Better Auth | |
 | `shops` | `id`, `ownerId` (unique), `name` | 1:1 with user now; the table makes several shops per user possible later |
 | `products` | `id`, `shopId`, `handle`, `name`, `currentDescription`, `brand`, `category`, `tags`, `sku`, `price`, `imageUrl`, `source`, `raw` | `handle` unique per shop; `source` = `"shopify-csv"`; `raw` = original row(s) as JSON |
-| `generations` | `id`, `productId`, `status`, `descriptionHtml`, `seoTitle`, `seoDescription`, `model`, `inputTokens`, `outputTokens`, `createdAt`, `approvedAt` | `status`: `draft` / `approved` / `rejected`; several per product (history), at most one `approved` |
+| `generations` | `id`, `productId`, `status`, `descriptionHtml`, `seoTitle`, `seoDescription`, `model`, `inputTokens`, `outputTokens`, `createdAt`, `approvedAt` | `status`: `draft` / `approved`; several per product (history), at most one `approved` |
 
-Product status shown in the UI is derived: **no description** (no generations), **draft** (latest is draft), **approved**.
+Rules:
+
+- Approving a generation sets it to `approved` and moves the previously approved one (if any) back to `draft`. Regenerating never changes the approved one.
+- Product status in the UI is derived: **no description** (no generations), **draft** (generations exist, none approved), **approved** (one approved).
+- If an approved product also has a draft newer than the approved one, the list shows **approved** with a "new draft" badge. Export always uses the approved generation.
 
 ## 7. Shopify CSV import
 
@@ -75,6 +79,7 @@ Rules:
 - Rows without a `Handle` are rejected with a row-level error.
 - Importing a `Handle` that already exists in the shop updates that product instead of duplicating it.
 - UTF-8, Romanian diacritics preserved. Limits: 5 MB and 1,000 products per file.
+- Validation with Zod: the upload (file type, size) and every parsed row, before anything is saved. A row that fails becomes a row error; the rest still import.
 - Before saving, the owner sees a preview: number of products found and a list of row errors.
 
 ## 8. User flows
@@ -83,10 +88,10 @@ Rules:
 2. **Upload**: choose a CSV → preview → confirm import.
 3. **Product list**: name, image thumbnail, status; filter by status.
 4. **Product page**: original data and photo on one side; on the other, the **Generează** button. The description streams in as it is written; SEO title and description appear when it finishes.
-5. **Review**: edit any field, then **Aprobă**, or **Regenerează** for a new draft (previous drafts stay in history).
+5. **Review**: edit any field, then **Aprobă**, or **Regenerează** for a new draft. Previous generations stay in a history list on the product page; any of them can be approved.
 6. **Export**: download approved products as a Shopify CSV with `Handle`, `Title`, `Body (HTML)`, `SEO Title`, `SEO Description`, ready to import into Shopify with the "overwrite existing products" option.
 
-The interface is in Romanian.
+The interface is in Romanian (all user-facing text).
 
 ## 9. Generation
 
@@ -113,8 +118,14 @@ The interface is in Romanian.
 ## 10. Testing
 
 - **Unit (Vitest):** Shopify importer against fixture CSVs (variants, missing handle, diacritics); generation service with the SDK mocked; Zod output validation.
-- **E2E (Playwright):** login → upload → generate → approve → export, with a fake AI response so tests cost nothing.
-- **Seed data:** about 200 mock products as a Shopify CSV in `fixtures/`, mixing English descriptions, poor Romanian, and empty ones.
+- **E2E (Playwright):** one test per user-facing flow, with a fake AI response so tests cost nothing:
+  - sign up, log in, log out
+  - upload: preview with row errors, then confirm import
+  - product list: filter by status, "new draft" badge
+  - generate, edit, approve
+  - regenerate, history, approve an older generation
+  - export of approved products
+- **Seed data:** `scripts/seed.ts` imports `scripts/data/seed-products.csv` (about 200 mock products in Shopify format) **through the Shopify importer**, so seeding also exercises the importer. The CSV mixes English descriptions, poor Romanian, empty descriptions and products with variants.
 
 ## 11. Open questions
 

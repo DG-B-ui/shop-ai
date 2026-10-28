@@ -42,11 +42,16 @@ src/
   server/
     services/          ALL business and AI logic
       ai.ts            the only place that calls the Anthropic SDK
+      importers/       one importer per input format → internal Product type
+        __fixtures__/  sample CSVs for importer tests
     db/
       schema.ts        Drizzle schema
       index.ts         DB client
   lib/                 shared helpers, Zod schemas
-scripts/seed.ts        mock data (~200 products)
+scripts/
+  seed.ts              imports data/seed-products.csv through the Shopify importer
+  data/
+    seed-products.csv  ~200 mock products in Shopify CSV format
 tests/e2e/             Playwright tests
 docs/                  roadmap.md, PRD.md, architecture.md
 ```
@@ -82,3 +87,4 @@ docs/                  roadmap.md, PRD.md, architecture.md
 | Date | Decision |
 | --- | --- |
 | 2026-10-21 | Stack chosen: Next.js, Drizzle, Better Auth, Neon + local Docker, Vercel |
+| 2026-10-28 | Product input goes through importers (`src/server/services/importers/`), one per format, mapping to an internal `Product` type; Shopify CSV first. Seed data is a Shopify CSV loaded through the same importer. UI text is Romanian. |
