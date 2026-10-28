@@ -8,7 +8,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 shop-ai generates Romanian, SEO-friendly product descriptions for small online shops (later: product-search chatbot, Shopify sync, MCP server, review analysis). It is a portfolio project built in phases; see `docs/roadmap.md` for the phase plan and `docs/architecture.md` for the reasoning behind technical decisions. When a decision changes, update `docs/architecture.md` and add a row to its decision log.
 
-Check package.json before assuming a dependency exist
+Check `package.json` before assuming a dependency exists.
 
 ## Commands
 
@@ -43,7 +43,7 @@ All business and AI logic lives once in `src/server/services/`. The UI (pages, s
 4. **Secrets** only in `.env.local`; `.env.example` lists the variable names.
 5. **Tests never call the real Claude API**; it is always mocked. Only the evals (Phase 2) hit the real API, and they run manually.
 
-Planned layout: `src/components/` (UI), `src/server/db/schema.ts` + `index.ts` (Drizzle schema and client), `src/lib/` (shared helpers, Zod schemas), `scripts/seed.ts` (~200 mock products).
+Planned layout: `src/components/` (UI), `src/server/db/schema.ts` + `index.ts` (Drizzle schema and client), `src/server/services/importers/` (one importer per input format, mapping it to the internal `Product` type; test fixtures in `__fixtures__/`), `src/lib/` (shared helpers, Zod schemas), `scripts/seed.ts` (imports `scripts/data/seed-products.csv` through the Shopify importer).
 
 ## Environments
 
@@ -58,7 +58,7 @@ Only `DATABASE_URL` differs between the local and production databases.
 ## Working conventions
 
 - One branch per feature, small frequent commits.
-- Generated descriptions and some tool names are Romanian (e.g. `cauta_produse`, `genereaza_descriere`); code and docs are in English.
+- Romanian: generated descriptions, all user-facing UI text, and some tool names (e.g. `cauta_produse`, `genereaza_descriere`). Code, comments, docs and identifiers are in English.
 
 ## Workflow (test-driven)
 
