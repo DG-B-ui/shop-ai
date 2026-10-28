@@ -21,9 +21,17 @@ npm test             # Vitest unit tests, single run
 npm run test:watch   # Vitest in watch mode
 npm run test:e2e     # Playwright e2e tests (starts the dev server itself)
 npx playwright install chromium   # once, before the first e2e run
+
+docker compose up -d # local Postgres (pgvector/pgvector:pg17) with databases shop_ai and shop_ai_test
+npm run db:generate  # generate a SQL migration in drizzle/ from src/server/db/schema.ts (commit it)
+npm run db:migrate   # apply migrations to DATABASE_URL (from .env.local)
+npm run db:studio    # Drizzle Studio
+npm run test:db      # DB integration tests (*.db.test.ts) against shop_ai_test; needs Docker
 ```
 
-Vitest runs unit tests colocated next to the code (`foo.ts` → `foo.test.ts`, matched by `src/**/*.test.ts`; config in `vitest.config.mts`). Playwright runs e2e tests in `tests/e2e/` (`playwright.config.ts`, Chromium only). CI (`.github/workflows/ci.yml`) runs typecheck, lint and unit tests on every push and pull request; e2e is not in CI yet.
+Vitest runs unit tests colocated next to the code (`foo.ts` → `foo.test.ts`, matched by `src/**/*.test.ts`; config in `vitest.config.mts`). Playwright runs e2e tests in `tests/e2e/` (`playwright.config.ts`, Chromium only). CI (`.github/workflows/ci.yml`) runs typecheck, lint, unit tests, migrations and DB tests on every push and pull request; e2e is not in CI yet.
+
+DB integration tests live in `*.db.test.ts` files, are excluded from `npm test`, and run only under `npm run test:db` (`vitest.db.config.mts`). They use the `shop_ai_test` database from the committed `.env.test`, which holds only local Docker credentials. A global setup applies the migrations first (and refuses any database not named `*_test`), every table is truncated before each test, and files run one at a time. Schema changes always go through `db:generate` + committed migrations, never `drizzle-kit push`. The `shop_ai_test` database is created by `docker/initdb/` only when the volume is first created; with an older volume, run `docker compose down -v` once.
 
 ## Next.js version notes
 
