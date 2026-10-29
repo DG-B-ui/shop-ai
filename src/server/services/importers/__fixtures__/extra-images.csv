@@ -1,0 +1,6 @@
+Handle,Title,Body (HTML),Vendor,Type,Tags,Published,Option1 Name,Option1 Value,Variant SKU,Variant Price,Image Src,Image Position
+cana-ceramica,Cană din ceramică,<p>Cană de 350 ml.</p>,Lut & Foc,Căni,ceramică,TRUE,Title,Default Title,CANA-01,45,,
+cana-ceramica,,,,,,,,,,,https://cdn.example.com/cana-1.jpg,1
+cana-ceramica,,,,,,,,,,,https://cdn.example.com/cana-2.jpg,2
+farfurie-adanca,Farfurie adâncă,<p>Farfurie de 22 cm.</p>,Lut & Foc,Farfurii,,TRUE,Title,Default Title,FARF-01,60.5,https://cdn.example.com/farfurie-1.jpg,1
+farfurie-adanca,,,,,,,,,,,https://cdn.example.com/farfurie-2.jpg,2

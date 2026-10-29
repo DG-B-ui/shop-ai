@@ -1,0 +1,8 @@
+Handle,Title,Body (HTML),Vendor,Type,Tags,Published,Option1 Name,Option1 Value,Variant SKU,Variant Price,Image Src,Image Position
+lampa-birou,Lampă de birou,"<h3>Lumină caldă, reglabilă</h3>
+<p>Brațul se rotește la 180°, iar abajurul are un finisaj ""mat"".</p>
+<ul>
+<li>Bec LED, 9 W</li>
+<li>Cablu de 1,5 m</li>
+</ul>",Casa Luminii,Iluminat,"birou, LED",TRUE,Title,Default Title,LAMP-01,159.00,,
+suport-laptop,Suport laptop,<p>Aluminiu.</p>,Casa Luminii,Accesorii,,TRUE,Title,Default Title,SUP-01,99,,
