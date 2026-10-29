@@ -1,0 +1,51 @@
+import { describe, expect, it } from "vitest";
+import { db } from "../db/index";
+import { shops, user } from "../db/schema";
+import { createShopForOwner, getShopForOwner } from "./shops";
+
+// Users are inserted directly, so the Better Auth sign-up hook does not run.
+async function createUser(id = "user-1") {
+  await db
+    .insert(user)
+    .values({ id, name: "Ana Pop", email: `${id}@example.com` });
+  return id;
+}
+
+describe("createShopForOwner", () => {
+  it("creates a shop for the owner with the given name", async () => {
+    const userId = await createUser();
+
+    const shop = await createShopForOwner(userId, "Magazinul Anei");
+
+    expect(shop).toMatchObject({ ownerId: userId, name: "Magazinul Anei" });
+    expect(await db.select().from(shops)).toHaveLength(1);
+  });
+
+  it("is idempotent: a second call returns the existing shop unchanged", async () => {
+    const userId = await createUser();
+
+    const first = await createShopForOwner(userId, "Magazinul Anei");
+    const second = await createShopForOwner(userId, "Alt nume");
+
+    expect(second.id).toBe(first.id);
+    expect(second.name).toBe("Magazinul Anei");
+    expect(await db.select().from(shops)).toHaveLength(1);
+  });
+});
+
+describe("getShopForOwner", () => {
+  it("returns the owner's shop", async () => {
+    const userId = await createUser();
+    const created = await createShopForOwner(userId, "Magazinul Anei");
+
+    const shop = await getShopForOwner(userId);
+
+    expect(shop?.id).toBe(created.id);
+  });
+
+  it("returns null for a user without a shop", async () => {
+    const userId = await createUser();
+
+    expect(await getShopForOwner(userId)).toBeNull();
+  });
+});
