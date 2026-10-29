@@ -1,0 +1,52 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useState, type FormEvent } from "react";
+import { authClient } from "@/lib/auth-client";
+import { authErrorMessage } from "@/lib/auth-errors";
+import { AuthField, submitButtonClass } from "./auth-field";
+
+export function SignInForm() {
+  const router = useRouter();
+  const [error, setError] = useState<string | null>(null);
+  const [pending, setPending] = useState(false);
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    setPending(true);
+    setError(null);
+
+    const { error } = await authClient.signIn.email({
+      email: String(form.get("email")),
+      password: String(form.get("password")),
+    });
+
+    if (error) {
+      setError(authErrorMessage(error.code));
+      setPending(false);
+      return;
+    }
+    router.push("/dashboard");
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+      <AuthField label="Email" name="email" type="email" autoComplete="email" />
+      <AuthField
+        label="Parolă"
+        name="password"
+        type="password"
+        autoComplete="current-password"
+      />
+      {error && (
+        <p role="alert" className="text-sm text-red-600">
+          {error}
+        </p>
+      )}
+      <button type="submit" disabled={pending} className={submitButtonClass}>
+        Intră în cont
+      </button>
+    </form>
+  );
+}
