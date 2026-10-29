@@ -1,0 +1,4 @@
+Handle,Title,Body (HTML),Vendor,Type,Tags,Published,Option1 Name,Option1 Value,Variant SKU,Variant Price,Image Src,Image Position
+sapun-lavanda,Săpun cu lavandă,<p>Săpun natural.</p>,Herbal,Cosmetice,,TRUE,Title,Default Title,SAP-01,19.99,,
+,Produs fără handle,<p>Nu are handle.</p>,Herbal,Cosmetice,,TRUE,Title,Default Title,SAP-02,25,,
+sampon-solid,Șampon solid,<p>Șampon fără ambalaj.</p>,Herbal,Cosmetice,,TRUE,Title,Default Title,SAM-01,32,,

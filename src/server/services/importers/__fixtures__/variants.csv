@@ -1,0 +1,4 @@
+Handle,Title,Body (HTML),Vendor,Type,Tags,Published,Option1 Name,Option1 Value,Variant SKU,Variant Price,Image Src,Image Position
+tricou-bumbac,Tricou din bumbac,<p>Tricou moale din bumbac organic.</p>,Atelier Nord,Tricouri,"bumbac, vară",TRUE,Mărime,S,TRC-S,79.90,https://cdn.example.com/tricou-1.jpg,1
+tricou-bumbac,,,,,,,,M,TRC-M,84.90,,
+tricou-bumbac,,,,,,,,L,TRC-L,89.90,,
