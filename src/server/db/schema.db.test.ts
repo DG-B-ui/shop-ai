@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { db } from "./index";
 import {
-  generations,
+  productDescriptions,
   products,
   shops,
   type NewProductRow,
@@ -34,16 +34,20 @@ async function createProduct(shopId: string, handle = "cana-ceramica") {
   return product;
 }
 
-function generationValues(
+function descriptionValues(
   productId: string,
+  version: number,
   status: "draft" | "approved" = "draft",
 ) {
   return {
     productId,
     status,
-    descriptionHtml: "<p>Descriere</p>",
-    seoTitle: "Titlu SEO",
-    seoDescription: "Descriere SEO",
+    version,
+    title: "Titlu SEO",
+    shortDescription: "Descriere scurtă",
+    longDescription: "<p>Descriere</p>",
+    bullets: ["Primul", "Al doilea", "Al treilea"],
+    metaDescription: "Descriere SEO",
     model: "claude-haiku-5-5",
     inputTokens: 100,
     outputTokens: 200,
@@ -80,39 +84,51 @@ describe("products", () => {
   });
 });
 
-describe("generations", () => {
-  it("allows at most one approved generation per product", async () => {
+describe("product_descriptions", () => {
+  it("allows at most one approved description per product", async () => {
     const shop = await createShop();
     const product = await createProduct(shop.id);
-    await db.insert(generations).values(generationValues(product.id, "approved"));
+    await db.insert(productDescriptions).values(descriptionValues(product.id, 1, "approved"));
 
     await expectUniqueViolation(
-      db.insert(generations).values(generationValues(product.id, "approved")),
+      db.insert(productDescriptions).values(descriptionValues(product.id, 2, "approved")),
     );
 
     await db
-      .insert(generations)
-      .values([generationValues(product.id), generationValues(product.id)]);
+      .insert(productDescriptions)
+      .values([descriptionValues(product.id, 3), descriptionValues(product.id, 4)]);
     const rows = await db
       .select()
-      .from(generations)
-      .where(eq(generations.productId, product.id));
+      .from(productDescriptions)
+      .where(eq(productDescriptions.productId, product.id));
     expect(rows).toHaveLength(3);
+  });
+
+  it("rejects a duplicate version for the same product", async () => {
+    const shop = await createShop();
+    const product = await createProduct(shop.id);
+    const other = await createProduct(shop.id, "farfurie");
+    await db.insert(productDescriptions).values(descriptionValues(product.id, 1));
+
+    await expectUniqueViolation(
+      db.insert(productDescriptions).values(descriptionValues(product.id, 1)),
+    );
+    await db.insert(productDescriptions).values(descriptionValues(other.id, 1));
   });
 
   it("are deleted together with their product", async () => {
     const shop = await createShop();
     const product = await createProduct(shop.id);
     await db
-      .insert(generations)
-      .values([generationValues(product.id), generationValues(product.id)]);
+      .insert(productDescriptions)
+      .values([descriptionValues(product.id, 1), descriptionValues(product.id, 2)]);
 
     await db.delete(products).where(eq(products.id, product.id));
 
     const rows = await db
       .select()
-      .from(generations)
-      .where(eq(generations.productId, product.id));
+      .from(productDescriptions)
+      .where(eq(productDescriptions.productId, product.id));
     expect(rows).toHaveLength(0);
   });
 });

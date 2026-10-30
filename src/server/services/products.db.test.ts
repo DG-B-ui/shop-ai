@@ -1,7 +1,7 @@
 import { asc, eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { db } from "../db/index";
-import { generations, products, shops, type ShopRow } from "../db/schema";
+import { productDescriptions, products, shops, type ShopRow } from "../db/schema";
 import type { Product } from "./importers/types";
 import { upsertImportedProducts } from "./products";
 
@@ -35,13 +35,16 @@ async function productsOf(shopId: string) {
     .orderBy(asc(products.handle));
 }
 
-function generationValues(productId: string, status: "draft" | "approved") {
+function descriptionValues(productId: string, status: "draft" | "approved") {
   return {
     productId,
     status,
-    descriptionHtml: `<p>Descriere ${status}</p>`,
-    seoTitle: `Titlu ${status}`,
-    seoDescription: `Descriere SEO ${status}`,
+    version: status === "approved" ? 1 : 2,
+    title: `Titlu ${status}`,
+    shortDescription: `Descriere scurtă ${status}`,
+    longDescription: `<p>Descriere ${status}</p>`,
+    bullets: [`Primul ${status}`, `Al doilea ${status}`, `Al treilea ${status}`],
+    metaDescription: `Descriere SEO ${status}`,
     model: "claude-haiku-5-5",
     inputTokens: 100,
     outputTokens: 200,
@@ -150,26 +153,26 @@ describe("upsertImportedProducts", () => {
     expect(secondAfter).toEqual(secondBefore);
   });
 
-  it("keeps a product's generations when it is imported again", async () => {
+  it("keeps a product's descriptions when it is imported again", async () => {
     const shop = await createShop();
     await upsertImportedProducts(shop.id, [product("cana-ceramica")]);
     const [row] = await productsOf(shop.id);
     await db
-      .insert(generations)
-      .values([generationValues(row.id, "approved"), generationValues(row.id, "draft")]);
+      .insert(productDescriptions)
+      .values([descriptionValues(row.id, "approved"), descriptionValues(row.id, "draft")]);
     const before = await db
       .select()
-      .from(generations)
-      .where(eq(generations.productId, row.id))
-      .orderBy(asc(generations.status));
+      .from(productDescriptions)
+      .where(eq(productDescriptions.productId, row.id))
+      .orderBy(asc(productDescriptions.status));
 
     await upsertImportedProducts(shop.id, [product("cana-ceramica", { name: "Nume nou" })]);
 
     const after = await db
       .select()
-      .from(generations)
-      .where(eq(generations.productId, row.id))
-      .orderBy(asc(generations.status));
+      .from(productDescriptions)
+      .where(eq(productDescriptions.productId, row.id))
+      .orderBy(asc(productDescriptions.status));
     expect(after).toEqual(before);
     expect(after.map((g) => g.status).sort()).toEqual(["approved", "draft"]);
   });
