@@ -3,7 +3,7 @@ import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
 import { db } from "./db/index";
 import * as schema from "./db/schema";
-import { createShopForOwner } from "./services/shops";
+import { createShopForOwner, DEFAULT_SHOP_NAME } from "./services/shops";
 
 // The single Better Auth instance: the /api/auth route handler and server-side
 // session checks use it. Business logic stays in services.
@@ -29,7 +29,7 @@ export const auth = betterAuth({
     user: {
       create: {
         after: async (user) => {
-          await createShopForOwner(user.id, "Magazinul meu");
+          await createShopForOwner(user.id, DEFAULT_SHOP_NAME);
         },
       },
     },
