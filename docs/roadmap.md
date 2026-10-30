@@ -86,6 +86,8 @@ Eight phases plus the n8n phase; each one ships something demonstrable and exerc
 
 ### Phase 0: Foundation
 
+**Status:** done (2026-10-30). Live on Vercel with Neon Postgres; email/password auth via Better Auth.
+
 - **Product:** Next.js + TypeScript, Postgres, ORM, authentication, a seed script with ~200 mock products, deploy from day one.
 - **Claude Code:** `/init` and `CLAUDE.md`, the Explore → Plan → Code → Commit loop, permissions, git and GitHub from the first commit.
 - **Course:** Claude Code 101, Claude Code in Action.
@@ -164,7 +166,7 @@ n8n is added at the end, as an extension: it sits outside the application and us
 **Next steps:**
 
 - [ ] Conversations with 5–10 online shop owners
-- [ ] PRD for Phases 0–1 (`docs/PRD.md`), done in Claude Desktop
-- [ ] Initial `CLAUDE.md`, with the stack and the services-layer rule
-- [ ] New GitHub repo and Phase 0 started in Claude Code
+- [x] PRD for Phases 0–1 (`docs/PRD.md`), done in Claude Desktop
+- [x] Initial `CLAUDE.md`, with the stack and the services-layer rule
+- [x] New GitHub repo and Phase 0 started in Claude Code
 - [ ] Go through Claude Code in Action and check lesson coverage against the phases
