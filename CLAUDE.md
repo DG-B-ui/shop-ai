@@ -26,7 +26,7 @@ docker compose up -d # local Postgres (pgvector/pgvector:pg17) with databases sh
 npm run db:generate  # generate a SQL migration in drizzle/ from src/server/db/schema.ts (commit it)
 npm run db:migrate   # apply migrations to DATABASE_URL (from .env.local)
 npm run db:studio    # Drizzle Studio
-npm run db:seed      # load ~200 demo products (scripts/data/seed-products.csv) into a local "Magazin Demo" shop; localhost only, safe to rerun
+npm run db:seed      # load ~200 demo products (scripts/data/seed-products.csv) into the shop of SEED_OWNER_EMAIL's account (else an unowned "Magazin Demo" shop); localhost only, safe to rerun
 npm run test:db      # DB integration tests (*.db.test.ts) against shop_ai_test; needs Docker
 ```
 

@@ -14,7 +14,7 @@ function excluded(column: PgColumn) {
 }
 
 // Fields an import owns. id, shop_id and created_at are never overwritten, and
-// generations are a separate table, so drafts and approved descriptions survive.
+// descriptions are a separate table, so drafts and approved versions survive.
 const IMPORTED_FIELDS = {
   name: excluded(products.name),
   currentDescription: excluded(products.currentDescription),

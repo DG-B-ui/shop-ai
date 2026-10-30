@@ -1,6 +1,5 @@
 import { sql } from "drizzle-orm";
 import {
-  index,
   integer,
   jsonb,
   numeric,
@@ -68,22 +67,29 @@ export const products = pgTable(
   ],
 );
 
-export const generationStatus = pgEnum("generation_status", [
+export const descriptionStatus = pgEnum("description_status", [
   "draft",
   "approved",
 ]);
 
-export const generations = pgTable(
-  "generations",
+// Every generation is a new draft version; earlier versions are kept as history.
+export const productDescriptions = pgTable(
+  "product_descriptions",
   {
     id: uuid("id").primaryKey().defaultRandom(),
     productId: uuid("product_id")
       .notNull()
       .references(() => products.id, { onDelete: "cascade" }),
-    status: generationStatus("status").notNull().default("draft"),
-    descriptionHtml: text("description_html").notNull(),
-    seoTitle: text("seo_title").notNull(),
-    seoDescription: text("seo_description").notNull(),
+    status: descriptionStatus("status").notNull().default("draft"),
+    // 1, 2, 3… per product.
+    version: integer("version").notNull(),
+    // SEO title, exported as Shopify's "SEO Title".
+    title: text("title").notNull(),
+    shortDescription: text("short_description").notNull(),
+    // HTML, sanitized on the server to the tags in src/lib/description-html.ts.
+    longDescription: text("long_description").notNull(),
+    bullets: text("bullets").array().notNull(),
+    metaDescription: text("meta_description").notNull(),
     model: text("model").notNull(),
     inputTokens: integer("input_tokens").notNull(),
     outputTokens: integer("output_tokens").notNull(),
@@ -91,9 +97,12 @@ export const generations = pgTable(
     ...timestamps,
   },
   (table) => [
-    index("generations_product_id_idx").on(table.productId),
-    // At most one approved generation per product; drafts are unlimited.
-    uniqueIndex("generations_one_approved_per_product")
+    unique("product_descriptions_product_id_version_unique").on(
+      table.productId,
+      table.version,
+    ),
+    // At most one approved description per product; drafts are unlimited.
+    uniqueIndex("product_descriptions_one_approved_per_product")
       .on(table.productId)
       .where(sql`${table.status} = 'approved'`),
   ],
@@ -102,4 +111,4 @@ export const generations = pgTable(
 export type ShopRow = typeof shops.$inferSelect;
 export type ProductRow = typeof products.$inferSelect;
 export type NewProductRow = typeof products.$inferInsert;
-export type GenerationRow = typeof generations.$inferSelect;
+export type ProductDescriptionRow = typeof productDescriptions.$inferSelect;

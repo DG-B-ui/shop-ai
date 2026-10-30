@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { db } from "../db/index";
 import { shops, user } from "../db/schema";
-import { createShopForOwner, getShopForOwner } from "./shops";
+import {
+  createShopForOwner,
+  DEFAULT_SHOP_NAME,
+  getShopForOwner,
+  getShopForOwnerEmail,
+} from "./shops";
 
 // Users are inserted directly, so the Better Auth sign-up hook does not run.
 async function createUser(id = "user-1") {
@@ -47,5 +52,42 @@ describe("getShopForOwner", () => {
     const userId = await createUser();
 
     expect(await getShopForOwner(userId)).toBeNull();
+  });
+});
+
+describe("getShopForOwnerEmail", () => {
+  it("returns the existing shop of the user with that email", async () => {
+    const userId = await createUser("ana");
+    const created = await createShopForOwner(userId, "Magazinul Anei");
+
+    const shop = await getShopForOwnerEmail("ana@example.com");
+
+    expect(shop?.id).toBe(created.id);
+    expect(await db.select().from(shops)).toHaveLength(1);
+  });
+
+  it("ignores case and surrounding whitespace in the email", async () => {
+    const userId = await createUser("ana");
+    const created = await createShopForOwner(userId, "Magazinul Anei");
+
+    const shop = await getShopForOwnerEmail("  Ana@Example.COM ");
+
+    expect(shop?.id).toBe(created.id);
+  });
+
+  it("creates the default shop when the user has none", async () => {
+    const userId = await createUser("ana");
+
+    const shop = await getShopForOwnerEmail("ana@example.com");
+
+    expect(shop).toMatchObject({ ownerId: userId, name: DEFAULT_SHOP_NAME });
+    expect(await db.select().from(shops)).toHaveLength(1);
+  });
+
+  it("returns null for an unknown email and creates no shop", async () => {
+    await createUser("ana");
+
+    expect(await getShopForOwnerEmail("nimeni@example.com")).toBeNull();
+    expect(await db.select().from(shops)).toHaveLength(0);
   });
 });

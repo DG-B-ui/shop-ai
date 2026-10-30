@@ -61,13 +61,14 @@ Shopify CSV  ──→  Shopify importer  ──→  Product  ──→  DB, gen
 | `users` | from Better Auth | |
 | `shops` | `id`, `ownerId` (unique), `name` | 1:1 with user now; the table makes several shops per user possible later |
 | `products` | `id`, `shopId`, `handle`, `name`, `currentDescription`, `brand`, `category`, `tags`, `sku`, `price`, `imageUrl`, `source`, `raw` | `handle` unique per shop; `source` = `"shopify-csv"`; `raw` = original row(s) as JSON |
-| `generations` | `id`, `productId`, `status`, `descriptionHtml`, `seoTitle`, `seoDescription`, `model`, `inputTokens`, `outputTokens`, `createdAt`, `approvedAt` | `status`: `draft` / `approved`; several per product (history), at most one `approved` |
+| `product_descriptions` | `id`, `productId`, `status`, `version`, `title`, `shortDescription`, `longDescription`, `bullets`, `metaDescription`, `model`, `inputTokens`, `outputTokens`, `createdAt`, `approvedAt` | `status`: `draft` / `approved`; `version` 1, 2, 3… per product; several per product (history), at most one `approved` |
 
 Rules:
 
-- Approving a generation sets it to `approved` and moves the previously approved one (if any) back to `draft`. Regenerating never changes the approved one.
-- Product status in the UI is derived: **no description** (no generations), **draft** (generations exist, none approved), **approved** (one approved).
-- If an approved product also has a draft newer than the approved one, the list shows **approved** with a "new draft" badge. Export always uses the approved generation.
+- Every generation is saved as a new `draft` version.
+- Approving a description sets it to `approved` and moves the previously approved one (if any) back to `draft`. Regenerating never changes the approved one.
+- Product status in the UI is derived: **no description** (no descriptions), **draft** (descriptions exist, none approved), **approved** (one approved).
+- If an approved product also has a draft newer than the approved one, the list shows **approved** with a "new draft" badge. Export always uses the approved description.
 
 ## 7. Shopify CSV import
 
@@ -101,9 +102,13 @@ The interface is in Romanian (all user-facing text).
 
 | Field | Rules |
 | --- | --- |
-| `descriptionHtml` | Romanian, about 120–250 words; only `<p>`, `<ul>`, `<li>`, `<strong>`, `<h3>` |
-| `seoTitle` | at most 70 characters |
-| `seoDescription` | at most 160 characters |
+| `title` | SEO title, at most 70 characters; exported as `SEO Title` |
+| `shortDescription` | plain text, at most 300 characters |
+| `longDescription` | Romanian, about 120–250 words; only `<p>`, `<h2>`, `<h3>`, `<ul>`, `<li>`, `<strong>`, `<em>`, no attributes; sanitized on the server before saving; exported as `Body (HTML)` |
+| `bullets` | 3–6 short plain-text items |
+| `metaDescription` | at most 160 characters; exported as `SEO Description` |
+
+If the output fails validation, Claude gets one retry with the validation errors; a refusal or a response cut off at the token limit is not retried.
 
 **Writing rules:**
 
