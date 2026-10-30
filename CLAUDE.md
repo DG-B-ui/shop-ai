@@ -71,7 +71,7 @@ Better Auth, email and password. Protected pages and actions check the session o
 | --- | --- | --- |
 | Local dev | Postgres in Docker | Haiku while building, Sonnet to judge quality |
 | Tests | Postgres in Docker | mocked |
-| Production (Vercel) | Neon | Sonnet |
+| Production (Vercel) | Neon | `claude-haiku-5-5` for now (set via `ANTHROPIC_MODEL` in Vercel); switch to Sonnet only when pilot users or Phase 2 evals justify it |
 
 Only `DATABASE_URL` differs between the local and production databases.
 
