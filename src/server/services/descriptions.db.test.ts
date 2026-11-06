@@ -241,6 +241,7 @@ describe("generateDescription", () => {
         status: "approved",
         version: 1,
         ...validOutput({ title: "Versiunea aprobată" }),
+        language: "ro",
         model: MODEL,
         inputTokens: 10,
         outputTokens: 20,

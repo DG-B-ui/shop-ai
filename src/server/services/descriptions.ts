@@ -62,6 +62,7 @@ export async function generateDescription({
       version: sql`(select coalesce(max(${productDescriptions.version}), 0) + 1 from ${productDescriptions} where ${productDescriptions.productId} = ${productId})`,
       ...data,
       longDescription,
+      language: "ro",
       model,
       inputTokens: usage.inputTokens,
       outputTokens: usage.outputTokens,

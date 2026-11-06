@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { db } from "./index";
 import {
@@ -10,6 +10,8 @@ import {
 } from "./schema";
 
 const UNIQUE_VIOLATION = "23505";
+const NOT_NULL_VIOLATION = "23502";
+const INVALID_TEXT_REPRESENTATION = "22P02";
 
 async function createShop(name = "Magazin de test"): Promise<ShopRow> {
   const [shop] = await db.insert(shops).values({ name }).returning();
@@ -48,6 +50,7 @@ function descriptionValues(
     longDescription: "<p>Descriere</p>",
     bullets: ["Primul", "Al doilea", "Al treilea"],
     metaDescription: "Descriere SEO",
+    language: "ro" as const,
     model: "claude-haiku-5-5",
     inputTokens: 100,
     outputTokens: 200,
@@ -55,11 +58,28 @@ function descriptionValues(
 }
 
 // Drizzle wraps driver errors; the Postgres error with its SQLSTATE code is the cause.
-async function expectUniqueViolation(promise: Promise<unknown>) {
-  await expect(promise).rejects.toMatchObject({
-    cause: { code: UNIQUE_VIOLATION },
-  });
+async function expectPgError(promise: Promise<unknown>, code: string) {
+  await expect(promise).rejects.toMatchObject({ cause: { code } });
 }
+
+async function expectUniqueViolation(promise: Promise<unknown>) {
+  await expectPgError(promise, UNIQUE_VIOLATION);
+}
+
+describe("shops", () => {
+  it("default to Romanian descriptions", async () => {
+    const shop = await createShop();
+
+    expect(shop.descriptionLanguage).toBe("ro");
+  });
+
+  it("reject a description language outside the enum", async () => {
+    await expectPgError(
+      db.execute(sql`insert into shops (name, description_language) values ('Magazin', 'de')`),
+      INVALID_TEXT_REPRESENTATION,
+    );
+  });
+});
 
 describe("products", () => {
   it("rejects a duplicate handle in the same shop", async () => {
@@ -114,6 +134,36 @@ describe("product_descriptions", () => {
       db.insert(productDescriptions).values(descriptionValues(product.id, 1)),
     );
     await db.insert(productDescriptions).values(descriptionValues(other.id, 1));
+  });
+
+  it("require a language: there is no default", async () => {
+    const shop = await createShop();
+    const product = await createProduct(shop.id);
+
+    // Raw SQL: Drizzle's insert type already requires language.
+    await expectPgError(
+      db.execute(sql`
+        insert into product_descriptions
+          (product_id, version, title, short_description, long_description, bullets,
+           meta_description, model, input_tokens, output_tokens)
+        values
+          (${product.id}, 1, 'Titlu', 'Scurt', '<p>Lung</p>', array['a', 'b', 'c'],
+           'Meta', 'claude-haiku-5-5', 1, 1)
+      `),
+      NOT_NULL_VIOLATION,
+    );
+  });
+
+  it("save the language they were generated in", async () => {
+    const shop = await createShop();
+    const product = await createProduct(shop.id);
+
+    const [row] = await db
+      .insert(productDescriptions)
+      .values({ ...descriptionValues(product.id, 1), language: "en" })
+      .returning();
+
+    expect(row.language).toBe("en");
   });
 
   it("are deleted together with their product", async () => {
