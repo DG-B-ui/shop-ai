@@ -44,5 +44,7 @@ test("shows auth errors in English on /en", async ({ page }) => {
   await page.getByLabel("Password").fill("wrong-password-123");
   await page.getByRole("button", { name: "Sign in" }).click();
 
-  await expect(page.getByRole("alert")).toHaveText("Wrong email or password.");
+  await expect(page.locator("form").getByRole("alert")).toHaveText(
+    "Wrong email or password.",
+  );
 });
