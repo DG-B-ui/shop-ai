@@ -1,12 +1,16 @@
 "use client";
 
-import { useRouter } from "@/i18n/navigation";
+import { useTranslations } from "next-intl";
 import { useState, type FormEvent } from "react";
+import { useRouter } from "@/i18n/navigation";
 import { authClient } from "@/lib/auth-client";
-import { authErrorMessage } from "@/lib/auth-errors";
+import { authErrorKey } from "@/lib/auth-errors";
 import { AuthField, submitButtonClass } from "./auth-field";
 
 export function SignInForm() {
+  const t = useTranslations("SignIn");
+  const tFields = useTranslations("AuthFields");
+  const tErrors = useTranslations("AuthErrors");
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
@@ -23,7 +27,7 @@ export function SignInForm() {
     });
 
     if (error) {
-      setError(authErrorMessage(error.code));
+      setError(tErrors(authErrorKey(error.code)));
       setPending(false);
       return;
     }
@@ -32,9 +36,9 @@ export function SignInForm() {
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-      <AuthField label="Email" name="email" type="email" autoComplete="email" />
+      <AuthField label={tFields("email")} name="email" type="email" autoComplete="email" />
       <AuthField
-        label="Parolă"
+        label={tFields("password")}
         name="password"
         type="password"
         autoComplete="current-password"
@@ -45,7 +49,7 @@ export function SignInForm() {
         </p>
       )}
       <button type="submit" disabled={pending} className={submitButtonClass}>
-        Intră în cont
+        {t("submit")}
       </button>
     </form>
   );
