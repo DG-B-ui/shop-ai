@@ -44,7 +44,12 @@
     "loading": "Se încarcă…",
     "email": "Email",
     "shop": "Magazin",
-    "signOut": "Ieși din cont"
+    "signOut": "Ieși din cont",
+    "descriptionLanguage": "Limba descrierilor",
+    "descriptionLanguageHint": "Limba în care sunt generate descrierile produselor. Nu schimbă limba interfeței.",
+    "descriptionLanguageRo": "Română",
+    "descriptionLanguageEn": "English",
+    "save": "Salvează"
   },
   "ApiErrors": {
     "unauthorized": "Trebuie să fii autentificat.",
