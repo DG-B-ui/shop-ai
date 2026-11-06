@@ -8,6 +8,10 @@ import {
   type ProductRow,
   type ShopRow,
 } from "../db/schema";
+import {
+  DESCRIPTION_SYSTEM_PROMPT,
+  DESCRIPTION_SYSTEM_PROMPT_EN,
+} from "../prompts/description";
 import { AiOutputError } from "./ai";
 import { generateDescription, ProductNotFoundError } from "./descriptions";
 
@@ -129,6 +133,47 @@ describe("generateDescription", () => {
     expect(params.max_tokens).toBe(2000);
     expect(params.messages[0].content).toContain("Cană ceramică albastră");
     expect(params.messages[0].content).toContain("Blue ceramic mug, 350 ml, dishwasher safe.");
+  });
+
+  it("generates in Romanian for a shop with the default setting", async () => {
+    mockMessage(validOutput());
+
+    const saved = await generateDescription({ shopId: shop.id, productId: product.id });
+
+    const params = create.mock.calls[0][0];
+    expect(params.system).toBe(DESCRIPTION_SYSTEM_PROMPT);
+    expect(params.messages[0].content).toMatch(/^Scrie descrierea/);
+    expect(saved.language).toBe("ro");
+    expect((await descriptionsOf(product.id))[0].language).toBe("ro");
+  });
+
+  it("generates in English for a shop set to English", async () => {
+    await db.update(shops).set({ descriptionLanguage: "en" }).where(eq(shops.id, shop.id));
+    mockMessage(validOutput());
+
+    const saved = await generateDescription({ shopId: shop.id, productId: product.id });
+
+    const params = create.mock.calls[0][0];
+    expect(params.system).toBe(DESCRIPTION_SYSTEM_PROMPT_EN);
+    expect(params.messages[0].content).toMatch(/^Write the description/);
+    expect(params.messages[0].content).toContain("Cană ceramică albastră");
+    expect(saved.language).toBe("en");
+    expect((await descriptionsOf(product.id))[0].language).toBe("en");
+  });
+
+  it("keeps earlier versions' language when the shop's setting changes", async () => {
+    mockMessage(validOutput());
+    mockMessage(validOutput());
+
+    await generateDescription({ shopId: shop.id, productId: product.id });
+    await db.update(shops).set({ descriptionLanguage: "en" }).where(eq(shops.id, shop.id));
+    await generateDescription({ shopId: shop.id, productId: product.id });
+
+    const rows = await descriptionsOf(product.id);
+    expect(rows.map((row) => [row.version, row.language])).toEqual([
+      [1, "ro"],
+      [2, "en"],
+    ]);
   });
 
   it("creates a new draft version on every generation", async () => {

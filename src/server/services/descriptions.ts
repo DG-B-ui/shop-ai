@@ -5,11 +5,12 @@ import { db } from "../db/index";
 import {
   productDescriptions,
   products,
+  shops,
   type ProductDescriptionRow,
 } from "../db/schema";
 import {
   buildDescriptionPrompt,
-  DESCRIPTION_SYSTEM_PROMPT,
+  descriptionSystemPrompt,
 } from "../prompts/description";
 import { AiOutputError, generateObject } from "./ai";
 
@@ -27,24 +28,28 @@ export interface GenerateDescriptionInput {
   productId: string;
 }
 
-// Generates a description for one of the shop's products and saves it as a new
-// draft version. Existing versions, including an approved one, are untouched.
+// Generates a description for one of the shop's products, in the shop's
+// description language, and saves it as a new draft version with that
+// language. Existing versions, including an approved one, are untouched.
 export async function generateDescription({
   shopId,
   productId,
 }: GenerateDescriptionInput): Promise<ProductDescriptionRow> {
-  const [product] = await db
-    .select()
+  // The product together with its shop's description language.
+  const [found] = await db
+    .select({ product: products, language: shops.descriptionLanguage })
     .from(products)
+    .innerJoin(shops, eq(shops.id, products.shopId))
     .where(and(eq(products.id, productId), eq(products.shopId, shopId)));
-  if (!product) {
+  if (!found) {
     throw new ProductNotFoundError(`Product ${productId} not found in shop ${shopId}`);
   }
+  const { product, language } = found;
 
   const { data, model, usage } = await generateObject(
-    buildDescriptionPrompt(product),
+    buildDescriptionPrompt(product, language),
     descriptionOutputSchema,
-    { system: DESCRIPTION_SYSTEM_PROMPT, maxTokens: MAX_TOKENS },
+    { system: descriptionSystemPrompt(language), maxTokens: MAX_TOKENS },
   );
 
   const longDescription = sanitizeDescriptionHtml(data.longDescription);
@@ -62,7 +67,7 @@ export async function generateDescription({
       version: sql`(select coalesce(max(${productDescriptions.version}), 0) + 1 from ${productDescriptions} where ${productDescriptions.productId} = ${productId})`,
       ...data,
       longDescription,
-      language: "ro",
+      language,
       model,
       inputTokens: usage.inputTokens,
       outputTokens: usage.outputTokens,
