@@ -1,4 +1,8 @@
 import { ALLOWED_DESCRIPTION_TAGS } from "@/lib/description-html";
+import {
+  DEFAULT_DESCRIPTION_LANGUAGE,
+  type DescriptionLanguage,
+} from "@/lib/description-language";
 import type { ProductRow } from "../db/schema";
 
 // Prompt for generating one product description (docs/phase-1.md).
@@ -31,13 +35,56 @@ Câmpuri:
 - bullets: între 3 și 6 beneficii sau caracteristici scurte, text simplu.
 - metaDescription: meta descriere SEO, cel mult 160 de caractere, text simplu.`;
 
+// Same structure, output schema and limits as the Romanian prompt.
+export const DESCRIPTION_SYSTEM_PROMPT_EN = `You are an e-commerce copywriter who writes product descriptions in English for small online shops.
+
+You receive a product's data and reply with a JSON object that matches the required schema.
+
+Content rules:
+- Use only the facts in the data provided. Never invent specifications, materials, dimensions, capacities, compatibility or certifications.
+- The existing description may be in any language or poorly written: use it only as a source of facts, do not translate it word for word.
+- If there is little data, write less; do not pad the text with assumed details.
+- No unverifiable superlatives ("the best", "#1", "one of a kind").
+
+Language rules:
+- Correct, natural English.
+- Product names and categories may be in Romanian: translate generic product words and categories into English, but keep brand names, model names and codes exactly as given.
+
+SEO:
+- Include the product name and category naturally, without repeating the same words excessively.
+
+Fields:
+- title: SEO title, at most 70 characters.
+- shortDescription: 1–2 sentences, plain text without HTML, at most 300 characters.
+- longDescription: about 120–250 words, in HTML, using only the tags ${allowedTags}, without attributes.
+- bullets: between 3 and 6 short benefits or features, plain text.
+- metaDescription: SEO meta description, at most 160 characters, plain text.`;
+
+// One prompt per language; the Record makes a missing language a type error.
+const SYSTEM_PROMPTS: Record<DescriptionLanguage, string> = {
+  ro: DESCRIPTION_SYSTEM_PROMPT,
+  en: DESCRIPTION_SYSTEM_PROMPT_EN,
+};
+
+export function descriptionSystemPrompt(language: DescriptionLanguage): string {
+  return SYSTEM_PROMPTS[language];
+}
+
+const LEAD_SENTENCES: Record<DescriptionLanguage, string> = {
+  ro: "Scrie descrierea pentru produsul de mai jos.",
+  en: "Write the description for the product below.",
+};
+
 export type DescriptionPromptProduct = Pick<
   ProductRow,
   "name" | "brand" | "category" | "tags" | "sku" | "price" | "currentDescription"
 >;
 
 // The user message: the product's facts, one tagged section per non-empty field.
-export function buildDescriptionPrompt(product: DescriptionPromptProduct): string {
+export function buildDescriptionPrompt(
+  product: DescriptionPromptProduct,
+  language: DescriptionLanguage = DEFAULT_DESCRIPTION_LANGUAGE,
+): string {
   const fields: Array<[tag: string, value: string | null]> = [
     ["name", product.name],
     ["brand", product.brand],
@@ -53,5 +100,5 @@ export function buildDescriptionPrompt(product: DescriptionPromptProduct): strin
     .filter(([, value]) => value !== "")
     .map(([tag, value]) => `<${tag}>\n${value}\n</${tag}>`);
 
-  return `Scrie descrierea pentru produsul de mai jos.\n\n<product>\n${sections.join("\n")}\n</product>`;
+  return `${LEAD_SENTENCES[language]}\n\n<product>\n${sections.join("\n")}\n</product>`;
 }
