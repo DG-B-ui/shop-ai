@@ -1,0 +1,55 @@
+{
+  "Metadata": {
+    "title": "shop-ai",
+    "description": "Descrieri de produs în limba română, optimizate SEO, pentru magazine online."
+  },
+  "Header": {
+    "home": "shop-ai",
+    "language": "Limba",
+    "ro": "RO",
+    "en": "EN",
+    "roLabel": "Română",
+    "enLabel": "English"
+  },
+  "Home": {
+    "intro": "Descrieri de produs în limba română, optimizate SEO, pentru magazinul tău online. Încarci exportul de produse, verifici textele generate și le imporți înapoi în magazin.",
+    "signUp": "Creează cont",
+    "signIn": "Intră în cont"
+  },
+  "SignIn": {
+    "title": "Intră în cont",
+    "submit": "Intră în cont",
+    "noAccount": "Nu ai cont?",
+    "signUpLink": "Creează cont"
+  },
+  "SignUp": {
+    "title": "Creează cont",
+    "submit": "Creează cont",
+    "haveAccount": "Ai deja cont?",
+    "signInLink": "Intră în cont"
+  },
+  "AuthFields": {
+    "name": "Nume",
+    "email": "Email",
+    "password": "Parolă"
+  },
+  "AuthErrors": {
+    "userExists": "Există deja un cont cu acest email.",
+    "invalidCredentials": "Email sau parolă greșită.",
+    "passwordTooShort": "Parola trebuie să aibă cel puțin 8 caractere.",
+    "generic": "A apărut o eroare. Încearcă din nou."
+  },
+  "Dashboard": {
+    "title": "Panou de control",
+    "loading": "Se încarcă…",
+    "email": "Email",
+    "shop": "Magazin",
+    "signOut": "Ieși din cont"
+  },
+  "ApiErrors": {
+    "unauthorized": "Trebuie să fii autentificat.",
+    "invalidProductId": "Identificatorul produsului nu este valid.",
+    "productNotFound": "Produsul nu a fost găsit.",
+    "generationFailed": "Nu am putut genera o descriere validă. Încearcă din nou."
+  }
+}

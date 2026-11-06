@@ -1,18 +1,20 @@
-// Maps Better Auth error codes to Romanian messages for the sign-up and
-// sign-in forms. Unknown or missing codes get a generic message.
+import type { Messages } from "next-intl";
 
-const MESSAGES: Record<string, string> = {
-  USER_ALREADY_EXISTS: "Există deja un cont cu acest email.",
-  USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL: "Există deja un cont cu acest email.",
-  INVALID_EMAIL_OR_PASSWORD: "Email sau parolă greșită.",
-  PASSWORD_TOO_SHORT: "Parola trebuie să aibă cel puțin 8 caractere.",
+// Maps Better Auth error codes to keys in the AuthErrors messages, used by the
+// sign-up and sign-in forms. Unknown or missing codes get the generic message.
+
+export type AuthErrorKey = keyof Messages["AuthErrors"];
+
+const KEYS: Record<string, AuthErrorKey> = {
+  USER_ALREADY_EXISTS: "userExists",
+  USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL: "userExists",
+  INVALID_EMAIL_OR_PASSWORD: "invalidCredentials",
+  PASSWORD_TOO_SHORT: "passwordTooShort",
 };
 
-const GENERIC_MESSAGE = "A apărut o eroare. Încearcă din nou.";
-
-export function authErrorMessage(code: string | undefined): string {
-  if (code && Object.hasOwn(MESSAGES, code)) {
-    return MESSAGES[code];
+export function authErrorKey(code: string | undefined): AuthErrorKey {
+  if (code && Object.hasOwn(KEYS, code)) {
+    return KEYS[code];
   }
-  return GENERIC_MESSAGE;
+  return "generic";
 }

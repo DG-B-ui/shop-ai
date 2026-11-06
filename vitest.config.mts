@@ -13,5 +13,8 @@ export default defineConfig({
     include: ["src/**/*.test.ts"],
     // DB integration tests need Docker; they run separately with `npm run test:db`.
     exclude: [...configDefaults.exclude, "src/**/*.db.test.ts"],
+    // next-intl imports "next/server" without an extension, which Node's ESM
+    // resolver rejects; let Vite resolve it instead.
+    server: { deps: { inline: ["next-intl"] } },
   },
 });
