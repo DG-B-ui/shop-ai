@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
-import { redirect } from "next/navigation";
+import { getLocale } from "next-intl/server";
 import { Suspense } from "react";
 import { SignOutButton } from "@/components/auth/sign-out-button";
+import { redirect } from "@/i18n/navigation";
 import { auth } from "@/server/auth";
 import { getShopForOwner } from "@/server/services/shops";
 
@@ -24,7 +25,7 @@ export default function DashboardPage() {
 async function DashboardContent() {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) {
-    redirect("/sign-in");
+    return redirect({ href: "/sign-in", locale: await getLocale() });
   }
   const shop = await getShopForOwner(session.user.id);
 
