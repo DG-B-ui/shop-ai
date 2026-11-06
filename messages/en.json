@@ -1,0 +1,55 @@
+{
+  "Metadata": {
+    "title": "shop-ai",
+    "description": "SEO-friendly Romanian product descriptions for online shops."
+  },
+  "Header": {
+    "home": "shop-ai",
+    "language": "Language",
+    "ro": "RO",
+    "en": "EN",
+    "roLabel": "Română",
+    "enLabel": "English"
+  },
+  "Home": {
+    "intro": "SEO-friendly Romanian product descriptions for your online shop. Upload your product export, review the generated texts and import them back into your shop.",
+    "signUp": "Create account",
+    "signIn": "Sign in"
+  },
+  "SignIn": {
+    "title": "Sign in",
+    "submit": "Sign in",
+    "noAccount": "Don't have an account?",
+    "signUpLink": "Create account"
+  },
+  "SignUp": {
+    "title": "Create account",
+    "submit": "Create account",
+    "haveAccount": "Already have an account?",
+    "signInLink": "Sign in"
+  },
+  "AuthFields": {
+    "name": "Name",
+    "email": "Email",
+    "password": "Password"
+  },
+  "AuthErrors": {
+    "userExists": "An account with this email already exists.",
+    "invalidCredentials": "Wrong email or password.",
+    "passwordTooShort": "The password must be at least 8 characters long.",
+    "generic": "Something went wrong. Please try again."
+  },
+  "Dashboard": {
+    "title": "Dashboard",
+    "loading": "Loading…",
+    "email": "Email",
+    "shop": "Shop",
+    "signOut": "Sign out"
+  },
+  "ApiErrors": {
+    "unauthorized": "You need to be signed in.",
+    "invalidProductId": "The product ID is not valid.",
+    "productNotFound": "Product not found.",
+    "generationFailed": "We couldn't generate a valid description. Please try again."
+  }
+}
