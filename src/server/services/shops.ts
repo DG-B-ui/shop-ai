@@ -1,4 +1,5 @@
 import { eq } from "drizzle-orm";
+import type { DescriptionLanguage } from "@/lib/description-language";
 import { db } from "../db/index";
 import { shops, user, type ShopRow } from "../db/schema";
 
@@ -49,4 +50,19 @@ export async function getShopForOwnerEmail(email: string): Promise<ShopRow | nul
     return null;
   }
   return createShopForOwner(owner.id, DEFAULT_SHOP_NAME);
+}
+
+// Sets the description language of the user's own shop. Keyed by the owner's
+// id, never a shop id, so a caller can only change their own shop. Returns
+// null if the user has no shop.
+export async function updateDescriptionLanguage(
+  ownerId: string,
+  language: DescriptionLanguage,
+): Promise<ShopRow | null> {
+  const [updated] = await db
+    .update(shops)
+    .set({ descriptionLanguage: language })
+    .where(eq(shops.ownerId, ownerId))
+    .returning();
+  return updated ?? null;
 }

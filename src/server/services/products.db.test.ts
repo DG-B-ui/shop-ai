@@ -45,6 +45,7 @@ function descriptionValues(productId: string, status: "draft" | "approved") {
     longDescription: `<p>Descriere ${status}</p>`,
     bullets: [`Primul ${status}`, `Al doilea ${status}`, `Al treilea ${status}`],
     metaDescription: `Descriere SEO ${status}`,
+    language: "ro" as const,
     model: "claude-haiku-5-5",
     inputTokens: 100,
     outputTokens: 200,

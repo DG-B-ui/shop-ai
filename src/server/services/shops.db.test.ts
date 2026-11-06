@@ -6,6 +6,7 @@ import {
   DEFAULT_SHOP_NAME,
   getShopForOwner,
   getShopForOwnerEmail,
+  updateDescriptionLanguage,
 } from "./shops";
 
 // Users are inserted directly, so the Better Auth sign-up hook does not run.
@@ -89,5 +90,53 @@ describe("getShopForOwnerEmail", () => {
 
     expect(await getShopForOwnerEmail("nimeni@example.com")).toBeNull();
     expect(await db.select().from(shops)).toHaveLength(0);
+  });
+});
+
+describe("updateDescriptionLanguage", () => {
+  it("starts from Romanian for a new shop", async () => {
+    const userId = await createUser();
+
+    const shop = await createShopForOwner(userId, "Magazinul Anei");
+
+    expect(shop.descriptionLanguage).toBe("ro");
+  });
+
+  it("changes the owner's shop and returns the updated row", async () => {
+    const userId = await createUser();
+    const created = await createShopForOwner(userId, "Magazinul Anei");
+
+    const updated = await updateDescriptionLanguage(userId, "en");
+
+    expect(updated).toMatchObject({ id: created.id, descriptionLanguage: "en" });
+    expect((await getShopForOwner(userId))?.descriptionLanguage).toBe("en");
+  });
+
+  it("changes only the owner's shop", async () => {
+    const ana = await createUser("ana");
+    const ion = await createUser("ion");
+    await createShopForOwner(ana, "Magazinul Anei");
+    const ionsShop = await createShopForOwner(ion, "Magazinul lui Ion");
+    const [demo] = await db.insert(shops).values({ name: "Magazin Demo" }).returning();
+
+    await updateDescriptionLanguage(ana, "en");
+
+    const languages = Object.fromEntries(
+      (await db.select().from(shops)).map((shop) => [shop.id, shop.descriptionLanguage]),
+    );
+    expect(languages[ionsShop.id]).toBe("ro");
+    expect(languages[demo.id]).toBe("ro");
+    expect((await getShopForOwner(ana))?.descriptionLanguage).toBe("en");
+  });
+
+  it("returns null for a user without a shop and changes nothing", async () => {
+    const ana = await createUser("ana");
+    const ion = await createUser("ion");
+    await createShopForOwner(ana, "Magazinul Anei");
+
+    expect(await updateDescriptionLanguage(ion, "en")).toBeNull();
+    expect((await db.select().from(shops)).map((shop) => shop.descriptionLanguage)).toEqual([
+      "ro",
+    ]);
   });
 });

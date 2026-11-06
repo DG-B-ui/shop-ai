@@ -44,7 +44,12 @@
     "loading": "Loading…",
     "email": "Email",
     "shop": "Shop",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "descriptionLanguage": "Description language",
+    "descriptionLanguageHint": "The language product descriptions are generated in. It does not change the interface language.",
+    "descriptionLanguageRo": "Română",
+    "descriptionLanguageEn": "English",
+    "save": "Save"
   },
   "ApiErrors": {
     "unauthorized": "You need to be signed in.",
