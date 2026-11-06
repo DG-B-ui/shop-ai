@@ -25,10 +25,11 @@
 ## Tasks
 - [x] 1. Description service (table, ai.ts generateObject, prompt, route, tests)
 - [ ] 2. CSV upload + preview
-- [ ] 2b. i18n: next-intl with URL locale prefix (/ro, /en), RO/EN message
+- [x] 2b. i18n: next-intl with URL locale prefix (/ro, /en), RO/EN message
   files, language toggle in the header, existing user-facing strings (route
   error messages) moved to keys. Per-shop description language (default ro),
-  `language` parameter in generateDescription, one prompt per language
+  read from the shop by generateDescription (signature stays
+  { shopId, productId }, no language parameter), one prompt per language
   (ș/ț rule only for RO), `language` column on product_descriptions.
 - [ ] 3. Product list with status
 - [ ] 4. Product page + streamed generation
