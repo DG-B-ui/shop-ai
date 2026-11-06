@@ -6,12 +6,13 @@ import {
 } from "@/server/services/descriptions";
 import { POST } from "./route";
 
-const { getSession, getShopForOwner } = vi.hoisted(() => ({
+const { getSession, getShopForOwner, headers } = vi.hoisted(() => ({
   getSession: vi.fn(),
   getShopForOwner: vi.fn(),
+  headers: vi.fn(),
 }));
 
-vi.mock("next/headers", () => ({ headers: async () => new Headers() }));
+vi.mock("next/headers", () => ({ headers }));
 vi.mock("@/server/auth", () => ({ auth: { api: { getSession } } }));
 vi.mock("@/server/services/shops", () => ({ getShopForOwner }));
 vi.mock("@/server/services/descriptions", () => ({
@@ -36,6 +37,7 @@ describe("POST /api/products/[productId]/descriptions", () => {
     vi.mocked(generateDescription).mockReset();
     getSession.mockReset().mockResolvedValue({ user: { id: "user-1" } });
     getShopForOwner.mockReset().mockResolvedValue(SHOP);
+    headers.mockReset().mockResolvedValue(new Headers());
   });
 
   it("returns 401 without a session and does not generate", async () => {
@@ -97,5 +99,75 @@ describe("POST /api/products/[productId]/descriptions", () => {
     });
     expect(response.status).toBe(201);
     expect(await response.json()).toEqual(saved);
+  });
+
+  describe("error language", () => {
+    function withLocaleCookie(locale: string) {
+      headers.mockResolvedValue(new Headers({ cookie: `NEXT_LOCALE=${locale}` }));
+    }
+
+    it("answers in Romanian without a locale cookie", async () => {
+      getShopForOwner.mockResolvedValue(null);
+
+      const response = await post();
+
+      expect(await response.json()).toEqual({
+        error: "Produsul nu a fost găsit.",
+      });
+    });
+
+    it("answers 401 in English with NEXT_LOCALE=en", async () => {
+      withLocaleCookie("en");
+      getSession.mockResolvedValue(null);
+
+      const response = await post();
+
+      expect(await response.json()).toEqual({
+        error: "You need to be signed in.",
+      });
+    });
+
+    it("answers 400 in English with NEXT_LOCALE=en", async () => {
+      withLocaleCookie("en");
+
+      const response = await post("not-a-uuid");
+
+      expect(await response.json()).toEqual({
+        error: "The product ID is not valid.",
+      });
+    });
+
+    it("answers 404 in English with NEXT_LOCALE=en", async () => {
+      withLocaleCookie("en");
+      vi.mocked(generateDescription).mockRejectedValue(new ProductNotFoundError());
+
+      const response = await post();
+
+      expect(await response.json()).toEqual({ error: "Product not found." });
+    });
+
+    it("answers 502 in English with NEXT_LOCALE=en", async () => {
+      withLocaleCookie("en");
+      vi.mocked(generateDescription).mockRejectedValue(
+        new AiOutputError("invalid"),
+      );
+
+      const response = await post();
+
+      expect(await response.json()).toEqual({
+        error: "We couldn't generate a valid description. Please try again.",
+      });
+    });
+
+    it("falls back to Romanian for an unsupported locale cookie", async () => {
+      withLocaleCookie("fr");
+      getSession.mockResolvedValue(null);
+
+      const response = await post();
+
+      expect(await response.json()).toEqual({
+        error: "Trebuie să fii autentificat.",
+      });
+    });
   });
 });

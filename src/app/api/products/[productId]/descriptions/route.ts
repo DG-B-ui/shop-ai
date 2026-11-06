@@ -1,5 +1,6 @@
 import { headers } from "next/headers";
 import { z } from "zod";
+import { apiTranslator, localeFromCookieHeader } from "@/i18n/api-locale";
 import { auth } from "@/server/auth";
 import { AiOutputError, AiRefusalError } from "@/server/services/ai";
 import {
@@ -19,19 +20,22 @@ export async function POST(
   _request: Request,
   ctx: RouteContext<"/api/products/[productId]/descriptions">,
 ) {
-  const session = await auth.api.getSession({ headers: await headers() });
+  const requestHeaders = await headers();
+  const t = apiTranslator(localeFromCookieHeader(requestHeaders.get("cookie")));
+
+  const session = await auth.api.getSession({ headers: requestHeaders });
   if (!session) {
-    return error(401, "Trebuie să fii autentificat.");
+    return error(401, t("unauthorized"));
   }
 
   const params = paramsSchema.safeParse(await ctx.params);
   if (!params.success) {
-    return error(400, "Identificatorul produsului nu este valid.");
+    return error(400, t("invalidProductId"));
   }
 
   const shop = await getShopForOwner(session.user.id);
   if (!shop) {
-    return error(404, "Produsul nu a fost găsit.");
+    return error(404, t("productNotFound"));
   }
 
   try {
@@ -42,13 +46,10 @@ export async function POST(
     return Response.json(description, { status: 201 });
   } catch (err) {
     if (err instanceof ProductNotFoundError) {
-      return error(404, "Produsul nu a fost găsit.");
+      return error(404, t("productNotFound"));
     }
     if (err instanceof AiOutputError || err instanceof AiRefusalError) {
-      return error(
-        502,
-        "Nu am putut genera o descriere validă. Încearcă din nou.",
-      );
+      return error(502, t("generationFailed"));
     }
     throw err;
   }
