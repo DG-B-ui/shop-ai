@@ -32,6 +32,7 @@ Claude (later)    ──→  MCP server                          ──┘      
 | Tests | Vitest (unit/integration), Playwright (e2e) | Fast, TypeScript-native |
 | Hosting | Vercel Hobby | Free for a non-commercial portfolio project |
 | CI | GitHub Actions | typecheck + lint + test on every push |
+| i18n | next-intl, locale in the URL (`/ro`, `/en`) | App Router support, typed message keys, locale-aware navigation |
 
 ## Folder structure
 
@@ -48,6 +49,8 @@ src/
       schema.ts        Drizzle schema
       index.ts         DB client
   lib/                 shared helpers, Zod schemas
+  i18n/                next-intl routing, request config, navigation, API locale
+messages/              ro.json, en.json (all user-facing UI strings)
 scripts/
   seed.ts              imports data/seed-products.csv through the Shopify importer
   data/
@@ -96,3 +99,4 @@ docs/                  roadmap.md, PRD.md, architecture.md
 | 2026-10-29 | Each new user gets their shop from Better Auth's `databaseHooks.user.create.after`, which only calls `createShopForOwner` in the shops service; the hook runs after the user insert commits. `createShopForOwner` is idempotent (`ON CONFLICT (owner_id) DO NOTHING`), so a retry or race never creates a second shop. |
 | 2026-10-29 | Route protection is two layers: `src/proxy.ts` does a cookie-only `getSessionCookie` check as a fast redirect (no DB access), and every protected page or action validates the session on the server with `auth.api.getSession`. The proxy is never trusted as the auth check. |
 | 2026-10-30 | Descriptions live in `product_descriptions` (replaces the unused `generations` table): one row per generation with a per-product `version`, fields `title` (SEO title), `shortDescription`, `longDescription` (HTML), `bullets`, `metaDescription`, plus model and token usage. `longDescription` allows only `p, h2, h3, ul, li, strong, em` and is sanitized on the server with `sanitize-html` (allowlist, no attributes); the prompt reads the same tag list. `ai.ts` gains `generateObject`: structured outputs from a Zod schema, local Zod validation (the API doesn't enforce every constraint), one retry with the validation errors, no retry on refusal or `max_tokens`, token usage summed across calls. The model comes from `ANTHROPIC_MODEL` (default `claude-haiku-5-5`). `generateDescription({ shopId, productId })` checks ownership in the service so every door inherits it. The migration is split into a drop (`0002`) and a create (`0003`) so `drizzle-kit generate` runs without interactive rename prompts. |
+| 2026-11-06 | UI i18n with `next-intl`: locales `ro` and `en`, always in the URL (`localePrefix: "always"`); `/` and other unprefixed paths redirect by `NEXT_LOCALE` cookie, then Accept-Language, then `ro`. Pages live under `src/app/[locale]/` (the root layout) and the request config reads the locale from `next/root-params`, so pages stay prerendered under `cacheComponents` (`setRequestLocale` is deprecated). Messages are `messages/{ro,en}.json`, with `ro.json` as the source of typed keys. Route handlers sit outside `/[locale]` and cannot use root params, so they take the locale from the `NEXT_LOCALE` cookie (fallback `ro`) and translate with a plain `createTranslator`; the API response shape stays `{ error: string }`. `src/proxy.ts` sets `NEXT_LOCALE` from the URL locale on every document request (not on background router requests, which would reset it after a switch), so a direct `/en/...` visit makes API errors English. The UI language is independent of the per-shop description language. |
