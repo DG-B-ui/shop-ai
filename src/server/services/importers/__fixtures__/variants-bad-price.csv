@@ -1,0 +1,6 @@
+Handle,Title,Body (HTML),Vendor,Type,Tags,Option1 Value,Variant SKU,Variant Price,Image Src
+tricou,Tricou din bumbac,<p>Tricou.</p>,Atelier Nord,Tricouri,,S,TRC-S,79.90,
+tricou,,,,,,M,TRC-M,abc,
+tricou,,,,,,L,TRC-L,89.90,
+fara-titlu,,,,,,S,FT-S,10,
+fara-titlu,,,,,,M,FT-M,12,

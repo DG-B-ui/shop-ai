@@ -26,7 +26,7 @@ docker compose up -d # local Postgres (pgvector/pgvector:pg17) with databases sh
 npm run db:generate  # generate a SQL migration in drizzle/ from src/server/db/schema.ts (commit it)
 npm run db:migrate   # apply migrations to DATABASE_URL (from .env.local)
 npm run db:studio    # Drizzle Studio
-npm run db:seed      # load ~200 demo products (scripts/data/seed-products.csv) into the shop of SEED_OWNER_EMAIL's account (else an unowned "Magazin Demo" shop); localhost only, safe to rerun
+npm run db:seed      # load ~200 demo products (scripts/data/seed-products.csv, through the CSV import service) into the shop of SEED_OWNER_EMAIL's account (else an unowned "Magazin Demo" shop); localhost only, safe to rerun
 npm run test:db      # DB integration tests (*.db.test.ts) against shop_ai_test; needs Docker
 ```
 
@@ -52,7 +52,7 @@ All business and AI logic lives once in `src/server/services/`. The UI (pages, s
 4. **Secrets** only in `.env.local`; `.env.example` lists the variable names.
 5. **Tests never call the real Claude API**; it is always mocked. Only the evals (Phase 2) hit the real API, and they run manually.
 
-Planned layout: `src/components/` (UI), `src/server/db/schema.ts` + `index.ts` (Drizzle schema and client), `src/server/services/importers/` (one importer per input format, mapping it to the internal `Product` type; test fixtures in `__fixtures__/`), `src/lib/` (shared helpers, Zod schemas), `scripts/seed.ts` (imports `scripts/data/seed-products.csv` through the Shopify importer).
+Planned layout: `src/components/` (UI), `src/server/db/schema.ts` + `index.ts` (Drizzle schema and client), `src/server/services/importers/` (pure parsers mapping an input format to the internal `Product` type; `csv.ts` handles Shopify exports and generic product CSVs; test fixtures in `__fixtures__/`), `src/server/services/csv-import.ts` (preview + confirm of a CSV upload), `src/lib/` (shared helpers, Zod schemas), `scripts/seed.ts` (imports `scripts/data/seed-products.csv` through `previewImport` + `confirmImport`).
 
 ## Auth
 

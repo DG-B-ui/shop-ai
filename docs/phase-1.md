@@ -21,10 +21,17 @@
     of the UI language; saved on each generated description.
 - Seed: SEED_OWNER_EMAIL seeds the 200 demo products into that user's own
   shop; otherwise into the unowned "Magazin Demo".
+- CSV import: previewImport / confirmImport ({ shopId, file, mapping }),
+  stateless (confirm re-parses and re-validates), ownership in the service.
+  Comma or semicolon, UTF-8 (BOM ok) or windows-1250, prices with dot or
+  comma; 2 MB and 1000 rows. Match by SKU, then by an explicit Handle column;
+  generated handles never match (a file without either warns: re-import
+  duplicates). Updates write only mapped fields and never descriptions.
+  Errors and warnings are codes translated in the UI.
 
 ## Tasks
 - [x] 1. Description service (table, ai.ts generateObject, prompt, route, tests)
-- [ ] 2. CSV upload + preview
+- [x] 2. CSV upload + preview
 - [x] 2b. i18n: next-intl with URL locale prefix (/ro, /en), RO/EN message
   files, language toggle in the header, existing user-facing strings (route
   error messages) moved to keys. Per-shop description language (default ro),

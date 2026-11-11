@@ -2,9 +2,10 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { loadEnvConfig } from "@next/env";
 
-// Loads scripts/data/seed-products.csv through the Shopify importer and the
-// same service the upload screen uses (docs/PRD.md §10). Safe to run
-// repeatedly: existing handles are updated.
+// Loads scripts/data/seed-products.csv through the CSV import service the
+// upload screen uses (docs/PRD.md §10): preview, then confirm with the
+// suggested mapping. Safe to run repeatedly: existing SKUs and handles are
+// updated.
 //
 // The products go into the shop of the user whose email is SEED_OWNER_EMAIL,
 // so they show up in the UI; without it (or if no such user exists yet), into
@@ -36,21 +37,11 @@ async function main(): Promise<number> {
   const { and, eq, isNull } = await import("drizzle-orm");
   const { client, db } = await import("../src/server/db/index");
   const { shops } = await import("../src/server/db/schema");
-  const { parseShopifyCsv } = await import("../src/server/services/importers/shopify");
-  const { upsertImportedProducts } = await import("../src/server/services/products");
+  const { confirmImport, previewImport } = await import("../src/server/services/csv-import");
   const { getShopForOwnerEmail } = await import("../src/server/services/shops");
 
   try {
-    const csv = readFileSync(join(process.cwd(), "scripts", "data", "seed-products.csv"));
-    const { products, errors } = parseShopifyCsv(csv);
-    if (errors.length > 0) {
-      console.error(`seed-products.csv has ${errors.length} error(s); nothing was saved:`);
-      for (const error of errors) {
-        const handle = error.handle ? ` (${error.handle})` : "";
-        console.error(`  row ${error.row ?? "-"}${handle}: ${error.message}`);
-      }
-      return 1;
-    }
+    const file = readFileSync(join(process.cwd(), "scripts", "data", "seed-products.csv"));
 
     const ownerEmail = process.env.SEED_OWNER_EMAIL?.trim();
     let shop = ownerEmail ? await getShopForOwnerEmail(ownerEmail) : null;
@@ -67,8 +58,23 @@ async function main(): Promise<number> {
       }
     }
 
-    const { inserted, updated } = await upsertImportedProducts(shop.id, products);
-    console.log(`${label}: ${inserted} inserted, ${updated} updated`);
+    const preview = await previewImport({ shopId: shop.id, file });
+    const errors = [...preview.fileErrors, ...preview.rows.flatMap((row) => row.errors)];
+    if (errors.length > 0) {
+      console.error(`seed-products.csv has ${errors.length} error(s); nothing was saved:`);
+      for (const error of errors) {
+        const value = error.value ? ` (${error.value})` : "";
+        console.error(`  row ${error.row ?? "-"}: ${error.code}${value}`);
+      }
+      return 1;
+    }
+
+    const result = await confirmImport({ shopId: shop.id, file, mapping: preview.mapping });
+    if (!result.ok) {
+      console.error("seed-products.csv could not be imported:", result.fileErrors);
+      return 1;
+    }
+    console.log(`${label}: ${result.inserted} inserted, ${result.updated} updated`);
 
     if (!ownerEmail) {
       console.log(

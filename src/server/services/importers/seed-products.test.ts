@@ -1,17 +1,17 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { generateSeedCsv } from "../../../../scripts/generate-seed-csv";
-import { parseShopifyCsv } from "./shopify";
+import { parseProductCsv } from "./csv";
 import type { Product } from "./types";
 
 // The seed CSV (scripts/data/seed-products.csv) must import cleanly through the
-// Shopify importer and keep the mix of descriptions described in docs/PRD.md §10.
+// CSV importer and keep the mix of descriptions described in docs/PRD.md §10.
 
-const csv = readFileSync(
-  new URL("../../../../scripts/data/seed-products.csv", import.meta.url),
-  "utf8",
-);
-const { products, errors } = parseShopifyCsv(csv);
+const file = readFileSync(new URL("../../../../scripts/data/seed-products.csv", import.meta.url));
+const csv = file.toString("utf8");
+const parsed = parseProductCsv(file);
+const products = parsed.rows.flatMap((row) => (row.product ? [row.product] : []));
+const errors = [...parsed.fileErrors, ...parsed.rows.flatMap((row) => row.errors)];
 
 type DescriptionKind = "english" | "poorRomanian" | "empty" | "goodRomanian";
 
@@ -35,8 +35,9 @@ function imageOnlyRows(product: Product) {
 }
 
 describe("seed-products.csv", () => {
-  it("imports through the Shopify importer with no errors", () => {
+  it("imports as a Shopify export with no errors", () => {
     expect(errors).toEqual([]);
+    expect(parsed.source).toBe("shopify-csv");
     expect(products.length).toBeGreaterThanOrEqual(190);
     expect(products.length).toBeLessThanOrEqual(210);
   });

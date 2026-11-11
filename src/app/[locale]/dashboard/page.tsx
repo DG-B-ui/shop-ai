@@ -5,7 +5,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { SignOutButton } from "@/components/auth/sign-out-button";
 import { DescriptionLanguageForm } from "@/components/dashboard/description-language-form";
-import { redirect } from "@/i18n/navigation";
+import { Link, redirect } from "@/i18n/navigation";
 import { auth } from "@/server/auth";
 import { getShopForOwner } from "@/server/services/shops";
 
@@ -46,6 +46,11 @@ async function DashboardContent() {
         <dt className="font-medium">{t("shop")}</dt>
         <dd>{shop?.name ?? "—"}</dd>
       </dl>
+      {shop && (
+        <Link href="/dashboard/import" className="self-start underline">
+          {t("importLink")}
+        </Link>
+      )}
       {shop && <DescriptionLanguageForm current={shop.descriptionLanguage} />}
       <SignOutButton />
     </section>
