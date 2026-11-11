@@ -1,1 +1,4 @@
 * text=auto eol=lf
+# Encoding and line-ending fixtures must be committed byte for byte.
+src/server/services/importers/__fixtures__/win1250.csv binary
+src/server/services/importers/__fixtures__/semicolon-bom.csv -text
