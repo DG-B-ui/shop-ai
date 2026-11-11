@@ -1,13 +1,31 @@
 "use client"
 
 import * as React from "react"
-import { cn } from "@/lib/utils"
+import { cn, focusRing } from "@/lib/utils"
 
-function Table({ className, ...props }: React.ComponentProps<"table">) {
+// Wide tables scroll inside their own box, never the page. Pass scrollLabel
+// to make that box a labelled, keyboard-focusable region (arrow keys scroll
+// it), as WCAG asks for scrollable content.
+function Table({
+  className,
+  containerClassName,
+  scrollLabel,
+  ...props
+}: React.ComponentProps<"table"> & {
+  containerClassName?: string
+  scrollLabel?: string
+}) {
   return (
     <div
       data-slot="table-container"
-      className="relative w-full overflow-x-auto"
+      className={cn(
+        "relative w-full overflow-x-auto",
+        scrollLabel && cn("rounded-md", focusRing),
+        containerClassName
+      )}
+      {...(scrollLabel
+        ? { role: "region", "aria-label": scrollLabel, tabIndex: 0 }
+        : {})}
     >
       <table
         data-slot="table"

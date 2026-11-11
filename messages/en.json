@@ -127,5 +127,15 @@
     "invalidProductId": "The product ID is not valid.",
     "productNotFound": "Product not found.",
     "generationFailed": "We couldn't generate a valid description. Please try again."
+  },
+  "Common": {
+    "close": "Close",
+    "cancel": "Cancel"
+  },
+  "States": {
+    "loading": "Loading…",
+    "errorTitle": "Something went wrong",
+    "errorText": "We couldn’t load this page. Please try again.",
+    "retry": "Try again"
   }
 }

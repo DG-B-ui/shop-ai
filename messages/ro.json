@@ -127,5 +127,15 @@
     "invalidProductId": "Identificatorul produsului nu este valid.",
     "productNotFound": "Produsul nu a fost găsit.",
     "generationFailed": "Nu am putut genera o descriere validă. Încearcă din nou."
+  },
+  "Common": {
+    "close": "Închide",
+    "cancel": "Anulează"
+  },
+  "States": {
+    "loading": "Se încarcă…",
+    "errorTitle": "Ceva nu a funcționat",
+    "errorText": "Nu am putut încărca pagina. Încearcă din nou.",
+    "retry": "Încearcă din nou"
   }
 }
