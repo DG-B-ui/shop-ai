@@ -100,6 +100,8 @@
   --destructive-solid-hover: #e11d48;
   --destructive-foreground: #ffffff;
 
+  /* Dark tints: 12% of the dark status color over the dark card (#18181b).
+     They must be redefined here; the :root values are the light tints. */
   --success-muted: #25322c;
   --info-muted: #272d36;
   --warning-muted: #332e21;
