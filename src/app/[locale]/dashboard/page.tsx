@@ -17,13 +17,13 @@ export async function generateMetadata(): Promise<Metadata> {
 export default function DashboardPage() {
   const t = useTranslations("Dashboard");
   return (
-    <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 px-4 py-16">
+    <div className="flex flex-col gap-6">
       <h1 className="text-2xl font-semibold">{t("title")}</h1>
       {/* headers() is request-time data, so with cacheComponents it streams inside Suspense. */}
       <Suspense fallback={<p>{t("loading")}</p>}>
         <DashboardContent />
       </Suspense>
-    </main>
+    </div>
   );
 }
 
@@ -43,8 +43,6 @@ async function DashboardContent() {
       <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2">
         <dt className="font-medium">{t("email")}</dt>
         <dd>{session.user.email}</dd>
-        <dt className="font-medium">{t("shop")}</dt>
-        <dd>{shop?.name ?? "—"}</dd>
       </dl>
       {shop && (
         <Link href="/dashboard/import" className="self-start underline">

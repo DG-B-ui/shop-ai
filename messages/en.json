@@ -137,5 +137,25 @@
     "errorTitle": "Something went wrong",
     "errorText": "We couldn’t load this page. Please try again.",
     "retry": "Try again"
+  },
+  "Nav": {
+    "label": "Main navigation",
+    "menuTitle": "Menu",
+    "dashboard": "Dashboard",
+    "products": "Products",
+    "import": "Import",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "skipToContent": "Skip to content"
+  },
+  "UserMenu": {
+    "label": "Your account",
+    "signedInAs": "Signed in as"
+  },
+  "Products": {
+    "title": "Products",
+    "comingSoonTitle": "The product list is coming soon",
+    "comingSoonText": "This is where you’ll see every product in your shop and the status of its description. Meanwhile, you can import products from a CSV file.",
+    "importAction": "Import products"
   }
 }

@@ -16,7 +16,7 @@ export default function ImportPage() {
   const t = useTranslations("CsvImport");
   const tDashboard = useTranslations("Dashboard");
   return (
-    <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 px-4 py-16">
+    <div className="flex flex-col gap-6">
       <Link href="/dashboard" className="text-sm underline">
         {t("backToDashboard")}
       </Link>
@@ -26,7 +26,7 @@ export default function ImportPage() {
       <Suspense fallback={<p>{tDashboard("loading")}</p>}>
         <ImportContent />
       </Suspense>
-    </main>
+    </div>
   );
 }
 

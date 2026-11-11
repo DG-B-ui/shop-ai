@@ -137,5 +137,25 @@
     "errorTitle": "Ceva nu a funcționat",
     "errorText": "Nu am putut încărca pagina. Încearcă din nou.",
     "retry": "Încearcă din nou"
+  },
+  "Nav": {
+    "label": "Navigare principală",
+    "menuTitle": "Meniu",
+    "dashboard": "Panou",
+    "products": "Produse",
+    "import": "Import",
+    "openMenu": "Deschide meniul",
+    "closeMenu": "Închide meniul",
+    "skipToContent": "Sari la conținut"
+  },
+  "UserMenu": {
+    "label": "Contul tău",
+    "signedInAs": "Conectat ca"
+  },
+  "Products": {
+    "title": "Produse",
+    "comingSoonTitle": "Lista de produse vine în curând",
+    "comingSoonText": "Aici vei vedea toate produsele din magazin și starea descrierilor lor. Până atunci, poți importa produse dintr-un fișier CSV.",
+    "importAction": "Importă produse"
   }
 }
