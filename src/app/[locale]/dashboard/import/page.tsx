@@ -4,7 +4,9 @@ import { useTranslations } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { CsvImport } from "@/components/import/csv-import";
-import { Link, redirect } from "@/i18n/navigation";
+import { PageHeader } from "@/components/page-header";
+import { CardSkeleton, LoadingState } from "@/components/states/skeletons";
+import { redirect } from "@/i18n/navigation";
 import { auth } from "@/server/auth";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -14,19 +16,20 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default function ImportPage() {
   const t = useTranslations("CsvImport");
-  const tDashboard = useTranslations("Dashboard");
   return (
-    <div className="flex flex-col gap-6">
-      <Link href="/dashboard" className="text-sm underline">
-        {t("backToDashboard")}
-      </Link>
-      <h1 className="text-2xl font-semibold">{t("title")}</h1>
-      <p>{t("intro")}</p>
+    <>
+      <PageHeader title={t("title")} description={t("intro")} />
       {/* headers() is request-time data, so with cacheComponents it streams inside Suspense. */}
-      <Suspense fallback={<p>{tDashboard("loading")}</p>}>
+      <Suspense
+        fallback={
+          <LoadingState>
+            <CardSkeleton lines={2} />
+          </LoadingState>
+        }
+      >
         <ImportContent />
       </Suspense>
-    </div>
+    </>
   );
 }
 

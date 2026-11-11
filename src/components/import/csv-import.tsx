@@ -1,11 +1,42 @@
 "use client";
 
+import {
+  CircleAlertIcon,
+  CircleCheckIcon,
+  FileSpreadsheetIcon,
+  TriangleAlertIcon,
+} from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState, useTransition, type ChangeEvent } from "react";
+import { toast } from "sonner";
 import {
   confirmImportAction,
   previewImportAction,
 } from "@/app/[locale]/dashboard/import/actions";
+import { Spinner } from "@/components/states/spinner";
+import { TableSkeleton } from "@/components/states/skeletons";
+import { StatusBadge } from "@/components/status-badge";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+} from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { cn } from "@/lib/utils";
 import {
   MAX_FILE_BYTES,
   MAX_FILE_MB,
@@ -17,6 +48,8 @@ import {
 import { formatPreviewPrice } from "@/lib/import-price";
 import { PRODUCT_FIELDS, type ImportMapping, type ProductField } from "@/lib/import-mapping";
 import type { ImportPreview, PreviewStatus } from "@/server/services/csv-import";
+import { IMPORT_STATUS_BADGE } from "./import-status";
+import { PREVIEW_COLUMN_CLASSES } from "./preview-columns";
 
 // Re-running the preview on every select change would send the file once per
 // click; wait until the owner pauses.
@@ -24,11 +57,7 @@ const PREVIEW_DEBOUNCE_MS = 400;
 
 const IGNORE = "";
 
-const STATUS_CLASSES: Record<PreviewStatus, string> = {
-  new: "bg-green-100 text-green-800",
-  update: "bg-blue-100 text-blue-800",
-  error: "bg-red-100 text-red-800",
-};
+const STATUSES: readonly PreviewStatus[] = ["new", "update", "error"];
 
 type Result = { inserted: number; updated: number; skipped: number };
 
@@ -128,12 +157,20 @@ export function CsvImport() {
       const response = await confirmImportAction(formData(file, mapping));
       if (!response.ok) {
         setError(response.error);
+        toast.error(t("importFailed"), {
+          description: issueText({ code: response.error, row: null, limit: MAX_FILE_MB }),
+        });
       } else if (response.result.ok) {
+        const { inserted, updated, skipped } = response.result;
         setResult(response.result);
         setError(null);
+        toast.success(t("resultTitle"), {
+          description: t("result", { inserted, updated, skipped }),
+        });
       } else {
         const { fileErrors } = response.result;
         setPreview((current) => (current ? { ...current, fileErrors, rows: [] } : current));
+        toast.error(t("importFailed"));
       }
     });
   }
@@ -159,13 +196,22 @@ export function CsvImport() {
 
   if (result) {
     return (
-      <section className="flex flex-col gap-4" aria-live="polite">
-        <h2 className="text-xl font-semibold">{t("resultTitle")}</h2>
-        <p>{t("result", result)}</p>
-        <button type="button" onClick={reset} className="self-start rounded border px-3 py-1 font-medium">
-          {t("importAnother")}
-        </button>
-      </section>
+      <Card aria-live="polite">
+        <CardHeader className="flex flex-row items-start gap-3">
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-success-muted">
+            <CircleCheckIcon aria-hidden="true" className="size-5 text-success" />
+          </span>
+          <div className="flex flex-col gap-1">
+            <h2 className="text-lg font-semibold">{t("resultTitle")}</h2>
+            <p className="text-muted-foreground">{t("result", result)}</p>
+          </div>
+        </CardHeader>
+        <CardFooter>
+          <Button type="button" variant="outline" onClick={reset}>
+            {t("importAnother")}
+          </Button>
+        </CardFooter>
+      </Card>
     );
   }
 
@@ -175,150 +221,195 @@ export function CsvImport() {
     preview !== null && preview.fileErrors.length === 0 && importable > 0 && !pending && error === null;
 
   return (
-    <div className="flex flex-col gap-8">
-      <div className="flex flex-col gap-2">
-        <label htmlFor="csv-file" className="font-medium">
-          {t("fileLabel")}
-        </label>
-        <input
-          key={inputKey}
-          id="csv-file"
-          type="file"
-          accept=".csv,text/csv"
-          onChange={handleFile}
-          aria-describedby="csv-file-hint"
-        />
-        <p id="csv-file-hint" className="text-sm opacity-70">
-          {t("fileHint", { limit: MAX_FILE_MB, rows: MAX_ROWS })}
-        </p>
-      </div>
+    <div className="flex flex-col gap-6">
+      <Card>
+        <CardHeader>
+          <h2 className="text-lg leading-none font-semibold">{t("fileCardTitle")}</h2>
+        </CardHeader>
+        <CardContent>
+          <div className="flex flex-col gap-2 rounded-lg border border-dashed border-input p-4">
+            <Label htmlFor="csv-file" className="gap-2">
+              <FileSpreadsheetIcon aria-hidden="true" className="size-4 text-muted-foreground" />
+              {t("fileLabel")}
+            </Label>
+            <Input
+              key={inputKey}
+              id="csv-file"
+              type="file"
+              accept=".csv,text/csv"
+              onChange={handleFile}
+              aria-describedby="csv-file-hint"
+              className="cursor-pointer"
+            />
+            <p id="csv-file-hint" className="text-sm text-muted-foreground">
+              {t("fileHint", { limit: MAX_FILE_MB, rows: MAX_ROWS })}
+            </p>
+          </div>
+        </CardContent>
+      </Card>
 
       {error && (
-        <p role="alert" className="text-sm text-red-600">
-          {issueText({ code: error, row: null, limit: MAX_FILE_MB })}
-        </p>
+        <Alert variant="destructive" role="alert">
+          <CircleAlertIcon aria-hidden="true" />
+          <AlertDescription>{issueText({ code: error, row: null, limit: MAX_FILE_MB })}</AlertDescription>
+        </Alert>
       )}
-      {previewing && !preview && <p>{t("loadingPreview")}</p>}
+
+      {previewing && !preview && (
+        <div className="flex flex-col gap-4">
+          <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground">
+            <Spinner />
+            {t("loadingPreview")}
+          </p>
+          <div aria-hidden="true">
+            <TableSkeleton rows={5} columns={5} />
+          </div>
+        </div>
+      )}
 
       {preview && mapping && (
         <>
           {preview.fileErrors.length > 0 && (
-            <ul role="alert" className="flex flex-col gap-1 text-sm text-red-600">
-              {preview.fileErrors.map((issue) => (
-                <li key={issue.code}>{issueText(issue)}</li>
-              ))}
-            </ul>
+            <Alert variant="destructive" role="alert">
+              <CircleAlertIcon aria-hidden="true" />
+              <AlertDescription>
+                <ul className="flex flex-col gap-1">
+                  {preview.fileErrors.map((issue) => (
+                    <li key={issue.code}>{issueText(issue)}</li>
+                  ))}
+                </ul>
+              </AlertDescription>
+            </Alert>
           )}
 
           {mapping.length > 0 && (
-            <section className="flex flex-col gap-2">
-              <h2 className="text-xl font-semibold">{t("mappingTitle")}</h2>
-              <p className="text-sm opacity-70">{t("mappingHint")}</p>
-              <table className="w-full max-w-xl text-left text-sm">
-                <thead>
-                  <tr>
-                    <th className="py-1 pr-4">{t("column")}</th>
-                    <th className="py-1">{t("field")}</th>
-                  </tr>
-                </thead>
-                <tbody>
+            <Card>
+              <CardHeader>
+                <h2 className="text-lg leading-none font-semibold">{t("mappingTitle")}</h2>
+                <CardDescription>{t("mappingHint")}</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="hidden justify-between gap-4 px-3 pb-2 text-xs font-medium text-muted-foreground sm:flex">
+                  <span>{t("column")}</span>
+                  <span className="w-56">{t("field")}</span>
+                </div>
+                <ul className="flex flex-col divide-y rounded-md border">
                   {preview.headers.map((header, column) => (
-                    <tr key={column}>
-                      <td className="py-1 pr-4">
-                        <label htmlFor={`mapping-${column}`}>{header || `#${column + 1}`}</label>
-                      </td>
-                      <td className="py-1">
-                        <select
-                          id={`mapping-${column}`}
-                          value={mapping[column] ?? IGNORE}
-                          onChange={(event) => handleMapping(column, event.target.value)}
-                          className="rounded border px-2 py-1"
-                        >
-                          <option value={IGNORE}>{t("ignore")}</option>
-                          {PRODUCT_FIELDS.map((field) => (
-                            <option key={field} value={field}>
-                              {t(`fields.${field}`)}
-                            </option>
-                          ))}
-                        </select>
-                      </td>
-                    </tr>
+                    <li
+                      key={column}
+                      className="flex flex-col gap-2 px-3 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
+                    >
+                      <label htmlFor={`mapping-${column}`} className="min-w-0 text-sm font-medium break-words">
+                        {header || `#${column + 1}`}
+                      </label>
+                      <NativeSelect
+                        id={`mapping-${column}`}
+                        value={mapping[column] ?? IGNORE}
+                        onChange={(event) => handleMapping(column, event.target.value)}
+                        wrapperClassName="w-full shrink-0 sm:w-56"
+                      >
+                        <NativeSelectOption value={IGNORE}>{t("ignore")}</NativeSelectOption>
+                        {PRODUCT_FIELDS.map((field) => (
+                          <NativeSelectOption key={field} value={field}>
+                            {t(`fields.${field}`)}
+                          </NativeSelectOption>
+                        ))}
+                      </NativeSelect>
+                    </li>
                   ))}
-                </tbody>
-              </table>
-            </section>
+                </ul>
+              </CardContent>
+            </Card>
           )}
 
           {preview.fileErrors.length === 0 && (
-            <section className="flex flex-col gap-3" aria-busy={pending}>
-              <h2 className="text-xl font-semibold">{t("previewTitle")}</h2>
-              <p>{t("counts", preview.counts)}</p>
-              {preview.warnings.map((warning) => (
-                <p key={warning.code} role="status" className="rounded bg-amber-100 px-3 py-2 text-sm text-amber-900">
-                  {warningText(warning)}
-                </p>
-              ))}
+            <Card aria-busy={pending}>
+              <CardHeader>
+                <h2 className="flex items-center gap-2 text-lg leading-none font-semibold">
+                  {t("previewTitle")}
+                  {pending && <Spinner className="text-muted-foreground" />}
+                </h2>
+                <p className="sr-only">{t("counts", preview.counts)}</p>
+                <div aria-hidden="true" className="flex flex-wrap gap-2 pt-1">
+                  {STATUSES.map((status) => (
+                    <StatusBadge key={status} {...IMPORT_STATUS_BADGE[status]}>
+                      {t(`status.${status}`)}: {preview.counts[status]}
+                    </StatusBadge>
+                  ))}
+                </div>
+              </CardHeader>
+              <CardContent className="flex flex-col gap-4">
+                {preview.warnings.map((warning) => (
+                  <Alert key={warning.code} variant="warning" role="status">
+                    <TriangleAlertIcon aria-hidden="true" />
+                    <AlertDescription>{warningText(warning)}</AlertDescription>
+                  </Alert>
+                ))}
 
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-sm">
-                  <thead>
-                    <tr className="border-b">
-                      <th className="py-1 pr-3">{t("rowColumn")}</th>
-                      <th className="py-1 pr-3">{t("statusColumn")}</th>
-                      <th className="py-1 pr-3">{t("handleColumn")}</th>
-                      <th className="py-1 pr-3">{t("nameColumn")}</th>
-                      <th className="py-1 pr-3">{t("skuColumn")}</th>
-                      <th className="py-1 pr-3">{t("priceColumn")}</th>
-                      <th className="py-1">{t("issuesColumn")}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {preview.rows.map((row) => (
-                      <tr key={row.row} className="border-b align-top">
-                        <td className="py-1 pr-3">{row.row}</td>
-                        <td className="py-1 pr-3">
-                          <span className={`rounded px-2 py-0.5 text-xs font-medium ${STATUS_CLASSES[row.status]}`}>
-                            {t(`status.${row.status}`)}
-                          </span>
-                        </td>
-                        <td className="py-1 pr-3 font-mono text-xs">{row.handle ?? "—"}</td>
-                        <td className="py-1 pr-3">{row.name || "—"}</td>
-                        <td className="py-1 pr-3">{row.sku || "—"}</td>
-                        <td className="py-1 pr-3">{formatPreviewPrice(row, locale)}</td>
-                        <td className="py-1">
-                          <ul>
-                            {row.errors.map((issue) => (
-                              <li key={issue.code} className="text-red-700">
-                                {issueText(issue)}
-                              </li>
-                            ))}
-                            {row.warnings.map((issue) => (
-                              <li key={issue.code} className="text-amber-800">
-                                {warningText(issue)}
-                              </li>
-                            ))}
-                          </ul>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-
-              <div className="flex flex-col gap-2">
-                {preview.counts.error > 0 && (
-                  <p className="text-sm">{t("skippedNote", { count: preview.counts.error })}</p>
+                <div className={cn("rounded-md border transition-opacity", pending && "opacity-60")}>
+                  <Table scrollLabel={t("previewTableLabel")}>
+                    <TableHeader>
+                      <TableRow className="bg-muted/50 hover:bg-muted/50">
+                        <TableHead className={PREVIEW_COLUMN_CLASSES.row}>{t("rowColumn")}</TableHead>
+                        <TableHead className={PREVIEW_COLUMN_CLASSES.status}>{t("statusColumn")}</TableHead>
+                        <TableHead className={PREVIEW_COLUMN_CLASSES.handle}>{t("handleColumn")}</TableHead>
+                        <TableHead className={PREVIEW_COLUMN_CLASSES.name}>{t("nameColumn")}</TableHead>
+                        <TableHead className={PREVIEW_COLUMN_CLASSES.sku}>{t("skuColumn")}</TableHead>
+                        <TableHead className={PREVIEW_COLUMN_CLASSES.price}>{t("priceColumn")}</TableHead>
+                        <TableHead className={PREVIEW_COLUMN_CLASSES.issues}>{t("issuesColumn")}</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {preview.rows.map((row) => (
+                        <TableRow key={row.row} className="align-top">
+                          <TableCell className="text-muted-foreground tabular-nums">{row.row}</TableCell>
+                          <TableCell>
+                            <StatusBadge {...IMPORT_STATUS_BADGE[row.status]}>
+                              {t(`status.${row.status}`)}
+                            </StatusBadge>
+                          </TableCell>
+                          <TableCell className="font-mono text-xs">{row.handle ?? "—"}</TableCell>
+                          <TableCell className="whitespace-normal">{row.name || "—"}</TableCell>
+                          <TableCell className="font-mono text-xs">{row.sku || "—"}</TableCell>
+                          <TableCell className="text-right tabular-nums">
+                            {formatPreviewPrice(row, locale)}
+                          </TableCell>
+                          <TableCell className="whitespace-normal">
+                            <ul className="flex flex-col gap-1">
+                              {row.errors.map((issue) => (
+                                <li key={issue.code} className="flex gap-1.5 text-destructive">
+                                  <CircleAlertIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+                                  {issueText(issue)}
+                                </li>
+                              ))}
+                              {row.warnings.map((issue) => (
+                                <li key={issue.code} className="flex gap-1.5 text-warning">
+                                  <TriangleAlertIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+                                  {warningText(issue)}
+                                </li>
+                              ))}
+                            </ul>
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </div>
+              </CardContent>
+              <CardFooter className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
+                {preview.counts.error > 0 ? (
+                  <p className="text-sm text-muted-foreground">
+                    {t("skippedNote", { count: preview.counts.error })}
+                  </p>
+                ) : (
+                  <span />
                 )}
-                <button
-                  type="button"
-                  onClick={handleConfirm}
-                  disabled={!canConfirm}
-                  className="self-start rounded border px-3 py-1 font-medium disabled:opacity-50"
-                >
+                <Button type="button" onClick={handleConfirm} disabled={!canConfirm}>
+                  {confirming && <Spinner />}
                   {confirming ? t("importing") : t("confirm", { count: importable })}
-                </button>
-              </div>
-            </section>
+                </Button>
+              </CardFooter>
+            </Card>
           )}
         </>
       )}

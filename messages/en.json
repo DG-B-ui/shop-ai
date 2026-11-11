@@ -46,21 +46,28 @@
   },
   "Dashboard": {
     "title": "Dashboard",
-    "loading": "Loading…",
     "email": "Email",
-    "shop": "Shop",
     "signOut": "Sign out",
     "descriptionLanguage": "Description language",
     "descriptionLanguageHint": "The language product descriptions are generated in. It does not change the interface language.",
     "descriptionLanguageRo": "Română",
     "descriptionLanguageEn": "English",
     "save": "Save",
-    "importLink": "Import products from CSV"
+    "importLink": "Import products from CSV",
+    "subtitle": "Import your shop’s products and choose the language descriptions are generated in.",
+    "getStartedTitle": "Get started",
+    "importCardTitle": "Import products",
+    "importCardText": "Upload a CSV (for example a Shopify export). You’ll see a preview before anything is saved.",
+    "productsCardTitle": "Products",
+    "productsCardText": "Your product list and the status of each description.",
+    "productsLink": "View products",
+    "settingsTitle": "Shop settings",
+    "accountTitle": "Account",
+    "saved": "Setting saved."
   },
   "CsvImport": {
     "title": "Import products",
     "intro": "Upload a product CSV (for example a Shopify export). You'll see a preview before anything is saved.",
-    "backToDashboard": "Back to the dashboard",
     "fileLabel": "CSV file",
     "fileHint": "Comma or semicolon separated, at most {limit, number} MB and {rows, number} rows.",
     "loadingPreview": "Reading the file…",
@@ -120,7 +127,10 @@
     "warnings": {
       "noMatchKey": "The file has no SKU or Handle column, so importing it again will add the products a second time.",
       "rowNoMatchKey": "No SKU: a later import can't recognise this product."
-    }
+    },
+    "fileCardTitle": "File",
+    "previewTableLabel": "Import preview",
+    "importFailed": "The import failed"
   },
   "ApiErrors": {
     "unauthorized": "You need to be signed in.",

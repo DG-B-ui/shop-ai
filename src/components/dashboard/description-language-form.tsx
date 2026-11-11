@@ -1,9 +1,12 @@
 import { useTranslations } from "next-intl";
 import { updateDescriptionLanguageAction } from "@/app/[locale]/dashboard/actions";
+import { Label } from "@/components/ui/label";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import {
   DESCRIPTION_LANGUAGES,
   type DescriptionLanguage,
 } from "@/lib/description-language";
+import { SaveButton } from "./save-button";
 
 const OPTION_KEYS = {
   ro: "descriptionLanguageRo",
@@ -11,37 +14,36 @@ const OPTION_KEYS = {
 } as const satisfies Record<DescriptionLanguage, string>;
 
 // The shop's description language setting. A plain form posting to a Server
-// Action, so it works without client JavaScript.
+// Action, so it works without client JavaScript; with JavaScript the save
+// button adds a pending spinner and a "saved" toast.
 export function DescriptionLanguageForm({ current }: { current: DescriptionLanguage }) {
   const t = useTranslations("Dashboard");
 
   return (
-    <form action={updateDescriptionLanguageAction} className="flex flex-col gap-2">
-      <label htmlFor="description-language" className="font-medium">
-        {t("descriptionLanguage")}
-      </label>
-      <p id="description-language-hint" className="text-sm opacity-70">
-        {t("descriptionLanguageHint")}
-      </p>
-      <div className="flex gap-2">
+    <form action={updateDescriptionLanguageAction} className="flex flex-col gap-3">
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor="description-language">{t("descriptionLanguage")}</Label>
+        <p id="description-language-hint" className="text-sm text-muted-foreground">
+          {t("descriptionLanguageHint")}
+        </p>
+      </div>
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
         {/* key: remount after a save so the default reflects the saved value. */}
-        <select
+        <NativeSelect
           key={current}
           id="description-language"
           name="language"
           defaultValue={current}
           aria-describedby="description-language-hint"
-          className="rounded border px-2 py-1"
+          wrapperClassName="w-full sm:w-48"
         >
           {DESCRIPTION_LANGUAGES.map((language) => (
-            <option key={language} value={language} lang={language}>
+            <NativeSelectOption key={language} value={language} lang={language}>
               {t(OPTION_KEYS[language])}
-            </option>
+            </NativeSelectOption>
           ))}
-        </select>
-        <button type="submit" className="rounded border px-3 py-1 font-medium">
-          {t("save")}
-        </button>
+        </NativeSelect>
+        <SaveButton label={t("save")} savedMessage={t("saved")} />
       </div>
     </form>
   );

@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
+import { AuthCard } from "@/components/auth/auth-card";
 import { SignUpForm } from "@/components/auth/sign-up-form";
 import { Link } from "@/i18n/navigation";
+import { cn, focusRing } from "@/lib/utils";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("SignUp");
@@ -12,15 +14,21 @@ export async function generateMetadata(): Promise<Metadata> {
 export default function SignUpPage() {
   const t = useTranslations("SignUp");
   return (
-    <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-6 px-4 py-16">
-      <h1 className="text-2xl font-semibold">{t("title")}</h1>
+    <AuthCard
+      title={t("title")}
+      footer={
+        <p>
+          {t("haveAccount")}{" "}
+          <Link
+            href="/sign-in"
+            className={cn("rounded-sm font-medium text-primary underline underline-offset-4 hover:text-primary-hover", focusRing)}
+          >
+            {t("signInLink")}
+          </Link>
+        </p>
+      }
+    >
       <SignUpForm />
-      <p className="text-sm">
-        {t("haveAccount")}{" "}
-        <Link href="/sign-in" className="font-medium underline">
-          {t("signInLink")}
-        </Link>
-      </p>
-    </main>
+    </AuthCard>
   );
 }
