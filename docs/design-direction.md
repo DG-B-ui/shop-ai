@@ -4,7 +4,7 @@
 > - **Terracotta accent:** A's indigo is replaced by B's terracotta (primary and ring `#B4532A` light / `#E8956B` dark), swappable through tokens only.
 > - **Native `<select>`** elements, styled to match, instead of the Radix Select.
 >
-> To keep the accent and errors apart, destructive is a cooler rose-crimson (`#BE123C` / `#FDA4AF`), and destructive buttons use an outline style.
+> To keep the accent and errors apart, destructive is a cooler rose-crimson (`#BE123C` / dark `#FB7185`), destructive buttons use an outline style and fill with a deep red only on hover or in confirm dialogs. Final token values: see the plan.
 >
 > See [plans/task-3a-design-foundation.md](plans/task-3a-design-foundation.md) for the implementation plan.
 

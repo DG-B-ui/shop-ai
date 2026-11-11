@@ -48,6 +48,8 @@ Nothing else.
 
 - **Colors:** in `:root` (light) and `[data-theme=dark]`, exposed through `@theme inline` as `--color-*`. Components only use token classes (`bg-card`, `text-muted-foreground`, `border-border`, `bg-success-muted`…). No palette classes (`bg-green-100`) anywhere. A grep check is part of verification.
 
+Final values (as implemented in `globals.css`, after the styleguide review; contrast checked with a script):
+
 | Token | Light | Dark |
 | --- | --- | --- |
 | background / foreground | `#FFFFFF` / `#18181B` | `#09090B` / `#FAFAFA` |
@@ -55,20 +57,25 @@ Nothing else.
 | sidebar | `#FAFAFA` | `#111113` |
 | muted / muted-foreground | `#F4F4F5` / `#52525B` | `#27272A` / `#A1A1AA` |
 | accent (hover surface, shadcn meaning) | `#F4F4F5` | `#27272A` |
-| border / input | `#E4E4E7` | `#27272A` / `#3F3F46` |
+| border | `#E4E4E7` | `#27272A` |
+| input (form-control borders, 3:1) | `#8E8E96` | `#71717A` |
 | **primary** / primary-foreground | **`#B4532A`** / `#FFFFFF` | **`#E8956B`** / `#18181B` |
 | primary hover | `#9A4422` | `#F0A882` |
 | **ring** | `#B4532A` (5.0:1 on white) | `#E8956B` |
-| success / success-muted | `#15803D` / `#F0FDF4` | `#86EFAC` / `#052E16` |
-| info / info-muted | `#1D4ED8` / `#EFF6FF` | `#93C5FD` / `#172554` |
-| warning / warning-muted | `#92400E` / `#FFFBEB` | `#FCD34D` / `#451A03` |
-| destructive / destructive-foreground / destructive-muted | `#BE123C` / `#FFFFFF` / `#FFF1F2` | `#FDA4AF` / `#4C0519` / `#4C0519` |
+| success / success-muted (tint) | `#166534` / `#E8F0EB` | `#86EFAC` / `#25322C` |
+| info / info-muted (tint) | `#1D4ED8` / `#E8EDFB` | `#93C5FD` / `#272D36` |
+| warning / warning-muted (tint) | `#92400E` / `#F4ECE7` | `#FCD34D` / `#332E21` |
+| destructive / destructive-muted (tint) | `#BE123C` / `#F9E7EC` | `#FB7185` / `#332328` |
+| destructive-solid / solid-hover / foreground | `#BE123C` / `#9F1239` / `#FFFFFF` | `#BE123C` / `#E11D48` / `#FFFFFF` |
+| overlay (dialog and sheet backdrop) | `rgb(9 9 11 / 0.6)` | `rgb(0 0 0 / 0.75)` + 2px blur |
+
+**Status surfaces:** alerts and badges use the `*-muted` tint: the card color with 10% (dark 12%) of the status color, precomputed as hex. They have a colored border, icon and title; alert body text stays the foreground color. Status text on its tint is 5.3:1 or more in both themes. `src/app/globals.test.ts` fails if a theme-dependent token isn't redefined for dark.
 
 **Primary vs destructive:** the destructive color is a cooler rose-crimson (about 345° hue, versus terracotta's about 18°), so the two don't read as the same color.
-- Contrast: `#BE123C` is 6.1:1 on white (AA) and `#FDA4AF` is above 9:1 on `#09090B`. Both are checked against `card` and `muted` too.
-- Destructive **buttons** use an outline style by default: `border-destructive text-destructive`, transparent background, solid `bg-destructive text-destructive-foreground` only on hover or active.
+- Destructive text: `#BE123C` is 6.3:1 on white; `#FB7185` is 6.6:1 on the dark card.
+- Destructive **buttons** use an outline style by default (`border-destructive text-destructive`, transparent). They fill with the deep `destructive-solid` red and white text only on hover or press (6.3:1; dark hover 4.7:1).
 - A separate `destructive-solid` variant exists only for the confirm button inside destructive dialogs.
-- The error badge is the soft style (`destructive` text on `destructive-muted` + icon + label).
+- The error badge uses the subtle style (destructive text on its tint, plus icon and label). The `ErrorState` is a neutral card with a destructive icon and title.
 - The styleguide has a "Primary vs destructive" row: primary button, destructive (outline) button in its normal and hover states, destructive-solid, the error badge and the destructive alert, side by side.
 
 - **Radius:** `--radius: 0.5rem`; sm/md/lg/xl derived from it, cards `rounded-xl` (0.75rem).

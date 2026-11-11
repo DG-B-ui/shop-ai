@@ -33,13 +33,23 @@ Claude (later)    ──→  MCP server                          ──┘      
 | Hosting | Vercel Hobby | Free for a non-commercial portfolio project |
 | CI | GitHub Actions | typecheck + lint + test on every push |
 | i18n | next-intl, locale in the URL (`/ro`, `/en`) | App Router support, typed message keys, locale-aware navigation |
+| UI | Tailwind CSS v4 + shadcn/ui (Radix), lucide icons, sonner toasts | Accessible primitives whose code we own; one token set for both themes |
 
 ## Folder structure
 
 ```
 src/
   app/                 Next.js pages and route handlers (thin: no business logic)
+    globals.css        design tokens (light + dark), Tailwind theme
+    [locale]/
+      (public)/        home, sign-in, sign-up (site header)
+      dashboard/       app shell layout, pages, error boundary
+      dev/styleguide/  every component and state; 404 in production
   components/          UI components
+    ui/                shadcn/ui components, restyled through tokens only
+    app-shell/         sidebar, mobile sheet, header, user menu, nav items
+    states/            empty, error, loading skeletons, spinner
+    theme/             theme script, provider, toggle
   server/
     services/          ALL business and AI logic
       ai.ts            the only place that calls the Anthropic SDK
@@ -53,10 +63,12 @@ src/
 messages/              ro.json, en.json (all user-facing UI strings)
 scripts/
   seed.ts              imports data/seed-products.csv through the CSV import service
+  screenshots.mjs      UI screenshots at 375/768/1280px, light and dark
+  save-session.mjs     saves a logged-in Playwright session for screenshots (.auth/, ignored)
   data/
     seed-products.csv  ~200 mock products in Shopify CSV format
 tests/e2e/             Playwright tests
-docs/                  roadmap.md, PRD.md, architecture.md
+docs/                  roadmap.md, PRD.md, architecture.md, design-direction.md, plans/
 ```
 
 ## Key rules
@@ -102,3 +114,4 @@ docs/                  roadmap.md, PRD.md, architecture.md
 | 2026-11-06 | UI i18n with `next-intl`: locales `ro` and `en`, always in the URL (`localePrefix: "always"`); `/` and other unprefixed paths redirect by `NEXT_LOCALE` cookie, then Accept-Language, then `ro`. Pages live under `src/app/[locale]/` (the root layout) and the request config reads the locale from `next/root-params`, so pages stay prerendered under `cacheComponents` (`setRequestLocale` is deprecated). Messages are `messages/{ro,en}.json`, with `ro.json` as the source of typed keys. Route handlers sit outside `/[locale]` and cannot use root params, so they take the locale from the `NEXT_LOCALE` cookie (fallback `ro`) and translate with a plain `createTranslator`; the API response shape stays `{ error: string }`. `src/proxy.ts` sets `NEXT_LOCALE` from the URL locale on every document request (not on background router requests, which would reset it after a switch), so a direct `/en/...` visit makes API errors English. The UI language is independent of the per-shop description language. |
 | 2026-11-06 | Description language is a per-shop setting, separate from the UI locale: a Postgres enum `description_language` (`ro`, `en`) used by `shops.description_language` (default `ro`) and `product_descriptions.language`. The description column has no default, so every insert must state its language; migration `0004` was hand-edited to add it with `DEFAULT 'ro'` (backfilling existing rows) and then drop the default, keeping the snapshot equal to the schema. `generateDescription` keeps its `{ shopId, productId }` signature and reads the language from the shop, so every door (UI, REST, MCP) gets the same behaviour; there is no per-request override yet. One system prompt per language (`Record<DescriptionLanguage, string>`): the Romanian prompt is unchanged, and the English one has the same structure and limits, no diacritics rule, and translates generic Romanian product words while keeping brands, model names and codes. The owner changes the setting from a dashboard form that posts to a Server Action; `updateDescriptionLanguage` updates by `owner_id`, so it can only reach the caller's own shop. Server Actions cannot read `next/root-params`, so the action takes the UI locale from the `NEXT_LOCALE` cookie, like the route handlers. |
 | 2026-11-11 | CSV import (Phase 1 task 2): one pure parser (`importers/csv.ts`, replaces the Shopify-only importer) for Shopify exports and generic product CSVs, behind `previewImport` / `confirmImport` in `services/csv-import.ts`. Parsing stays on `csv-parse` (no papaparse/iconv-lite): the delimiter (`,` or `;`) is the one more frequent in the header line outside quotes; a UTF-8 BOM is stripped; bytes that are not valid UTF-8 are decoded with Node's built-in `TextDecoder("windows-1250")`; ş/ţ are never normalised. Columns are auto-mapped from Shopify headers and RO/EN aliases (headers compared without diacritics) and can be overridden per column. Shopify variant rows are collapsed by Handle before validation (product data from the first row with a Title, SKU and price from the first variant). Prices accept a dot or a comma. Limits: 2 MB, 1000 non-blank data rows. Matching: by SKU first, then by an explicit Handle column; handles generated from the name never match and are de-duplicated against the shop (`-2`, `-3`…); a file without SKU and Handle columns gets a non-blocking `noMatchKey` warning because re-importing it duplicates. Updates write only mapped fields (plus `source`, `raw`), never the handle or `product_descriptions`. A partial unique index on `products (shop_id, sku) WHERE sku IS NOT NULL` (migration `0005`) backs SKU matching; a unique violation from a concurrent import becomes `ImportConflictError`. Preview and confirm are stateless: the client keeps the file and sends it again, and confirm re-parses and re-classifies it inside one postgres-js transaction. The service returns issue codes, not text; the UI translates them (`CsvImport.errors.*`, `CsvImport.warnings.*`). Uploads go through Server Actions with `serverActions.bodySizeLimit: "3mb"` so the 2 MB check returns a translated error. |
+| 2026-11-11 | Design foundation (Phase 1 task 3a; direction and plan in `docs/design-direction.md` and `docs/plans/task-3a-design-foundation.md`): direction A ("focused workspace": zinc neutrals, Geist with `latin-ext`, compact density, sidebar) with a terracotta accent. **Components:** shadcn/ui (Radix, unified `radix-ui` package) copied into `src/components/ui/` and restyled through tokens only; `components.json` is hand-written and components come from `shadcn add` (no `init`, which pulled in unapproved packages). Native `<select>` (styled `NativeSelect`) instead of the Radix Select, so forms work without JavaScript and e2e tests keep `selectOption`. **Tokens:** CSS variables in `globals.css` for light (`:root`) and dark (`[data-theme="dark"]`), exposed via `@theme inline`; no palette classes or hex values in components. Status tints are precomputed hex (no `color-mix`, whose generated fallback was the full status color); `globals.test.ts` checks every theme-dependent token is redefined for dark. Destructive is a cool rose-crimson, outline by default, filled with a deep red only on hover and in confirm dialogs, so it never reads as the accent. All text pairs AA, input borders and focus ring 3:1. **Theme:** light / dark / system (default), stored in `localStorage` (not a cookie, which would make prerendered pages dynamic), applied by an inline `<head>` script before first paint (`data-theme` on `<html>`, `suppressHydrationWarning`), kept in sync by `ThemeProvider` (`useSyncExternalStore` over storage, other tabs and the OS setting). No `next-themes`. **Layout:** public pages in a `(public)` route group with the site header; `/dashboard/*` in an `AppShell` (fixed sidebar from `lg`, hamburger + sheet below, 44px touch targets below `md`) whose session-dependent header parts stream in Suspense. A dev-only `/[locale]/dev/styleguide` (404 in production) shows every component in both themes. |

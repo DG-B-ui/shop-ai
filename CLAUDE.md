@@ -28,6 +28,10 @@ npm run db:migrate   # apply migrations to DATABASE_URL (from .env.local)
 npm run db:studio    # Drizzle Studio
 npm run db:seed      # load ~200 demo products (scripts/data/seed-products.csv, through the CSV import service) into the shop of SEED_OWNER_EMAIL's account (else an unowned "Magazin Demo" shop); localhost only, safe to rerun
 npm run test:db      # DB integration tests (*.db.test.ts) against shop_ai_test; needs Docker
+
+npm run screenshots:login   # save a logged-in session to .auth/session.json (SCREENSHOT_EMAIL, SCREENSHOT_PASSWORD); git-ignored, never commit
+npm run screenshots -- /ro /ro/dashboard   # screenshots at 375/768/1280px, light + dark, into screenshots/ (ignored); default page: /ro/dev/styleguide
+                                           # pages behind login: set SCREENSHOT_STORAGE_STATE=.auth/session.json
 ```
 
 Vitest runs unit tests colocated next to the code (`foo.ts` → `foo.test.ts`, matched by `src/**/*.test.ts`; config in `vitest.config.mts`). Playwright runs e2e tests in `tests/e2e/` (`playwright.config.ts`, Chromium only). CI (`.github/workflows/ci.yml`) runs typecheck, lint, unit tests, migrations and DB tests on every push and pull request; e2e is not in CI yet.
@@ -53,6 +57,19 @@ All business and AI logic lives once in `src/server/services/`. The UI (pages, s
 5. **Tests never call the real Claude API**; it is always mocked. Only the evals (Phase 2) hit the real API, and they run manually.
 
 Planned layout: `src/components/` (UI), `src/server/db/schema.ts` + `index.ts` (Drizzle schema and client), `src/server/services/importers/` (pure parsers mapping an input format to the internal `Product` type; `csv.ts` handles Shopify exports and generic product CSVs; test fixtures in `__fixtures__/`), `src/server/services/csv-import.ts` (preview + confirm of a CSV upload), `src/lib/` (shared helpers, Zod schemas), `scripts/seed.ts` (imports `scripts/data/seed-products.csv` through `previewImport` + `confirmImport`).
+
+## UI and design system
+
+Direction and final token values: `docs/design-direction.md`, `docs/plans/task-3a-design-foundation.md`.
+
+- **Tokens only:** colors, radius and fonts are CSS variables in `src/app/globals.css` (`:root` = light, `[data-theme="dark"]` = dark), exposed through `@theme inline`. Components use token classes (`bg-card`, `text-muted-foreground`, `text-destructive`, `bg-success-muted`); never palette classes (`bg-green-100`) or hex values. A new theme-dependent token must be defined in both blocks (`src/app/globals.test.ts` checks it); keep text pairs AA and borders/focus 3:1.
+- **Components:** shadcn/ui in `src/components/ui/`, added with `npx shadcn@<version> add <name>` (components.json is hand-written; don't run `shadcn init`), then restyled through tokens. Check what the CLI installs: it added unapproved packages once. Use `NativeSelect` (a real `<select>`), not a Radix Select. Use `focusRing` from `src/lib/utils.ts` for focus styles. Dialog and sheet need a translated `closeLabel`.
+- **Shared pieces:** `PageHeader`; `src/components/states/` (`EmptyState`, `ErrorState` with retry, `LoadingState` + skeletons, `Spinner`); `StatusBadge` (always icon + label, never color alone); toasts via `toast` from `sonner`.
+- **Destructive:** `variant="destructive"` is an outline button; `destructive-solid` only for the confirm button of a destructive dialog.
+- **Layout:** `/dashboard/*` pages render inside `AppShell` (`src/app/[locale]/dashboard/layout.tsx`): fixed sidebar from `lg`, hamburger + sheet below. Nav items are in `src/components/app-shell/nav-items.ts`. Public pages are in the `(public)` route group. Interactive controls are 44px tall below `md`.
+- **Theme:** light / dark / system in `localStorage` (`src/lib/theme.ts`), applied by an inline script before paint; read it with `useTheme()` from `src/components/theme/theme-provider.tsx`. Never read the theme on the server (pages must stay prerendered).
+- **Styleguide:** `/[locale]/dev/styleguide` shows every component and state (404 in production). Add new components there, and review UI with `npm run screenshots` in both themes at 375, 768 and 1280px.
+- If styles look stale after editing `globals.css` while `next dev` runs, check the CSS the server actually serves: Turbopack has kept an outdated stylesheet after quick successive edits (a further content change to the file forces a rebuild).
 
 ## Auth
 

@@ -38,6 +38,10 @@
   read from the shop by generateDescription (signature stays
   { shopId, productId }, no language parameter), one prompt per language
   (ș/ț rule only for RO), `language` column on product_descriptions.
+- [x] 3a. Design foundation: tokens (light/dark/system theme), shadcn/ui
+  components, app shell (sidebar + mobile sheet), shared states, dev
+  styleguide; dashboard, CSV import and auth moved onto it
+  (docs/plans/task-3a-design-foundation.md).
 - [ ] 3. Product list with status
 - [ ] 4. Product page + streamed generation
 - [ ] 5. Photo input (vision)
