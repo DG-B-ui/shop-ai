@@ -9,7 +9,12 @@
     "ro": "RO",
     "en": "EN",
     "roLabel": "Română",
-    "enLabel": "English"
+    "enLabel": "English",
+    "theme": "Theme",
+    "themeCurrent": "Theme: {theme}",
+    "themeLight": "Light",
+    "themeDark": "Dark",
+    "themeSystem": "System"
   },
   "Home": {
     "intro": "SEO-friendly Romanian product descriptions for your online shop. Upload your product export, review the generated texts and import them back into your shop.",

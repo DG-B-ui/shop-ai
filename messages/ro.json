@@ -9,7 +9,12 @@
     "ro": "RO",
     "en": "EN",
     "roLabel": "Română",
-    "enLabel": "English"
+    "enLabel": "English",
+    "theme": "Temă",
+    "themeCurrent": "Temă: {theme}",
+    "themeLight": "Luminoasă",
+    "themeDark": "Întunecată",
+    "themeSystem": "Ca sistemul"
   },
   "Home": {
     "intro": "Descrieri de produs în limba română, optimizate SEO, pentru magazinul tău online. Încarci exportul de produse, verifici textele generate și le imporți înapoi în magazin.",

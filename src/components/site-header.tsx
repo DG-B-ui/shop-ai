@@ -1,6 +1,7 @@
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { LocaleSwitcher } from "./locale-switcher";
+import { ThemeToggle } from "./theme/theme-toggle";
 
 export function SiteHeader() {
   const t = useTranslations("Header");
@@ -9,7 +10,10 @@ export function SiteHeader() {
       <Link href="/" className="font-semibold">
         {t("home")}
       </Link>
-      <LocaleSwitcher />
+      <div className="flex items-center gap-2">
+        <LocaleSwitcher />
+        <ThemeToggle />
+      </div>
     </header>
   );
 }
