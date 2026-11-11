@@ -38,26 +38,33 @@
   --input: #8e8e96; /* 3:1 on white: form-control borders (WCAG 1.4.11) */
   --ring: #b4532a;
 
-  /* Status colors: the strong value is for text and icons, the muted value
-     is the soft background behind it. Destructive is a cool rose-crimson so
-     it never reads as the terracotta accent. */
-  --success: #15803d;
-  --success-muted: #f0fdf4;
+  /* Status colors are for text, icons and borders. Destructive is a cool
+     rose-crimson so it never reads as the terracotta accent; filled
+     destructive buttons use the deeper -solid red with white text in both
+     themes. */
+  --success: #166534;
   --info: #1d4ed8;
-  --info-muted: #eff6ff;
   --warning: #92400e;
-  --warning-muted: #fffbeb;
   --destructive: #be123c;
-  --destructive-hover: #9f1239;
+  --destructive-solid: #be123c;
+  --destructive-solid-hover: #9f1239;
   --destructive-foreground: #ffffff;
-  --destructive-muted: #fff1f2;
+
+  /* Subtle status surfaces (alerts, badges): the card color with a 10% tint
+     of the status color (12% in dark), precomputed as hex so there is no
+     color-mix fallback. If a status color changes, recompute its tint.
+     Every status color stays AA on its tint (5.3:1 or more). */
+  --success-muted: #e8f0eb;
+  --info-muted: #e8edfb;
+  --warning-muted: #f4ece7;
+  --destructive-muted: #f9e7ec;
 
   --sidebar: #fafafa;
   --sidebar-foreground: #18181b;
   --sidebar-border: #e4e4e7;
 
   /* Backdrop behind dialogs and sheets. */
-  --overlay: rgb(9 9 11 / 0.5);
+  --overlay: rgb(9 9 11 / 0.6);
 }
 
 [data-theme="dark"] {
@@ -86,21 +93,25 @@
   --ring: #e8956b;
 
   --success: #86efac;
-  --success-muted: #052e16;
   --info: #93c5fd;
-  --info-muted: #172554;
   --warning: #fcd34d;
-  --warning-muted: #451a03;
-  --destructive: #fda4af;
-  --destructive-hover: #fecdd3;
-  --destructive-foreground: #4c0519;
-  --destructive-muted: #4c0519;
+  --destructive: #fb7185;
+  --destructive-solid: #be123c;
+  --destructive-solid-hover: #e11d48;
+  --destructive-foreground: #ffffff;
+
+  --success-muted: #25322c;
+  --info-muted: #272d36;
+  --warning-muted: #332e21;
+  --destructive-muted: #332328;
 
   --sidebar: #111113;
   --sidebar-foreground: #fafafa;
   --sidebar-border: #27272a;
 
-  --overlay: rgb(0 0 0 / 0.7);
+  /* The page is near-black, so the backdrop also blurs (see the overlay
+     components) to make the dimming visible. */
+  --overlay: rgb(0 0 0 / 0.75);
 }
 
 @theme inline {
@@ -137,7 +148,8 @@
   --color-warning: var(--warning);
   --color-warning-muted: var(--warning-muted);
   --color-destructive: var(--destructive);
-  --color-destructive-hover: var(--destructive-hover);
+  --color-destructive-solid: var(--destructive-solid);
+  --color-destructive-solid-hover: var(--destructive-solid-hover);
   --color-destructive-foreground: var(--destructive-foreground);
   --color-destructive-muted: var(--destructive-muted);
   --color-sidebar: var(--sidebar);

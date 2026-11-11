@@ -28,7 +28,9 @@ export function AppShell({ children, shop, account }: AppShellProps) {
         {t("skipToContent")}
       </a>
 
-      <aside className="sticky top-0 hidden h-svh w-60 shrink-0 flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground lg:flex">
+      {/* Fixed, not sticky: always the full viewport height whatever the
+          page length, with the content column offset by its width. */}
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-60 flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground lg:flex">
         <div className="flex h-14 shrink-0 items-center border-b border-sidebar-border px-4">
           <AppLogo href="/dashboard" />
         </div>
@@ -37,7 +39,7 @@ export function AppShell({ children, shop, account }: AppShellProps) {
         </div>
       </aside>
 
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex min-w-0 flex-1 flex-col lg:pl-60">
         <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-2 border-b bg-background px-2 sm:px-4 lg:px-6">
           <MobileNav className="lg:hidden" />
           <div className="flex min-w-0 flex-1 items-center">{shop}</div>

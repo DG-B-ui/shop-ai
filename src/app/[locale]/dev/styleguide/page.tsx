@@ -21,6 +21,7 @@ import {
   ToastDemo,
 } from "@/components/dev/styleguide-demos";
 import { IMPORT_STATUS_BADGE } from "@/components/import/import-status";
+import { PREVIEW_COLUMN_CLASSES } from "@/components/import/preview-columns";
 import { LocaleSwitcher } from "@/components/locale-switcher";
 import { PageHeader } from "@/components/page-header";
 import { EmptyState } from "@/components/states/empty-state";
@@ -71,11 +72,13 @@ const SWATCHES: { name: string; className: string }[] = [
   { name: "secondary / secondary-foreground", className: "bg-secondary text-secondary-foreground" },
   { name: "primary / primary-foreground", className: "bg-primary text-primary-foreground" },
   { name: "primary-hover / primary-foreground", className: "bg-primary-hover text-primary-foreground" },
-  { name: "success / success-muted", className: "bg-success-muted text-success" },
-  { name: "info / info-muted", className: "bg-info-muted text-info" },
-  { name: "warning / warning-muted", className: "bg-warning-muted text-warning" },
-  { name: "destructive / destructive-muted", className: "bg-destructive-muted text-destructive" },
-  { name: "destructive / destructive-foreground", className: "bg-destructive text-destructive-foreground" },
+  { name: "success on success-muted (tint)", className: "bg-success-muted text-success" },
+  { name: "info on info-muted (tint)", className: "bg-info-muted text-info" },
+  { name: "warning on warning-muted (tint)", className: "bg-warning-muted text-warning" },
+  { name: "destructive on destructive-muted (tint)", className: "bg-destructive-muted text-destructive" },
+  { name: "destructive on card", className: "bg-card text-destructive" },
+  { name: "destructive-solid / destructive-foreground", className: "bg-destructive-solid text-destructive-foreground" },
+  { name: "destructive-solid-hover / destructive-foreground", className: "bg-destructive-solid-hover text-destructive-foreground" },
 ];
 
 const LINE_SWATCHES: { name: string; className: string }[] = [
@@ -163,7 +166,10 @@ function StyleguideContent() {
         <div className="flex flex-wrap items-center gap-3">
           <Button>Primary</Button>
           <Button variant="destructive">Destructive (outline)</Button>
-          <Button variant="destructive" className="bg-destructive text-destructive-foreground">
+          <Button
+            variant="destructive"
+            className="border-destructive-solid bg-destructive-solid text-destructive-foreground"
+          >
             Destructive (hover)
           </Button>
           <Button variant="destructive-solid">Destructive solid (confirm)</Button>
@@ -310,16 +316,16 @@ function StyleguideContent() {
 
       <Section title="Table" description="Wide tables scroll inside their own box (focus it and use the arrow keys); the page never scrolls sideways.">
         <div className="rounded-md border">
-          <Table scrollLabel={t("previewTitle")} className="min-w-[720px]">
+          <Table scrollLabel={t("previewTitle")}>
             <TableHeader>
               <TableRow className="bg-muted/50 hover:bg-muted/50">
-                <TableHead>{t("rowColumn")}</TableHead>
-                <TableHead>{t("statusColumn")}</TableHead>
-                <TableHead>{t("handleColumn")}</TableHead>
-                <TableHead>{t("nameColumn")}</TableHead>
-                <TableHead>{t("skuColumn")}</TableHead>
-                <TableHead className="text-right">{t("priceColumn")}</TableHead>
-                <TableHead>{t("issuesColumn")}</TableHead>
+                <TableHead className={PREVIEW_COLUMN_CLASSES.row}>{t("rowColumn")}</TableHead>
+                <TableHead className={PREVIEW_COLUMN_CLASSES.status}>{t("statusColumn")}</TableHead>
+                <TableHead className={PREVIEW_COLUMN_CLASSES.handle}>{t("handleColumn")}</TableHead>
+                <TableHead className={PREVIEW_COLUMN_CLASSES.name}>{t("nameColumn")}</TableHead>
+                <TableHead className={PREVIEW_COLUMN_CLASSES.sku}>{t("skuColumn")}</TableHead>
+                <TableHead className={PREVIEW_COLUMN_CLASSES.price}>{t("priceColumn")}</TableHead>
+                <TableHead className={PREVIEW_COLUMN_CLASSES.issues}>{t("issuesColumn")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>

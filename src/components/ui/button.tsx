@@ -19,12 +19,13 @@ const buttonVariants = cva(
           "border border-input bg-background hover:bg-accent hover:text-accent-foreground",
         ghost: "hover:bg-accent hover:text-accent-foreground",
         // Destructive is an outline by default so it never competes with the
-        // terracotta primary; it fills only on hover/press.
+        // terracotta primary; it fills with the deep solid red (white text)
+        // only on hover/press.
         destructive:
-          "border border-destructive bg-transparent text-destructive hover:bg-destructive hover:text-destructive-foreground active:bg-destructive-hover active:text-destructive-foreground",
+          "border border-destructive bg-transparent text-destructive hover:border-destructive-solid hover:bg-destructive-solid hover:text-destructive-foreground active:bg-destructive-solid-hover",
         // Solid: only for the confirm button of a destructive dialog.
         "destructive-solid":
-          "bg-destructive text-destructive-foreground hover:bg-destructive-hover",
+          "bg-destructive-solid text-destructive-foreground hover:bg-destructive-solid-hover",
         link: "h-auto px-0 text-primary underline underline-offset-4 hover:text-primary-hover",
       },
       size: {
