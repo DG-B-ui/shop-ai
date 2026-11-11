@@ -102,6 +102,29 @@ describe("products", () => {
       .where(eq(products.handle, "cana-ceramica"));
     expect(rows).toHaveLength(2);
   });
+
+  it("rejects a duplicate SKU in the same shop", async () => {
+    const shop = await createShop();
+    await db.insert(products).values({ ...productValues(shop.id, "a"), sku: "SKU-1" });
+
+    await expectUniqueViolation(
+      db.insert(products).values({ ...productValues(shop.id, "b"), sku: "SKU-1" }),
+    );
+  });
+
+  it("allows the same SKU in two shops and any number of products without a SKU", async () => {
+    const first = await createShop("Primul magazin");
+    const second = await createShop("Al doilea magazin");
+
+    await db.insert(products).values([
+      { ...productValues(first.id, "a"), sku: "SKU-1" },
+      { ...productValues(second.id, "a"), sku: "SKU-1" },
+      { ...productValues(first.id, "b"), sku: null },
+      { ...productValues(first.id, "c"), sku: null },
+    ]);
+
+    expect(await db.select().from(products)).toHaveLength(4);
+  });
 });
 
 describe("product_descriptions", () => {

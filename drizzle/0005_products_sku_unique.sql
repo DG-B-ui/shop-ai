@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX "products_shop_id_sku_unique" ON "products" USING btree ("shop_id","sku") WHERE "products"."sku" is not null;

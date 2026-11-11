@@ -36,6 +36,13 @@
       "when": 1793957303096,
       "tag": "0004_description_language",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1794386311274,
+      "tag": "0005_products_sku_unique",
+      "breakpoints": true
     }
   ]
 }

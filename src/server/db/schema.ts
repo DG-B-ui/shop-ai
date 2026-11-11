@@ -77,6 +77,10 @@ export const products = pgTable(
   },
   (table) => [
     unique("products_shop_id_handle_unique").on(table.shopId, table.handle),
+    // CSV imports match products by SKU first; NULL SKUs are unlimited.
+    uniqueIndex("products_shop_id_sku_unique")
+      .on(table.shopId, table.sku)
+      .where(sql`${table.sku} is not null`),
   ],
 );
 
