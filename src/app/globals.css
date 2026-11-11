@@ -1,26 +1,163 @@
 @import "tailwindcss";
+@import "tw-animate-css";
 
+/* The theme is a data-theme attribute on <html>, set before first paint by
+   the inline script in the root layout (src/lib/theme.ts). */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* Design tokens. Components use only these (bg-card, text-muted-foreground,
+   bg-success-muted…), never palette classes or hex values, so a theme or
+   accent change happens here alone. Every text/background pair is WCAG AA
+   in both themes; see docs/plans/task-3a-design-foundation.md. */
 :root {
+  color-scheme: light;
+
+  --radius: 0.5rem;
+
   --background: #ffffff;
-  --foreground: #171717;
+  --foreground: #18181b;
+  --card: #ffffff;
+  --card-foreground: #18181b;
+  --popover: #ffffff;
+  --popover-foreground: #18181b;
+
+  /* Brand accent (terracotta). */
+  --primary: #b4532a;
+  --primary-hover: #9a4422;
+  --primary-foreground: #ffffff;
+
+  --secondary: #f4f4f5;
+  --secondary-foreground: #18181b;
+  --muted: #f4f4f5;
+  --muted-foreground: #52525b;
+  /* shadcn's "accent" is the neutral hover surface, not the brand color. */
+  --accent: #f4f4f5;
+  --accent-foreground: #18181b;
+
+  --border: #e4e4e7;
+  --input: #8e8e96; /* 3:1 on white: form-control borders (WCAG 1.4.11) */
+  --ring: #b4532a;
+
+  /* Status colors: the strong value is for text and icons, the muted value
+     is the soft background behind it. Destructive is a cool rose-crimson so
+     it never reads as the terracotta accent. */
+  --success: #15803d;
+  --success-muted: #f0fdf4;
+  --info: #1d4ed8;
+  --info-muted: #eff6ff;
+  --warning: #92400e;
+  --warning-muted: #fffbeb;
+  --destructive: #be123c;
+  --destructive-hover: #9f1239;
+  --destructive-foreground: #ffffff;
+  --destructive-muted: #fff1f2;
+
+  --sidebar: #fafafa;
+  --sidebar-foreground: #18181b;
+  --sidebar-border: #e4e4e7;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --background: #09090b;
+  --foreground: #fafafa;
+  --card: #18181b;
+  --card-foreground: #fafafa;
+  --popover: #18181b;
+  --popover-foreground: #fafafa;
+
+  --primary: #e8956b;
+  --primary-hover: #f0a882;
+  --primary-foreground: #18181b;
+
+  --secondary: #27272a;
+  --secondary-foreground: #fafafa;
+  --muted: #27272a;
+  --muted-foreground: #a1a1aa;
+  --accent: #27272a;
+  --accent-foreground: #fafafa;
+
+  --border: #27272a;
+  --input: #71717a;
+  --ring: #e8956b;
+
+  --success: #86efac;
+  --success-muted: #052e16;
+  --info: #93c5fd;
+  --info-muted: #172554;
+  --warning: #fcd34d;
+  --warning-muted: #451a03;
+  --destructive: #fda4af;
+  --destructive-hover: #fecdd3;
+  --destructive-foreground: #4c0519;
+  --destructive-muted: #4c0519;
+
+  --sidebar: #111113;
+  --sidebar-foreground: #fafafa;
+  --sidebar-border: #27272a;
 }
 
 @theme inline {
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-success: var(--success);
+  --color-success-muted: var(--success-muted);
+  --color-info: var(--info);
+  --color-info-muted: var(--info-muted);
+  --color-warning: var(--warning);
+  --color-warning-muted: var(--warning-muted);
+  --color-destructive: var(--destructive);
+  --color-destructive-hover: var(--destructive-hover);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-destructive-muted: var(--destructive-muted);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-border: var(--sidebar-border);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background font-sans text-foreground;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Honour the OS "reduce motion" setting everywhere (sheet and dialog
+   animations, spinners, transitions). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
