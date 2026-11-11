@@ -1,0 +1,425 @@
+import {
+  CircleCheckIcon,
+  InfoIcon,
+  PackageIcon,
+  TriangleAlertIcon,
+  UploadIcon,
+  CircleAlertIcon,
+  MinusCircleIcon,
+} from "lucide-react";
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { useTranslations } from "next-intl";
+import type { ReactNode } from "react";
+import { AppShell } from "@/components/app-shell/app-shell";
+import { ShopName } from "@/components/app-shell/shop-name";
+import { UserMenu } from "@/components/app-shell/user-menu";
+import {
+  DialogDemo,
+  DropdownDemo,
+  ErrorStateDemo,
+  ToastDemo,
+} from "@/components/dev/styleguide-demos";
+import { IMPORT_STATUS_BADGE } from "@/components/import/import-status";
+import { LocaleSwitcher } from "@/components/locale-switcher";
+import { PageHeader } from "@/components/page-header";
+import { EmptyState } from "@/components/states/empty-state";
+import { CardSkeleton, PageHeaderSkeleton, TableSkeleton } from "@/components/states/skeletons";
+import { Spinner } from "@/components/states/spinner";
+import { StatusBadge } from "@/components/status-badge";
+import { ThemeToggle } from "@/components/theme/theme-toggle";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import type { PreviewStatus } from "@/server/services/csv-import";
+
+// Dev-only: every component, state and badge in one place, to check both
+// themes and mobile widths. Not linked anywhere; 404 in production builds.
+// Section titles and sample data are hardcoded English (dev tool, not
+// product UI); the components themselves use their real message keys.
+
+export const metadata: Metadata = {
+  title: "Styleguide",
+  robots: { index: false, follow: false },
+};
+
+// Literal class names so Tailwind generates them.
+const SWATCHES: { name: string; className: string }[] = [
+  { name: "background / foreground", className: "bg-background text-foreground" },
+  { name: "card / card-foreground", className: "bg-card text-card-foreground" },
+  { name: "sidebar / sidebar-foreground", className: "bg-sidebar text-sidebar-foreground" },
+  { name: "muted / muted-foreground", className: "bg-muted text-muted-foreground" },
+  { name: "secondary / secondary-foreground", className: "bg-secondary text-secondary-foreground" },
+  { name: "primary / primary-foreground", className: "bg-primary text-primary-foreground" },
+  { name: "primary-hover / primary-foreground", className: "bg-primary-hover text-primary-foreground" },
+  { name: "success / success-muted", className: "bg-success-muted text-success" },
+  { name: "info / info-muted", className: "bg-info-muted text-info" },
+  { name: "warning / warning-muted", className: "bg-warning-muted text-warning" },
+  { name: "destructive / destructive-muted", className: "bg-destructive-muted text-destructive" },
+  { name: "destructive / destructive-foreground", className: "bg-destructive text-destructive-foreground" },
+];
+
+const LINE_SWATCHES: { name: string; className: string }[] = [
+  { name: "border", className: "border-border" },
+  { name: "input (3:1)", className: "border-input" },
+  { name: "ring (focus)", className: "border-ring" },
+];
+
+type SampleRow = {
+  row: number;
+  status: PreviewStatus;
+  handle: string | null;
+  name: string;
+  sku: string;
+  price: string;
+  error?: "nameRequired" | "invalidPrice";
+  warning?: "rowNoMatchKey";
+};
+
+const SAMPLE_ROWS: SampleRow[] = [
+  { row: 2, status: "new", handle: "cana-ceramica-albastra-350-ml", name: "Cană ceramică albastră 350 ml", sku: "CAN-350-BL", price: "49,90" },
+  { row: 3, status: "update", handle: "ceai-verde-sencha", name: "Ceai verde Sencha 100 g", sku: "CEA-SEN-100", price: "32,00" },
+  { row: 4, status: "error", handle: null, name: "", sku: "TRI-001", price: "—", error: "nameRequired" },
+  { row: 5, status: "new", handle: "sosete-lana-merinos", name: "Șosete din lână merinos, mărimea 39–42", sku: "", price: "39,00", warning: "rowNoMatchKey" },
+  { row: 6, status: "error", handle: "lumanare-parfumata", name: "Lumânare parfumată cu ceară de soia", sku: "LUM-SOI-01", price: "abc", error: "invalidPrice" },
+];
+
+export default function StyleguidePage() {
+  if (process.env.NODE_ENV === "production") notFound();
+
+  return (
+    <AppShell
+      shop={<ShopName name="Magazin Demo" />}
+      account={<UserMenu name="Ana Popescu" email="ana.popescu@example.com" />}
+    >
+      <StyleguideContent />
+    </AppShell>
+  );
+}
+
+function StyleguideContent() {
+  const t = useTranslations("CsvImport");
+
+  return (
+    <>
+      <PageHeader
+        title="Styleguide"
+        description="Dev only. Check every component in light and dark, at 375, 768 and 1280px."
+        actions={
+          <>
+            <LocaleSwitcher />
+            <ThemeToggle />
+          </>
+        }
+      />
+
+      <Section title="Colors" description="Token pairs as used in components. All text pairs are AA in both themes.">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {SWATCHES.map((swatch) => (
+            <div key={swatch.name} className={`flex items-center justify-between rounded-lg border p-4 ${swatch.className}`}>
+              <span className="text-sm font-medium">{swatch.name}</span>
+              <span className="text-lg font-semibold">Aa</span>
+            </div>
+          ))}
+          {LINE_SWATCHES.map((swatch) => (
+            <div key={swatch.name} className={`flex items-center justify-between rounded-lg border-2 bg-background p-4 ${swatch.className}`}>
+              <span className="text-sm font-medium">{swatch.name}</span>
+            </div>
+          ))}
+        </div>
+      </Section>
+
+      <Section title="Typography" description="Geist with latin-ext; Geist Mono for SKUs and handles.">
+        <div className="flex flex-col gap-3">
+          <p className="text-2xl font-semibold tracking-tight">Page title · Descrieri de produs</p>
+          <p className="text-lg font-semibold">Section title · Setările magazinului</p>
+          <p>Body text. Generăm descrieri SEO pentru magazinul tău, în limba română.</p>
+          <p className="text-sm text-muted-foreground">Muted hint text, 14px.</p>
+          <p className="font-mono text-sm">CAN-350-BL · cana-ceramica-albastra-350-ml</p>
+          <p>Diacritics: ă â î ș ț · Ă Â Î Ș Ț · „Șosete țesute în Brașov”</p>
+        </div>
+      </Section>
+
+      <Section title="Primary vs destructive" description="Terracotta accent and rose-crimson destructive, side by side.">
+        <div className="flex flex-wrap items-center gap-3">
+          <Button>Primary</Button>
+          <Button variant="destructive">Destructive (outline)</Button>
+          <Button variant="destructive" className="bg-destructive text-destructive-foreground">
+            Destructive (hover)
+          </Button>
+          <Button variant="destructive-solid">Destructive solid (confirm)</Button>
+          <StatusBadge {...IMPORT_STATUS_BADGE.error}>{t("status.error")}</StatusBadge>
+        </div>
+        <Alert variant="destructive" role="alert" className="mt-4">
+          <CircleAlertIcon aria-hidden="true" />
+          <AlertDescription>{t("errors.unreadable")}</AlertDescription>
+        </Alert>
+      </Section>
+
+      <Section title="Buttons" description="44px tall below md, compact from md up.">
+        <div className="flex flex-col gap-4">
+          <div className="flex flex-wrap items-center gap-3">
+            <Button>Default</Button>
+            <Button variant="secondary">Secondary</Button>
+            <Button variant="outline">Outline</Button>
+            <Button variant="ghost">Ghost</Button>
+            <Button variant="link">Link</Button>
+          </div>
+          <div className="flex flex-wrap items-center gap-3">
+            <Button size="sm">Small</Button>
+            <Button size="lg">Large</Button>
+            <Button size="icon" aria-label="Upload">
+              <UploadIcon aria-hidden="true" />
+            </Button>
+            <Button>
+              <UploadIcon aria-hidden="true" />
+              With icon
+            </Button>
+            <Button disabled>Disabled</Button>
+            <Button disabled>
+              <Spinner />
+              {t("importing")}
+            </Button>
+          </div>
+        </div>
+      </Section>
+
+      <Section title="Form controls" description="Labels on every field; hints and errors linked with aria-describedby.">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="sg-name">Product name</Label>
+            <Input id="sg-name" defaultValue="Cană ceramică albastră" aria-describedby="sg-name-hint" />
+            <p id="sg-name-hint" className="text-sm text-muted-foreground">
+              Shown in the product list.
+            </p>
+          </div>
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="sg-price">Price</Label>
+            <Input id="sg-price" defaultValue="abc" aria-invalid="true" aria-describedby="sg-price-error" />
+            <p id="sg-price-error" className="flex items-center gap-1.5 text-sm text-destructive">
+              <CircleAlertIcon aria-hidden="true" className="size-4" />
+              {t("errors.invalidPrice", { value: "abc" })}
+            </p>
+          </div>
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="sg-file">{t("fileLabel")}</Label>
+            <Input id="sg-file" type="file" accept=".csv,text/csv" />
+          </div>
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="sg-disabled">Disabled</Label>
+            <Input id="sg-disabled" disabled defaultValue="Read only" />
+          </div>
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="sg-select">{t("field")}</Label>
+            <NativeSelect id="sg-select" defaultValue="name">
+              <NativeSelectOption value="">{t("ignore")}</NativeSelectOption>
+              <NativeSelectOption value="name">{t("fields.name")}</NativeSelectOption>
+              <NativeSelectOption value="sku">{t("fields.sku")}</NativeSelectOption>
+              <NativeSelectOption value="price">{t("fields.price")}</NativeSelectOption>
+            </NativeSelect>
+          </div>
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="sg-select-disabled">Disabled select</Label>
+            <NativeSelect id="sg-select-disabled" disabled defaultValue="sku">
+              <NativeSelectOption value="sku">{t("fields.sku")}</NativeSelectOption>
+            </NativeSelect>
+          </div>
+        </div>
+      </Section>
+
+      <Section title="Badges" description="Status is icon + label + color.">
+        <div className="flex flex-wrap items-center gap-2">
+          {(Object.keys(IMPORT_STATUS_BADGE) as PreviewStatus[]).map((status) => (
+            <StatusBadge key={status} {...IMPORT_STATUS_BADGE[status]}>
+              {t(`status.${status}`)}
+            </StatusBadge>
+          ))}
+          <StatusBadge tone="warning" icon={TriangleAlertIcon}>
+            Warning
+          </StatusBadge>
+          <StatusBadge tone="neutral" icon={MinusCircleIcon}>
+            No description
+          </StatusBadge>
+          <Badge>Default</Badge>
+          <Badge variant="secondary">Secondary</Badge>
+          <Badge variant="outline">Outline</Badge>
+        </div>
+      </Section>
+
+      <Section title="Alerts" description="Inline banners, always with an icon.">
+        <div className="flex flex-col gap-3">
+          <Alert role="status">
+            <InfoIcon aria-hidden="true" />
+            <AlertTitle>Default</AlertTitle>
+            <AlertDescription>{t("mappingHint")}</AlertDescription>
+          </Alert>
+          <Alert variant="info" role="status">
+            <InfoIcon aria-hidden="true" />
+            <AlertDescription>{t("intro")}</AlertDescription>
+          </Alert>
+          <Alert variant="success" role="status">
+            <CircleCheckIcon aria-hidden="true" />
+            <AlertTitle>{t("resultTitle")}</AlertTitle>
+            <AlertDescription>{t("result", { inserted: 12, updated: 3, skipped: 1 })}</AlertDescription>
+          </Alert>
+          <Alert variant="warning" role="status">
+            <TriangleAlertIcon aria-hidden="true" />
+            <AlertDescription>{t("warnings.noMatchKey")}</AlertDescription>
+          </Alert>
+          <Alert variant="destructive" role="alert">
+            <CircleAlertIcon aria-hidden="true" />
+            <AlertDescription>{t("errors.tooLarge", { limit: 2 })}</AlertDescription>
+          </Alert>
+        </div>
+      </Section>
+
+      <Section title="Card">
+        <Card className="max-w-md">
+          <CardHeader>
+            <CardTitle>Description language</CardTitle>
+            <CardDescription>The language product descriptions are generated in.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <p className="text-sm">Card content.</p>
+          </CardContent>
+          <CardFooter className="gap-2">
+            <Button>Save</Button>
+            <Button variant="ghost">Cancel</Button>
+          </CardFooter>
+        </Card>
+      </Section>
+
+      <Section title="Table" description="Wide tables scroll inside their own box (focus it and use the arrow keys); the page never scrolls sideways.">
+        <div className="rounded-md border">
+          <Table scrollLabel={t("previewTitle")} className="min-w-[720px]">
+            <TableHeader>
+              <TableRow className="bg-muted/50 hover:bg-muted/50">
+                <TableHead>{t("rowColumn")}</TableHead>
+                <TableHead>{t("statusColumn")}</TableHead>
+                <TableHead>{t("handleColumn")}</TableHead>
+                <TableHead>{t("nameColumn")}</TableHead>
+                <TableHead>{t("skuColumn")}</TableHead>
+                <TableHead className="text-right">{t("priceColumn")}</TableHead>
+                <TableHead>{t("issuesColumn")}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {SAMPLE_ROWS.map((row) => (
+                <TableRow key={row.row} className="align-top">
+                  <TableCell className="tabular-nums text-muted-foreground">{row.row}</TableCell>
+                  <TableCell>
+                    <StatusBadge {...IMPORT_STATUS_BADGE[row.status]}>{t(`status.${row.status}`)}</StatusBadge>
+                  </TableCell>
+                  <TableCell className="font-mono text-xs">{row.handle ?? "—"}</TableCell>
+                  <TableCell className="whitespace-normal">{row.name || "—"}</TableCell>
+                  <TableCell className="font-mono text-xs">{row.sku || "—"}</TableCell>
+                  <TableCell className="text-right tabular-nums">{row.price}</TableCell>
+                  <TableCell className="whitespace-normal">
+                    <ul className="flex flex-col gap-1">
+                      {row.error && (
+                        <li className="flex gap-1.5 text-destructive">
+                          <CircleAlertIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+                          {t(`errors.${row.error}`, { value: row.price })}
+                        </li>
+                      )}
+                      {row.warning && (
+                        <li className="flex gap-1.5 text-warning">
+                          <TriangleAlertIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+                          {t(`warnings.${row.warning}`)}
+                        </li>
+                      )}
+                    </ul>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
+      </Section>
+
+      <Section title="Loading" description="Skeletons; screen readers hear “Loading…” once (LoadingState).">
+        <div className="flex flex-col gap-6">
+          <PageHeaderSkeleton />
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <CardSkeleton />
+            <CardSkeleton lines={2} />
+          </div>
+          <TableSkeleton rows={4} columns={5} />
+        </div>
+      </Section>
+
+      <Section title="Empty and error states">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          <EmptyState
+            icon={PackageIcon}
+            headingLevel="h3"
+            title="No products yet"
+            description="Import a CSV file to add your products."
+            action={
+              <Button>
+                <UploadIcon aria-hidden="true" />
+                Import products
+              </Button>
+            }
+          />
+          <ErrorStateDemo />
+        </div>
+      </Section>
+
+      <Section
+        title="Overlays"
+        description="Toasts, dialog, dropdown. The sheet is the mobile navigation: make the window narrower than 1024px and open the menu."
+      >
+        <div className="flex flex-col gap-4">
+          <ToastDemo />
+          <div className="flex flex-wrap items-center gap-3">
+            <DialogDemo />
+            <DropdownDemo />
+          </div>
+        </div>
+      </Section>
+    </>
+  );
+}
+
+function Section({
+  title,
+  description,
+  children,
+}: {
+  title: string;
+  description?: string;
+  children: ReactNode;
+}) {
+  const id = `sg-${title.toLowerCase().replace(/[^a-z]+/g, "-")}`;
+  return (
+    <section aria-labelledby={id} className="flex flex-col gap-4 border-t pt-6">
+      <div className="flex flex-col gap-1">
+        <h2 id={id} className="text-lg font-semibold">
+          {title}
+        </h2>
+        {description && <p className="text-sm text-muted-foreground">{description}</p>}
+      </div>
+      {children}
+    </section>
+  );
+}
