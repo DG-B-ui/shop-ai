@@ -36,8 +36,8 @@ const stamp = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
 const outDir = path.resolve(baseDir, stamp);
 await mkdir(outDir, { recursive: true });
 
-const slug = (p) => p.replace(/^\/+|\/+$/g, "").replace(/\//g, "_") || "home";
-
+const slug = (p) =>
+  p.replace(/^\/+|\/+$/g, "").replace(/[^a-zA-Z0-9-]+/g, "_").replace(/^_+|_+$/g, "") || "home";
 const browser = await chromium.launch();
 try {
   for (const theme of THEMES) {
