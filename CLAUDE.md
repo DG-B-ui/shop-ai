@@ -14,7 +14,7 @@ Check `package.json` before assuming a dependency exists.
 
 ```bash
 npm run dev          # dev server on http://localhost:3000 (Turbopack)
-npm run build        # production build
+npm run build        # production build, then scripts/check-built-css.mjs (fails if the built CSS lacks the design tokens)
 npm run lint         # ESLint (flat config, eslint-config-next core-web-vitals + typescript)
 npm run typecheck    # next typegen && tsc --noEmit
 npm test             # Vitest unit tests, single run
