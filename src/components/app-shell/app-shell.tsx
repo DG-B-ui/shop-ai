@@ -1,9 +1,9 @@
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import { LocaleSwitcher } from "@/components/locale-switcher";
+import { LocaleSwitcher, LocaleSwitcherSkeleton } from "@/components/locale-switcher";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { AppLogo } from "./app-logo";
-import { AppNav } from "./app-nav";
+import { AppNav, AppNavLinks } from "./app-nav";
 import { MobileNav } from "./mobile-nav";
 
 type AppShellProps = {
@@ -35,7 +35,10 @@ export function AppShell({ children, shop, account }: AppShellProps) {
           <AppLogo href="/dashboard" />
         </div>
         <div className="flex-1 overflow-y-auto p-3">
-          <AppNav />
+          {/* usePathname suspends on pages with a dynamic param (product page). */}
+          <Suspense fallback={<AppNavLinks pathname={null} />}>
+            <AppNav />
+          </Suspense>
         </div>
       </aside>
 
@@ -44,7 +47,9 @@ export function AppShell({ children, shop, account }: AppShellProps) {
           <MobileNav className="lg:hidden" />
           <div className="flex min-w-0 flex-1 items-center">{shop}</div>
           <div className="hidden items-center gap-1 sm:flex">
-            <LocaleSwitcher />
+            <Suspense fallback={<LocaleSwitcherSkeleton />}>
+              <LocaleSwitcher />
+            </Suspense>
             <ThemeToggle />
           </div>
           {account}

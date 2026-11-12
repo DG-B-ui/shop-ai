@@ -42,7 +42,9 @@
   components, app shell (sidebar + mobile sheet), shared states, dev
   styleguide; dashboard, CSV import and auth moved onto it
   (docs/plans/task-3a-design-foundation.md).
-- [ ] 3. Product list with status
+- [x] 3. Product list with status: derived status, unaccent search, URL
+  filters, table + mobile cards (docs/plans/task-3b-product-list.md). Prices
+  shown in RON until shops get a currency setting.
 - [ ] 4. Product page + streamed generation
 - [ ] 5. Photo input (vision)
 - [ ] 6. Review: edit, approve, regenerate, history

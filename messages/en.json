@@ -163,8 +163,54 @@
   },
   "Products": {
     "title": "Products",
-    "comingSoonTitle": "The product list is coming soon",
-    "comingSoonText": "This is where you’ll see every product in your shop and the status of its description. Meanwhile, you can import products from a CSV file.",
-    "importAction": "Import products"
+    "count": "{count, plural, one {# product} other {# products}}",
+    "importAction": "Import products",
+    "filtersLabel": "Filter by description status",
+    "tabs": {
+      "all": "All",
+      "none": "No description",
+      "draft": "Draft",
+      "approved": "Approved"
+    },
+    "searchLabel": "Search products",
+    "searchPlaceholder": "Search by name or SKU",
+    "searchSubmit": "Search",
+    "sortLabel": "Sort",
+    "sort": {
+      "updated": "Recently updated",
+      "name": "Name (A–Z)",
+      "price-asc": "Price: low to high",
+      "price-desc": "Price: high to low"
+    },
+    "listLabel": "Product list",
+    "columns": {
+      "image": "Image",
+      "name": "Product",
+      "sku": "SKU",
+      "price": "Price",
+      "status": "Description",
+      "updated": "Updated"
+    },
+    "noValue": "—",
+    "skuValue": "SKU {sku}",
+    "updatedOn": "Updated {date}",
+    "emptyTitle": "No products yet",
+    "emptyText": "Import your shop’s products from a CSV file (for example a Shopify export), then generate their descriptions.",
+    "noResultsTitle": "No products found",
+    "noResultsText": "No product matches your search or the selected filter.",
+    "clearFilters": "Clear filters",
+    "backToList": "Back to products",
+    "detailComingSoon": "The product page, with description generation, is coming soon."
+  },
+  "ProductStatus": {
+    "none": "No description",
+    "draft": "Draft",
+    "approved": "Approved"
+  },
+  "Pagination": {
+    "label": "Pagination",
+    "range": "{from}–{to} of {total}",
+    "previous": "Previous",
+    "next": "Next"
   }
 }

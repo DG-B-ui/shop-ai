@@ -22,6 +22,8 @@ const STORAGE_STATE = process.env.SCREENSHOT_STORAGE_STATE;
 const WIDTHS = [375, 768, 1280];
 const THEMES = ["light", "dark"];
 const THEME_STORAGE_KEY = "theme"; // must match src/lib/theme.ts
+const GOTO_TIMEOUT_MS = 60_000;
+const BUSY_TIMEOUT_MS = 10_000;
 const args = process.argv.slice(2);
 const outArg = args.find((a) => a.startsWith("--out="));
 const pages = args.filter((a) => !a.startsWith("--"));
@@ -34,8 +36,8 @@ const stamp = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
 const outDir = path.resolve(baseDir, stamp);
 await mkdir(outDir, { recursive: true });
 
-const slug = (p) => p.replace(/^\/+|\/+$/g, "").replace(/\//g, "_") || "home";
-
+const slug = (p) =>
+  p.replace(/^\/+|\/+$/g, "").replace(/[^a-zA-Z0-9-]+/g, "_").replace(/^_+|_+$/g, "") || "home";
 const browser = await chromium.launch();
 try {
   for (const theme of THEMES) {
@@ -59,9 +61,17 @@ try {
       const page = await context.newPage();
       for (const p of pages) {
         const name = `${slug(p)}__${width}__${theme}`;
-        await page.goto(BASE_URL + p, { waitUntil: "networkidle" });
-        // Let fonts and transitions settle.
+        // Not "networkidle": in dev, link prefetching (e.g. ~30 product rows)
+        // keeps the network busy. 60s covers the first cold compile.
+        await page.goto(BASE_URL + p, { waitUntil: "load", timeout: GOTO_TIMEOUT_MS });
         await page.evaluate(() => document.fonts.ready);
+        // Wait for pending UI (aria-busy) to finish, but never block the run on it.
+        await page
+          .waitForFunction(() => !document.querySelector('[aria-busy="true"]'), null, {
+            timeout: BUSY_TIMEOUT_MS,
+          })
+          .catch(() => console.warn(`! ${name}: still aria-busy after ${BUSY_TIMEOUT_MS / 1000}s`));
+        // Let transitions settle.
         await page.waitForTimeout(300);
 
         const actual = await page.evaluate(() => document.documentElement.dataset.theme);

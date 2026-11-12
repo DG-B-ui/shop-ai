@@ -1,0 +1,182 @@
+import { and, asc, desc, eq, getTableName, sql, type SQL } from "drizzle-orm";
+import type { AnyPgColumn } from "drizzle-orm/pg-core";
+import type { ProductSort, ProductStatus, StatusFilter } from "@/lib/product-list-params";
+import { db } from "../db/index";
+import { productDescriptions, products } from "../db/schema";
+
+// Read side of the product list. Every query is scoped to the caller's shop;
+// doors take shopId from the session, never from the URL.
+
+export interface ListProductsInput {
+  shopId: string;
+  /** Name or SKU substring; case- and diacritic-insensitive. */
+  q?: string;
+  status: StatusFilter;
+  /** 1-based; clamped to the last page. */
+  page: number;
+  /** Clamped to 1..100. */
+  pageSize: number;
+  sort: ProductSort;
+}
+
+export interface ProductListRow {
+  id: string;
+  name: string;
+  category: string | null;
+  sku: string | null;
+  /** Numeric string, e.g. "49.90". */
+  price: string | null;
+  imageUrl: string | null;
+  status: ProductStatus;
+  /** The later of the product's and its newest description's update. */
+  updatedAt: Date;
+}
+
+export type StatusCounts = Record<StatusFilter, number>;
+
+export interface ProductList {
+  rows: ProductListRow[];
+  /** The page actually returned, after clamping. */
+  page: number;
+  pageSize: number;
+  /** Products matching the search and the status filter. */
+  total: number;
+  /** Products matching the search, per status (the status filter is ignored). */
+  counts: StatusCounts;
+  /** All of the shop's products, ignoring search and filter. */
+  shopTotal: number;
+}
+
+const MAX_PAGE_SIZE = 100;
+
+// "table"."column". Drizzle renders columns inside an aliased sql`` select
+// field without their table, which would bind "id" in a correlated subquery
+// to the inner table; these subqueries need the qualified names.
+const q = (column: AnyPgColumn) =>
+  sql`${sql.identifier(getTableName(column.table))}.${sql.identifier(column.name)}`;
+
+const descriptionOfProduct = sql`${q(productDescriptions.productId)} = ${q(products.id)}`;
+
+// none = no versions, draft = versions but none approved. Both EXISTS use
+// indexes on product_descriptions.product_id (the partial unique index on
+// approved rows and the (product_id, version) unique index).
+const statusSql = sql<ProductStatus>`case
+  when exists (select 1 from ${productDescriptions} where ${descriptionOfProduct} and ${q(productDescriptions.status)} = 'approved') then 'approved'
+  when exists (select 1 from ${productDescriptions} where ${descriptionOfProduct}) then 'draft'
+  else 'none'
+end`;
+
+const updatedAtSql = sql`greatest(${q(products.updatedAt)}, (select max(${q(productDescriptions.updatedAt)}) from ${productDescriptions} where ${descriptionOfProduct}))`.mapWith(
+  products.updatedAt,
+);
+
+// The shop's products with their derived status, as a CTE both queries share.
+function shopProducts(shopId: string) {
+  return db.$with("shop_products").as(
+    db
+      .select({
+        id: products.id,
+        name: products.name,
+        category: products.category,
+        sku: products.sku,
+        price: products.price,
+        imageUrl: products.imageUrl,
+        status: statusSql.as("status"),
+        updatedAt: updatedAtSql.as("updated_at"),
+      })
+      .from(products)
+      .where(eq(products.shopId, shopId)),
+  );
+}
+
+type ShopProducts = ReturnType<typeof shopProducts>;
+
+// LIKE wildcards in the user's text are literal.
+function likePattern(q: string): string {
+  return `%${q.replace(/[\\%_]/g, (char) => `\\${char}`)}%`;
+}
+
+function searchCondition(listed: ShopProducts, q: string | undefined): SQL {
+  if (!q) return sql`true`;
+  const pattern = likePattern(q);
+  return sql`(unaccent(${listed.name}) ilike unaccent(${pattern}::text) or unaccent(coalesce(${listed.sku}, '')) ilike unaccent(${pattern}::text))`;
+}
+
+function orderBy(listed: ShopProducts, sort: ProductSort): SQL[] {
+  switch (sort) {
+    case "name":
+      return [asc(listed.name), asc(listed.id)];
+    case "price-asc":
+      return [sql`${listed.price} asc nulls last`, asc(listed.id)];
+    case "price-desc":
+      return [sql`${listed.price} desc nulls last`, asc(listed.id)];
+    case "updated":
+      return [desc(listed.updatedAt), asc(listed.id)];
+  }
+}
+
+export async function listProducts(input: ListProductsInput): Promise<ProductList> {
+  const pageSize = Math.min(Math.max(Math.trunc(input.pageSize) || 1, 1), MAX_PAGE_SIZE);
+  const requestedPage = Math.max(Math.trunc(input.page) || 1, 1);
+
+  const listed = shopProducts(input.shopId);
+  const search = searchCondition(listed, input.q);
+  const countWhere = (status: ProductStatus) =>
+    sql<number>`(count(*) filter (where ${search} and ${listed.status} = ${status}))::int`;
+
+  const countsQuery = db
+    .with(listed)
+    .select({
+      shopTotal: sql<number>`count(*)::int`,
+      all: sql<number>`(count(*) filter (where ${search}))::int`,
+      none: countWhere("none"),
+      draft: countWhere("draft"),
+      approved: countWhere("approved"),
+    })
+    .from(listed);
+
+  const where =
+    input.status === "all" ? search : and(search, eq(listed.status, input.status));
+  const rowsAt = (page: number) =>
+    db
+      .with(listed)
+      .select()
+      .from(listed)
+      .where(where)
+      .orderBy(...orderBy(listed, input.sort))
+      .limit(pageSize)
+      .offset((page - 1) * pageSize);
+
+  // Both queries run together; only a page past the end needs a second try.
+  const [[countRow], firstRows] = await Promise.all([countsQuery, rowsAt(requestedPage)]);
+  const { shopTotal, ...counts } = countRow;
+  const total = counts[input.status];
+  const lastPage = Math.max(Math.ceil(total / pageSize), 1);
+  const page = Math.min(requestedPage, lastPage);
+  const rows = page === requestedPage ? firstRows : await rowsAt(page);
+
+  return { rows, page, pageSize, total, counts, shopTotal };
+}
+
+export interface ProductSummary {
+  id: string;
+  name: string;
+  sku: string | null;
+  status: ProductStatus;
+}
+
+// One of the shop's products, or null if it doesn't exist or belongs to
+// another shop (callers can't tell which).
+export async function getProduct({
+  shopId,
+  productId,
+}: {
+  shopId: string;
+  productId: string;
+}): Promise<ProductSummary | null> {
+  const [product] = await db
+    .select({ id: products.id, name: products.name, sku: products.sku, status: statusSql })
+    .from(products)
+    .where(and(eq(products.id, productId), eq(products.shopId, shopId)));
+  return product ?? null;
+}
