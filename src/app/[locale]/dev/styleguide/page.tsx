@@ -5,7 +5,6 @@ import {
   TriangleAlertIcon,
   UploadIcon,
   CircleAlertIcon,
-  MinusCircleIcon,
 } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -29,6 +28,14 @@ import {
 } from "@/components/import/preview-issue-row";
 import { LocaleSwitcher } from "@/components/locale-switcher";
 import { PageHeader } from "@/components/page-header";
+import { Pagination } from "@/components/pagination";
+import { DescriptionStatusBadge } from "@/components/products/description-status-badge";
+import { ProductCards } from "@/components/products/product-cards";
+import { ProductListSkeleton } from "@/components/products/product-list-skeleton";
+import { ProductListTransition } from "@/components/products/product-list-transition";
+import { ProductTable } from "@/components/products/product-table";
+import { ProductToolbar } from "@/components/products/product-toolbar";
+import { StatusTabs } from "@/components/products/status-tabs";
 import { EmptyState } from "@/components/states/empty-state";
 import { CardSkeleton, PageHeaderSkeleton, TableSkeleton } from "@/components/states/skeletons";
 import { Spinner } from "@/components/states/spinner";
@@ -48,6 +55,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { PRODUCT_STATUSES, type ProductListParams } from "@/lib/product-list-params";
 import { cn } from "@/lib/utils";
 import {
   Table,
@@ -58,6 +66,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import type { PreviewStatus } from "@/server/services/csv-import";
+import type { ProductListRow } from "@/server/services/products";
 
 // Dev-only: every component, state and badge in one place, to check both
 // themes and mobile widths. Not linked anywhere; 404 in production builds.
@@ -110,6 +119,14 @@ const SAMPLE_ROWS: SampleRow[] = [
   { row: 4, status: "error", handle: null, name: "", sku: "TRI-001", price: "—", error: "nameRequired" },
   { row: 5, status: "new", handle: "sosete-lana-merinos", name: "Șosete din lână merinos, mărimea 39–42", sku: "", price: "39,00", warning: "rowNoMatchKey" },
   { row: 6, status: "error", handle: "lumanare-parfumata", name: "Lumânare parfumată cu ceară de soia", sku: "LUM-SOI-01", price: "abc", error: "invalidPrice" },
+];
+
+const SAMPLE_LIST_PARAMS: ProductListParams = { status: "all", page: 2, sort: "updated" };
+
+const SAMPLE_PRODUCTS: ProductListRow[] = [
+  { id: "00000000-0000-4000-8000-000000000001", name: "Cană ceramică albastră 350 ml", category: "Căni", sku: "CAN-350-BL", price: "49.90", imageUrl: null, status: "approved", updatedAt: new Date("2026-11-10T09:30:00Z") },
+  { id: "00000000-0000-4000-8000-000000000002", name: "Ceai verde Sencha 100 g", category: "Ceaiuri", sku: "CEA-SEN-100", price: "32.00", imageUrl: "/missing-image.jpg", status: "draft", updatedAt: new Date("2026-11-08T14:00:00Z") },
+  { id: "00000000-0000-4000-8000-000000000003", name: "Șosete din lână merinos, mărimea 39–42, set de trei perechi în culori naturale", category: null, sku: null, price: null, imageUrl: null, status: "none", updatedAt: new Date("2026-10-30T08:15:00Z") },
 ];
 
 export default function StyleguidePage() {
@@ -268,9 +285,6 @@ function StyleguideContent() {
           <StatusBadge tone="warning" icon={TriangleAlertIcon}>
             Warning
           </StatusBadge>
-          <StatusBadge tone="neutral" icon={MinusCircleIcon}>
-            No description
-          </StatusBadge>
           <Badge>Default</Badge>
           <Badge variant="secondary">Secondary</Badge>
           <Badge variant="outline">Outline</Badge>
@@ -373,6 +387,28 @@ function StyleguideContent() {
         </div>
       </Section>
 
+      <Section
+        title="Product list"
+        description="Status tabs with counts, search + sort (typing here navigates to the real list), the md+ table and the mobile cards (both shown here; the real page shows one per breakpoint), pagination. Rows link to the product page; the second row's image fails to load and falls back to the icon."
+      >
+        <div className="flex flex-col gap-4">
+          <div className="flex flex-wrap items-center gap-2">
+            {PRODUCT_STATUSES.map((status) => (
+              <DescriptionStatusBadge key={status} status={status} />
+            ))}
+          </div>
+          <ProductListTransition>
+            <StatusTabs params={SAMPLE_LIST_PARAMS} counts={{ all: 200, none: 66, draft: 67, approved: 67 }} />
+            <ProductToolbar params={SAMPLE_LIST_PARAMS} />
+          </ProductListTransition>
+          <ProductTable rows={SAMPLE_PRODUCTS} />
+          <div className="max-w-sm">
+            <ProductCards rows={SAMPLE_PRODUCTS} />
+          </div>
+          <Pagination page={2} pageSize={25} total={200} hrefForPage={() => "/dev/styleguide"} />
+        </div>
+      </Section>
+
       <Section title="Loading" description="Skeletons; screen readers hear “Loading…” once (LoadingState).">
         <div className="flex flex-col gap-6">
           <PageHeaderSkeleton />
@@ -381,6 +417,7 @@ function StyleguideContent() {
             <CardSkeleton lines={2} />
           </div>
           <TableSkeleton rows={4} columns={5} />
+          <ProductListSkeleton />
         </div>
       </Section>
 

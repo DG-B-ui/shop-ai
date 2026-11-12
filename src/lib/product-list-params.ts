@@ -1,0 +1,83 @@
+import { z } from "zod";
+
+// Status of a product's description, derived from product_descriptions:
+// none = no versions yet, draft = versions but none approved, approved.
+export const PRODUCT_STATUSES = ["none", "draft", "approved"] as const;
+export type ProductStatus = (typeof PRODUCT_STATUSES)[number];
+
+export const STATUS_FILTERS = ["all", ...PRODUCT_STATUSES] as const;
+export type StatusFilter = (typeof STATUS_FILTERS)[number];
+
+export const PRODUCT_SORTS = ["updated", "name", "price-asc", "price-desc"] as const;
+export type ProductSort = (typeof PRODUCT_SORTS)[number];
+
+// The product list route, without the locale prefix (i18n Link adds it).
+export const PRODUCTS_PATH = "/dashboard/products";
+
+export const PRODUCT_PAGE_SIZE = 25;
+export const MAX_QUERY_LENGTH = 100;
+
+// The product list state, as it lives in the URL search params.
+export interface ProductListParams {
+  q?: string;
+  status: StatusFilter;
+  page: number;
+  sort: ProductSort;
+}
+
+export const DEFAULT_PRODUCT_LIST_PARAMS = {
+  status: "all",
+  page: 1,
+  sort: "updated",
+} as const satisfies ProductListParams;
+
+type SearchParams = Record<string, string | string[] | undefined>;
+
+// Repeated params (?q=a&q=b) use the first value.
+const first = (value: unknown) => (Array.isArray(value) ? value[0] : value);
+
+// Each field falls back on its own, so one bad value doesn't reset the others.
+const schema = z.object({
+  q: z.preprocess(
+    first,
+    z
+      .string()
+      .transform((q) => q.trim().slice(0, MAX_QUERY_LENGTH).trim() || undefined)
+      .optional()
+      .catch(undefined),
+  ),
+  status: z.preprocess(first, z.enum(STATUS_FILTERS).catch(DEFAULT_PRODUCT_LIST_PARAMS.status)),
+  page: z.preprocess(
+    first,
+    z
+      .string()
+      .regex(/^[1-9]\d{0,5}$/)
+      .transform(Number)
+      .catch(DEFAULT_PRODUCT_LIST_PARAMS.page),
+  ),
+  sort: z.preprocess(first, z.enum(PRODUCT_SORTS).catch(DEFAULT_PRODUCT_LIST_PARAMS.sort)),
+});
+
+export function parseProductListParams(searchParams: SearchParams): ProductListParams {
+  return schema.parse(searchParams);
+}
+
+// The query object for a link to the product list: `params` with `overrides`
+// applied. Changing anything but the page goes back to page 1. Default values
+// are left out, so the plain list stays /dashboard/products.
+export function productListQuery(
+  params: ProductListParams,
+  overrides: Partial<ProductListParams> = {},
+): Record<string, string> {
+  const next: ProductListParams = { ...params, ...overrides };
+  if (!("page" in overrides) && Object.keys(overrides).length > 0) {
+    next.page = DEFAULT_PRODUCT_LIST_PARAMS.page;
+  }
+
+  const query: Record<string, string> = {};
+  if (next.q) query.q = next.q;
+  if (next.status !== DEFAULT_PRODUCT_LIST_PARAMS.status) query.status = next.status;
+  if (next.page !== DEFAULT_PRODUCT_LIST_PARAMS.page) query.page = String(next.page);
+  if (next.sort !== DEFAULT_PRODUCT_LIST_PARAMS.sort) query.sort = next.sort;
+  return query;
+}

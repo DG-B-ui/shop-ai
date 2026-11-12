@@ -163,8 +163,54 @@
   },
   "Products": {
     "title": "Produse",
-    "comingSoonTitle": "Lista de produse vine în curând",
-    "comingSoonText": "Aici vei vedea toate produsele din magazin și starea descrierilor lor. Până atunci, poți importa produse dintr-un fișier CSV.",
-    "importAction": "Importă produse"
+    "count": "{count, plural, one {# produs} few {# produse} other {# de produse}}",
+    "importAction": "Importă produse",
+    "filtersLabel": "Filtrează după starea descrierii",
+    "tabs": {
+      "all": "Toate",
+      "none": "Fără descriere",
+      "draft": "Ciorne",
+      "approved": "Aprobate"
+    },
+    "searchLabel": "Caută produse",
+    "searchPlaceholder": "Caută după nume sau SKU",
+    "searchSubmit": "Caută",
+    "sortLabel": "Sortează",
+    "sort": {
+      "updated": "Actualizate recent",
+      "name": "Nume (A–Z)",
+      "price-asc": "Preț crescător",
+      "price-desc": "Preț descrescător"
+    },
+    "listLabel": "Lista de produse",
+    "columns": {
+      "image": "Imagine",
+      "name": "Produs",
+      "sku": "SKU",
+      "price": "Preț",
+      "status": "Descriere",
+      "updated": "Actualizat"
+    },
+    "noValue": "—",
+    "skuValue": "SKU {sku}",
+    "updatedOn": "Actualizat {date}",
+    "emptyTitle": "Niciun produs încă",
+    "emptyText": "Importă produsele magazinului dintr-un fișier CSV (de exemplu un export Shopify), apoi generează descrierile.",
+    "noResultsTitle": "Niciun produs găsit",
+    "noResultsText": "Niciun produs nu se potrivește cu căutarea sau filtrul ales.",
+    "clearFilters": "Șterge filtrele",
+    "backToList": "Înapoi la produse",
+    "detailComingSoon": "Pagina produsului, cu generarea descrierii, vine în curând."
+  },
+  "ProductStatus": {
+    "none": "Fără descriere",
+    "draft": "Ciornă",
+    "approved": "Aprobată"
+  },
+  "Pagination": {
+    "label": "Paginare",
+    "range": "{from}–{to} din {total}",
+    "previous": "Anterioara",
+    "next": "Următoarea"
   }
 }

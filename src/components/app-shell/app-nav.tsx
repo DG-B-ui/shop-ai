@@ -9,14 +9,27 @@ import { NAV_ITEMS, isNavItemActive } from "./nav-items";
 // The current page has aria-current, a bar in the accent color and a
 // heavier weight, so it isn't marked by color alone.
 export function AppNav({ onNavigate }: { onNavigate?: () => void }) {
+  return <AppNavLinks pathname={usePathname()} onNavigate={onNavigate} />;
+}
+
+// The same links without reading the URL; pathname null marks no item.
+// Under a dynamic segment (e.g. /dashboard/products/[id]) usePathname
+// suspends during prerendering, so this is AppNav's Suspense fallback and the
+// static shell still has a working nav.
+export function AppNavLinks({
+  pathname,
+  onNavigate,
+}: {
+  pathname: string | null;
+  onNavigate?: () => void;
+}) {
   const t = useTranslations("Nav");
-  const pathname = usePathname();
 
   return (
     <nav aria-label={t("label")}>
       <ul className="flex flex-col gap-1">
         {NAV_ITEMS.map((item) => {
-          const active = isNavItemActive(pathname, item);
+          const active = pathname !== null && isNavItemActive(pathname, item);
           const Icon = item.icon;
           return (
             <li key={item.key}>

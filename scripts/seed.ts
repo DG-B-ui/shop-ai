@@ -13,50 +13,27 @@ import { loadEnvConfig } from "@next/env";
 //
 // Usage: npm run db:seed
 
-const SHOP_NAME = "Magazin Demo";
-const LOCAL_HOSTS = ["localhost", "127.0.0.1"];
+import { DEMO_SHOP_NAME, findSeedShop, localDatabaseError } from "./seed-shop";
 
 // Loads .env.local (and the other files Next.js reads), as drizzle.config.ts does.
 loadEnvConfig(process.cwd());
 
 async function main(): Promise<number> {
-  const url = process.env.DATABASE_URL;
-  if (!url) {
-    console.error("DATABASE_URL is not set; add it to .env.local");
-    return 1;
-  }
-  const host = new URL(url).hostname;
-  if (!LOCAL_HOSTS.includes(host)) {
-    console.error(
-      `Refusing to seed: db:seed only runs against a local database, but DATABASE_URL points at "${host}".`,
-    );
+  const refusal = localDatabaseError("db:seed");
+  if (refusal) {
+    console.error(refusal);
     return 1;
   }
 
   // Imported only after the check: the db module connects to DATABASE_URL.
-  const { and, eq, isNull } = await import("drizzle-orm");
-  const { client, db } = await import("../src/server/db/index");
-  const { shops } = await import("../src/server/db/schema");
+  const { client } = await import("../src/server/db/index");
   const { confirmImport, previewImport } = await import("../src/server/services/csv-import");
-  const { getShopForOwnerEmail } = await import("../src/server/services/shops");
 
   try {
     const file = readFileSync(join(process.cwd(), "scripts", "data", "seed-products.csv"));
 
-    const ownerEmail = process.env.SEED_OWNER_EMAIL?.trim();
-    let shop = ownerEmail ? await getShopForOwnerEmail(ownerEmail) : null;
-    const label = shop ? `${shop.name} (${ownerEmail})` : SHOP_NAME;
-
-    if (!shop) {
-      [shop] = await db
-        .select()
-        .from(shops)
-        .where(and(eq(shops.name, SHOP_NAME), isNull(shops.ownerId)))
-        .limit(1);
-      if (!shop) {
-        [shop] = await db.insert(shops).values({ name: SHOP_NAME }).returning();
-      }
-    }
+    const { shop, label, ownerEmail } = await findSeedShop({ create: true });
+    if (!shop) throw new Error("No seed shop after creating it");
 
     const preview = await previewImport({ shopId: shop.id, file });
     const errors = [...preview.fileErrors, ...preview.rows.flatMap((row) => row.errors)];
@@ -78,7 +55,7 @@ async function main(): Promise<number> {
 
     if (!ownerEmail) {
       console.log(
-        `Hint: "${SHOP_NAME}" has no owner, so it is not visible in the app. ` +
+        `Hint: "${DEMO_SHOP_NAME}" has no owner, so it is not visible in the app. ` +
           "Set SEED_OWNER_EMAIL=you@example.com in .env.local to seed into your own shop.",
       );
     } else if (shop.ownerId === null) {

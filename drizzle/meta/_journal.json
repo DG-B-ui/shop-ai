@@ -43,6 +43,13 @@
       "when": 1794386311274,
       "tag": "0005_products_sku_unique",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1794475008558,
+      "tag": "0006_unaccent",
+      "breakpoints": true
     }
   ]
 }

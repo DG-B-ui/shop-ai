@@ -9,6 +9,8 @@ export default getRequestConfig(async () => {
   const locale = isLocale(requested) ? requested : routing.defaultLocale;
   return {
     locale,
+    // Dates are formatted on the server; the shops are in Romania.
+    timeZone: "Europe/Bucharest",
     messages: (await import(`../../messages/${locale}.json`)).default,
   };
 });

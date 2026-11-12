@@ -1,0 +1,34 @@
+import { useTranslations } from "next-intl";
+import { ListCard, ListCardList } from "@/components/list-card";
+import { PRODUCTS_PATH } from "@/lib/product-list-params";
+import type { ProductListRow } from "@/server/services/products";
+import { DescriptionStatusBadge } from "./description-status-badge";
+import { ProductThumbnail } from "./product-thumbnail";
+import { useProductFormat } from "./use-product-format";
+
+// Mobile list (below md): the same rows as ProductTable, as cards.
+export function ProductCards({ rows }: { rows: ProductListRow[] }) {
+  const t = useTranslations("Products");
+  const format = useProductFormat();
+  return (
+    <ListCardList label={t("listLabel")}>
+      {rows.map((row) => (
+        <ListCard
+          key={row.id}
+          href={`${PRODUCTS_PATH}/${row.id}`}
+          title={row.name}
+          subtitle={row.category ?? undefined}
+          media={<ProductThumbnail src={row.imageUrl} size={48} />}
+          badge={<DescriptionStatusBadge status={row.status} />}
+          meta={
+            <>
+              {row.sku && <span className="font-mono text-xs leading-5">{t("skuValue", { sku: row.sku })}</span>}
+              <span className="font-medium text-foreground tabular-nums">{format.price(row.price)}</span>
+              <span>{t("updatedOn", { date: format.date(row.updatedAt) })}</span>
+            </>
+          }
+        />
+      ))}
+    </ListCardList>
+  );
+}
