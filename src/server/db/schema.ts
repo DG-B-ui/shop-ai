@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import {
+  index,
   integer,
   jsonb,
   numeric,
@@ -128,7 +129,52 @@ export const productDescriptions = pgTable(
   ],
 );
 
+export const generationStatus = pgEnum("generation_status", [
+  "pending",
+  "succeeded",
+  "failed",
+  "cancelled",
+]);
+
+// One row per generation attempt, successful or not: the daily usage limits
+// count these (src/server/services/generation-quota.ts), and they keep the
+// token usage of failed and cancelled generations. Foreign keys are
+// "set null" so deleting a product, shop or account never lowers today's
+// counts.
+export const generationAttempts = pgTable(
+  "generation_attempts",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: text("user_id").references(() => user.id, { onDelete: "set null" }),
+    shopId: uuid("shop_id").references(() => shops.id, { onDelete: "set null" }),
+    productId: uuid("product_id").references(() => products.id, { onDelete: "set null" }),
+    status: generationStatus("status").notNull().default("pending"),
+    // The requested model, replaced by the one the API reports once known.
+    model: text("model").notNull(),
+    // Summed over every API call of the attempt; partial on failure/cancel.
+    inputTokens: integer("input_tokens").notNull().default(0),
+    outputTokens: integer("output_tokens").notNull().default(0),
+    // Part of outputTokens; null when the API did not report it.
+    thinkingTokens: integer("thinking_tokens"),
+    // 1, or 2 when the validation retry ran.
+    apiCalls: integer("api_calls").notNull().default(0),
+    stopReason: text("stop_reason"),
+    // An AiErrorCode (src/server/services/ai.ts), or "internal".
+    errorCode: text("error_code"),
+    descriptionId: uuid("description_id").references(() => productDescriptions.id, {
+      onDelete: "set null",
+    }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    finishedAt: timestamp("finished_at", { withTimezone: true }),
+  },
+  (table) => [
+    index("generation_attempts_created_at_idx").on(table.createdAt),
+    index("generation_attempts_user_id_created_at_idx").on(table.userId, table.createdAt),
+  ],
+);
+
 export type ShopRow = typeof shops.$inferSelect;
 export type ProductRow = typeof products.$inferSelect;
 export type NewProductRow = typeof products.$inferInsert;
 export type ProductDescriptionRow = typeof productDescriptions.$inferSelect;
+export type GenerationAttemptRow = typeof generationAttempts.$inferSelect;

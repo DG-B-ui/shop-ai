@@ -135,7 +135,16 @@
     "unauthorized": "You need to be signed in.",
     "invalidProductId": "The product ID is not valid.",
     "productNotFound": "Product not found.",
-    "generationFailed": "We couldn't generate a valid description. Please try again."
+    "generationFailed": "We couldn't generate a valid description. Please try again.",
+    "quotaUser": "You have used all of today's generations. Try again tomorrow.",
+    "quotaGlobal": "The demo has reached today's generation limit. Try again tomorrow.",
+    "spendLimit": "The demo has reached its limit for this month. Try again later.",
+    "rateLimited": "Too many requests right now. Try again in a minute.",
+    "overloaded": "The AI service is overloaded. Try again in a few moments.",
+    "network": "We couldn't reach the AI service. Please try again.",
+    "refusal": "The AI model declined to write a description for this product.",
+    "maxTokens": "The generated description was too long and got cut off. Please try again.",
+    "unavailable": "Generation isn't available right now. Please try again later."
   },
   "Common": {
     "close": "Close",

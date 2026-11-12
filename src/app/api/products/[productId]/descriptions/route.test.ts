@@ -1,9 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { AiOutputError, AiRefusalError } from "@/server/services/ai";
+import { AiError, AiOutputError, AiRefusalError } from "@/server/services/ai";
 import {
   generateDescription,
   ProductNotFoundError,
 } from "@/server/services/descriptions";
+import { QuotaExceededError } from "@/server/services/generation-quota";
 import { POST } from "./route";
 
 const { getSession, getShopForOwner, headers } = vi.hoisted(() => ({
@@ -18,6 +19,16 @@ vi.mock("@/server/services/shops", () => ({ getShopForOwner }));
 vi.mock("@/server/services/descriptions", () => ({
   generateDescription: vi.fn(),
   ProductNotFoundError: class ProductNotFoundError extends Error {},
+}));
+vi.mock("@/server/services/generation-quota", () => ({
+  QuotaExceededError: class QuotaExceededError extends Error {
+    constructor(
+      readonly scope: "user" | "global",
+      readonly resetsAt: Date,
+    ) {
+      super("quota");
+    }
+  },
 }));
 
 const PRODUCT_ID = "3f2b8c1e-5a4d-4e6f-9b7a-1c2d3e4f5a6b";
@@ -86,6 +97,38 @@ describe("POST /api/products/[productId]/descriptions", () => {
     expect(await response.json()).toEqual({ error: expect.any(String) });
   });
 
+  it.each([
+    ["user", "quota_user", "Ai folosit toate generările de azi. Încearcă din nou mâine."],
+    ["global", "quota_global", "Demo-ul a atins limita de generări pentru azi. Încearcă din nou mâine."],
+  ] as const)("returns 429 with the code and reset time when the %s limit is reached", async (scope, code, message) => {
+    const resetsAt = new Date("2026-11-12T22:00:00Z");
+    vi.mocked(generateDescription).mockRejectedValue(new QuotaExceededError(scope, resetsAt));
+
+    const response = await post();
+
+    expect(response.status).toBe(429);
+    expect(await response.json()).toEqual({ error: message, code, resetsAt: resetsAt.toISOString() });
+  });
+
+  it.each([
+    ["spend_limit_workspace", 503, "Demo-ul și-a atins limita pentru luna aceasta. Încearcă din nou mai târziu."],
+    ["spend_limit_org", 503, "Demo-ul și-a atins limita pentru luna aceasta. Încearcă din nou mai târziu."],
+    ["spend_limit_tier", 503, "Demo-ul și-a atins limita pentru luna aceasta. Încearcă din nou mai târziu."],
+    ["rate_limited", 503, "Sunt prea multe cereri în acest moment. Încearcă din nou peste un minut."],
+    ["overloaded", 503, "Serviciul AI este supraîncărcat. Încearcă din nou peste câteva momente."],
+    ["network", 503, "Nu am putut contacta serviciul AI. Încearcă din nou."],
+    ["config", 503, "Generarea nu este disponibilă momentan. Încearcă din nou mai târziu."],
+    ["api_error", 502, "Generarea nu este disponibilă momentan. Încearcă din nou mai târziu."],
+    ["max_tokens", 502, "Descrierea generată a fost prea lungă și s-a oprit la jumătate. Încearcă din nou."],
+  ] as const)("maps the AI error %s to %i with its message", async (code, status, message) => {
+    vi.mocked(generateDescription).mockRejectedValue(new AiError("failed", code));
+
+    const response = await post();
+
+    expect(response.status).toBe(status);
+    expect(await response.json()).toEqual({ error: message });
+  });
+
   it("generates for the user's shop and returns 201 with the saved description", async () => {
     const saved = { id: "d-1", productId: PRODUCT_ID, version: 1, status: "draft" };
     vi.mocked(generateDescription).mockResolvedValue(saved as never);
@@ -94,8 +137,10 @@ describe("POST /api/products/[productId]/descriptions", () => {
 
     expect(getShopForOwner).toHaveBeenCalledWith("user-1");
     expect(generateDescription).toHaveBeenCalledWith({
+      userId: "user-1",
       shopId: SHOP.id,
       productId: PRODUCT_ID,
+      signal: expect.any(AbortSignal),
     });
     expect(response.status).toBe(201);
     expect(await response.json()).toEqual(saved);
