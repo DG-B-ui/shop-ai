@@ -95,7 +95,6 @@
     "nameColumn": "Nume",
     "skuColumn": "Cod (SKU)",
     "priceColumn": "Preț",
-    "issuesColumn": "Observații",
     "status": {
       "new": "Nou",
       "update": "Actualizare",

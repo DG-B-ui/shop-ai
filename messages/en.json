@@ -95,7 +95,6 @@
     "nameColumn": "Name",
     "skuColumn": "SKU",
     "priceColumn": "Price",
-    "issuesColumn": "Notes",
     "status": {
       "new": "New",
       "update": "Update",

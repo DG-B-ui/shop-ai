@@ -10,7 +10,7 @@ import {
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { useTranslations } from "next-intl";
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import { AppShell } from "@/components/app-shell/app-shell";
 import { ShopName } from "@/components/app-shell/shop-name";
 import { UserMenu } from "@/components/app-shell/user-menu";
@@ -21,7 +21,12 @@ import {
   ToastDemo,
 } from "@/components/dev/styleguide-demos";
 import { IMPORT_STATUS_BADGE } from "@/components/import/import-status";
-import { PREVIEW_COLUMN_CLASSES } from "@/components/import/preview-columns";
+import { PREVIEW_COLUMN_CLASSES, PREVIEW_COLUMN_COUNT } from "@/components/import/preview-columns";
+import {
+  PREVIEW_ROW_WITH_ISSUES,
+  PreviewIssueRow,
+  type PreviewIssueItem,
+} from "@/components/import/preview-issue-row";
 import { LocaleSwitcher } from "@/components/locale-switcher";
 import { PageHeader } from "@/components/page-header";
 import { EmptyState } from "@/components/states/empty-state";
@@ -43,6 +48,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { cn } from "@/lib/utils";
 import {
   Table,
   TableBody,
@@ -314,7 +320,10 @@ function StyleguideContent() {
         </Card>
       </Section>
 
-      <Section title="Table" description="Wide tables scroll inside their own box (focus it and use the arrow keys); the page never scrolls sideways.">
+      <Section
+        title="Table"
+        description="Row errors and warnings are a full-width sub-row under their row. On narrow screens the table scrolls inside its own box (focus it and use the arrow keys); the page never scrolls sideways."
+      >
         <div className="rounded-md border">
           <Table scrollLabel={t("previewTitle")}>
             <TableHeader>
@@ -325,38 +334,40 @@ function StyleguideContent() {
                 <TableHead className={PREVIEW_COLUMN_CLASSES.name}>{t("nameColumn")}</TableHead>
                 <TableHead className={PREVIEW_COLUMN_CLASSES.sku}>{t("skuColumn")}</TableHead>
                 <TableHead className={PREVIEW_COLUMN_CLASSES.price}>{t("priceColumn")}</TableHead>
-                <TableHead className={PREVIEW_COLUMN_CLASSES.issues}>{t("issuesColumn")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {SAMPLE_ROWS.map((row) => (
-                <TableRow key={row.row} className="align-top">
-                  <TableCell className="tabular-nums text-muted-foreground">{row.row}</TableCell>
-                  <TableCell>
-                    <StatusBadge {...IMPORT_STATUS_BADGE[row.status]}>{t(`status.${row.status}`)}</StatusBadge>
-                  </TableCell>
-                  <TableCell className="font-mono text-xs">{row.handle ?? "—"}</TableCell>
-                  <TableCell className="whitespace-normal">{row.name || "—"}</TableCell>
-                  <TableCell className="font-mono text-xs">{row.sku || "—"}</TableCell>
-                  <TableCell className="text-right tabular-nums">{row.price}</TableCell>
-                  <TableCell className="whitespace-normal">
-                    <ul className="flex flex-col gap-1">
-                      {row.error && (
-                        <li className="flex gap-1.5 text-destructive">
-                          <CircleAlertIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-                          {t(`errors.${row.error}`, { value: row.price })}
-                        </li>
-                      )}
-                      {row.warning && (
-                        <li className="flex gap-1.5 text-warning">
-                          <TriangleAlertIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-                          {t(`warnings.${row.warning}`)}
-                        </li>
-                      )}
-                    </ul>
-                  </TableCell>
-                </TableRow>
-              ))}
+              {SAMPLE_ROWS.map((row) => {
+                const issues: PreviewIssueItem[] = [
+                  ...(row.error
+                    ? [{ kind: "error" as const, key: row.error, text: t(`errors.${row.error}`, { value: row.price }) }]
+                    : []),
+                  ...(row.warning
+                    ? [{ kind: "warning" as const, key: row.warning, text: t(`warnings.${row.warning}`) }]
+                    : []),
+                ];
+                return (
+                  <Fragment key={row.row}>
+                    <TableRow className={cn("align-top", issues.length > 0 && PREVIEW_ROW_WITH_ISSUES)}>
+                      <TableCell className="tabular-nums text-muted-foreground">{row.row}</TableCell>
+                      <TableCell>
+                        <StatusBadge {...IMPORT_STATUS_BADGE[row.status]}>{t(`status.${row.status}`)}</StatusBadge>
+                      </TableCell>
+                      <TableCell className="font-mono text-xs">{row.handle ?? "—"}</TableCell>
+                      <TableCell className="whitespace-normal">{row.name || "—"}</TableCell>
+                      <TableCell className="font-mono text-xs">{row.sku || "—"}</TableCell>
+                      <TableCell className="text-right tabular-nums">{row.price}</TableCell>
+                    </TableRow>
+                    {issues.length > 0 && (
+                      <PreviewIssueRow
+                        colSpan={PREVIEW_COLUMN_COUNT}
+                        rowLabel={`${t("rowColumn")} ${row.row}`}
+                        issues={issues}
+                      />
+                    )}
+                  </Fragment>
+                );
+              })}
             </TableBody>
           </Table>
         </div>

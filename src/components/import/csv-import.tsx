@@ -7,7 +7,7 @@ import {
   TriangleAlertIcon,
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useRef, useState, useTransition, type ChangeEvent } from "react";
+import { Fragment, useEffect, useRef, useState, useTransition, type ChangeEvent } from "react";
 import { toast } from "sonner";
 import {
   confirmImportAction,
@@ -49,7 +49,12 @@ import { formatPreviewPrice } from "@/lib/import-price";
 import { PRODUCT_FIELDS, type ImportMapping, type ProductField } from "@/lib/import-mapping";
 import type { ImportPreview, PreviewStatus } from "@/server/services/csv-import";
 import { IMPORT_STATUS_BADGE } from "./import-status";
-import { PREVIEW_COLUMN_CLASSES } from "./preview-columns";
+import { PREVIEW_COLUMN_CLASSES, PREVIEW_COLUMN_COUNT } from "./preview-columns";
+import {
+  PREVIEW_ROW_WITH_ISSUES,
+  PreviewIssueRow,
+  type PreviewIssueItem,
+} from "./preview-issue-row";
 
 // Re-running the preview on every select change would send the file once per
 // click; wait until the owner pauses.
@@ -356,42 +361,48 @@ export function CsvImport() {
                         <TableHead className={PREVIEW_COLUMN_CLASSES.name}>{t("nameColumn")}</TableHead>
                         <TableHead className={PREVIEW_COLUMN_CLASSES.sku}>{t("skuColumn")}</TableHead>
                         <TableHead className={PREVIEW_COLUMN_CLASSES.price}>{t("priceColumn")}</TableHead>
-                        <TableHead className={PREVIEW_COLUMN_CLASSES.issues}>{t("issuesColumn")}</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {preview.rows.map((row) => (
-                        <TableRow key={row.row} className="align-top">
-                          <TableCell className="text-muted-foreground tabular-nums">{row.row}</TableCell>
-                          <TableCell>
-                            <StatusBadge {...IMPORT_STATUS_BADGE[row.status]}>
-                              {t(`status.${row.status}`)}
-                            </StatusBadge>
-                          </TableCell>
-                          <TableCell className="font-mono text-xs">{row.handle ?? "—"}</TableCell>
-                          <TableCell className="whitespace-normal">{row.name || "—"}</TableCell>
-                          <TableCell className="font-mono text-xs">{row.sku || "—"}</TableCell>
-                          <TableCell className="text-right tabular-nums">
-                            {formatPreviewPrice(row, locale)}
-                          </TableCell>
-                          <TableCell className="whitespace-normal">
-                            <ul className="flex flex-col gap-1">
-                              {row.errors.map((issue) => (
-                                <li key={issue.code} className="flex gap-1.5 text-destructive">
-                                  <CircleAlertIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-                                  {issueText(issue)}
-                                </li>
-                              ))}
-                              {row.warnings.map((issue) => (
-                                <li key={issue.code} className="flex gap-1.5 text-warning">
-                                  <TriangleAlertIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-                                  {warningText(issue)}
-                                </li>
-                              ))}
-                            </ul>
-                          </TableCell>
-                        </TableRow>
-                      ))}
+                      {preview.rows.map((row) => {
+                        const issues: PreviewIssueItem[] = [
+                          ...row.errors.map((issue) => ({
+                            kind: "error" as const,
+                            key: issue.code,
+                            text: issueText(issue),
+                          })),
+                          ...row.warnings.map((issue) => ({
+                            kind: "warning" as const,
+                            key: issue.code,
+                            text: warningText(issue),
+                          })),
+                        ];
+                        return (
+                          <Fragment key={row.row}>
+                            <TableRow className={cn("align-top", issues.length > 0 && PREVIEW_ROW_WITH_ISSUES)}>
+                              <TableCell className="text-muted-foreground tabular-nums">{row.row}</TableCell>
+                              <TableCell>
+                                <StatusBadge {...IMPORT_STATUS_BADGE[row.status]}>
+                                  {t(`status.${row.status}`)}
+                                </StatusBadge>
+                              </TableCell>
+                              <TableCell className="font-mono text-xs">{row.handle ?? "—"}</TableCell>
+                              <TableCell className="whitespace-normal">{row.name || "—"}</TableCell>
+                              <TableCell className="font-mono text-xs">{row.sku || "—"}</TableCell>
+                              <TableCell className="text-right tabular-nums">
+                                {formatPreviewPrice(row, locale)}
+                              </TableCell>
+                            </TableRow>
+                            {issues.length > 0 && (
+                              <PreviewIssueRow
+                                colSpan={PREVIEW_COLUMN_COUNT}
+                                rowLabel={`${t("rowColumn")} ${row.row}`}
+                                issues={issues}
+                              />
+                            )}
+                          </Fragment>
+                        );
+                      })}
                     </TableBody>
                   </Table>
                 </div>
