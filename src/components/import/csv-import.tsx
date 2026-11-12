@@ -51,7 +51,7 @@ import type { ImportPreview, PreviewStatus } from "@/server/services/csv-import"
 import { IMPORT_STATUS_BADGE } from "./import-status";
 import { PREVIEW_COLUMN_CLASSES, PREVIEW_COLUMN_COUNT } from "./preview-columns";
 import {
-  PREVIEW_ROW_WITH_ISSUES,
+  previewRowIssueClass,
   PreviewIssueRow,
   type PreviewIssueItem,
 } from "./preview-issue-row";
@@ -379,7 +379,7 @@ export function CsvImport() {
                         ];
                         return (
                           <Fragment key={row.row}>
-                            <TableRow className={cn("align-top", issues.length > 0 && PREVIEW_ROW_WITH_ISSUES)}>
+                            <TableRow className={cn("align-top", previewRowIssueClass(issues))}>
                               <TableCell className="text-muted-foreground tabular-nums">{row.row}</TableCell>
                               <TableCell>
                                 <StatusBadge {...IMPORT_STATUS_BADGE[row.status]}>

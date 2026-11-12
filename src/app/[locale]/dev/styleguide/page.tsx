@@ -23,7 +23,7 @@ import {
 import { IMPORT_STATUS_BADGE } from "@/components/import/import-status";
 import { PREVIEW_COLUMN_CLASSES, PREVIEW_COLUMN_COUNT } from "@/components/import/preview-columns";
 import {
-  PREVIEW_ROW_WITH_ISSUES,
+  previewRowIssueClass,
   PreviewIssueRow,
   type PreviewIssueItem,
 } from "@/components/import/preview-issue-row";
@@ -322,7 +322,7 @@ function StyleguideContent() {
 
       <Section
         title="Table"
-        description="Row errors and warnings are a full-width sub-row under their row. On narrow screens the table scrolls inside its own box (focus it and use the arrow keys); the page never scrolls sideways."
+        description="Row errors and warnings are a full-width strip under their row, in the same tint as the row (destructive if any error, else warning). On narrow screens the table scrolls inside its own box (focus it and use the arrow keys); the page never scrolls sideways."
       >
         <div className="rounded-md border">
           <Table scrollLabel={t("previewTitle")}>
@@ -348,7 +348,7 @@ function StyleguideContent() {
                 ];
                 return (
                   <Fragment key={row.row}>
-                    <TableRow className={cn("align-top", issues.length > 0 && PREVIEW_ROW_WITH_ISSUES)}>
+                    <TableRow className={cn("align-top", previewRowIssueClass(issues))}>
                       <TableCell className="tabular-nums text-muted-foreground">{row.row}</TableCell>
                       <TableCell>
                         <StatusBadge {...IMPORT_STATUS_BADGE[row.status]}>{t(`status.${row.status}`)}</StatusBadge>
