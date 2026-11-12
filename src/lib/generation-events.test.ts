@@ -1,0 +1,85 @@
+import { describe, expect, it } from "vitest";
+import {
+  createEventStreamParser,
+  encodeEvent,
+  InvalidStreamEventError,
+  type GenerationEvent,
+} from "./generation-events";
+
+const description = {
+  id: "0b1c2d3e-4f50-4617-8293-a4b5c6d7e8f9",
+  productId: "3f2b8c1e-5a4d-4e6f-9b7a-1c2d3e4f5a6b",
+  version: 2,
+  status: "draft" as const,
+  title: "Cană ceramică",
+  shortDescription: "Scurt",
+  longDescription: "<p>Lung</p>",
+  bullets: ["Unu", "Doi", "Trei"],
+  metaDescription: "Meta",
+  language: "ro" as const,
+  model: "claude-haiku-5-5",
+  createdAt: "2026-11-12T10:00:00.000Z",
+};
+
+const events: GenerationEvent[] = [
+  { type: "started", remaining: 9 },
+  {
+    type: "delta",
+    deltas: [
+      { field: "title", op: "set", text: "Ca" },
+      { field: "bullets", index: 0, op: "append", text: "nă\nnou \"rând\"" },
+    ],
+  },
+  { type: "retrying" },
+  { type: "done", description, remaining: 9 },
+  { type: "error", code: "spend_limit" },
+];
+
+describe("encodeEvent", () => {
+  it("writes an SSE frame with the event name and JSON data", () => {
+    expect(encodeEvent({ type: "started", remaining: 3 })).toBe(
+      'event: started\ndata: {"type":"started","remaining":3}\n\n',
+    );
+  });
+});
+
+describe("createEventStreamParser", () => {
+  it.each(events.map((event) => [event.type, event] as const))(
+    "round-trips a %s event",
+    (_type, event) => {
+      expect(createEventStreamParser().push(encodeEvent(event))).toEqual([event]);
+    },
+  );
+
+  it("parses several events from one chunk, in order", () => {
+    expect(createEventStreamParser().push(events.map(encodeEvent).join(""))).toEqual(events);
+  });
+
+  it("holds an event split across chunks until it completes", () => {
+    const text = encodeEvent(events[1]);
+    const parser = createEventStreamParser();
+    expect(parser.push(text.slice(0, 5))).toEqual([]);
+    expect(parser.push(text.slice(5, 40))).toEqual([]);
+    expect(parser.push(text.slice(40, -1))).toEqual([]);
+    expect(parser.push(text.slice(-1))).toEqual([events[1]]);
+  });
+
+  it("accepts CRLF line endings", () => {
+    const text = encodeEvent(events[0]).replace(/\n/g, "\r\n");
+    expect(createEventStreamParser().push(text)).toEqual([events[0]]);
+  });
+
+  it("ignores SSE comment lines", () => {
+    expect(createEventStreamParser().push(": ping\n\n" + encodeEvent(events[0]))).toEqual([events[0]]);
+  });
+
+  it.each([
+    ["an unknown event type", 'event: nope\ndata: {"type":"nope"}\n\n'],
+    ["data that is not JSON", "event: started\ndata: {oops\n\n"],
+    ["data that fails the schema", 'event: started\ndata: {"type":"started","remaining":"x"}\n\n'],
+    ["an event name that differs from the data", 'event: retrying\ndata: {"type":"started","remaining":1}\n\n'],
+    ["an unknown error code", 'event: error\ndata: {"type":"error","code":"boom"}\n\n'],
+  ])("rejects %s", (_label, text) => {
+    expect(() => createEventStreamParser().push(text)).toThrow(InvalidStreamEventError);
+  });
+});

@@ -1,8 +1,11 @@
 import { db } from "../index";
 import {
+  generationAttempts,
   productDescriptions,
   products,
   shops,
+  user,
+  type GenerationAttemptRow,
   type NewProductRow,
   type ProductDescriptionRow,
   type ProductRow,
@@ -10,6 +13,23 @@ import {
 } from "../schema";
 
 // Row builders for DB integration tests.
+
+// A Better Auth user row (no shop; the sign-up hook is not involved).
+export async function createUser(id: string): Promise<string> {
+  await db.insert(user).values({ id, name: id, email: `${id}@example.com` });
+  return id;
+}
+
+// A generation attempt; finished and successful unless `values` say otherwise.
+export async function addAttempt(
+  values: Partial<typeof generationAttempts.$inferInsert> = {},
+): Promise<GenerationAttemptRow> {
+  const [row] = await db
+    .insert(generationAttempts)
+    .values({ status: "succeeded", model: "test-model", apiCalls: 1, ...values })
+    .returning();
+  return row;
+}
 
 export async function createShop(name = "Magazin de test"): Promise<ShopRow> {
   const [shop] = await db.insert(shops).values({ name }).returning();

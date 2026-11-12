@@ -50,6 +50,13 @@
       "when": 1794475008558,
       "tag": "0006_unaccent",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1794486423209,
+      "tag": "0007_generation_attempts",
+      "breakpoints": true
     }
   ]
 }

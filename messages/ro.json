@@ -135,7 +135,16 @@
     "unauthorized": "Trebuie să fii autentificat.",
     "invalidProductId": "Identificatorul produsului nu este valid.",
     "productNotFound": "Produsul nu a fost găsit.",
-    "generationFailed": "Nu am putut genera o descriere validă. Încearcă din nou."
+    "generationFailed": "Nu am putut genera o descriere validă. Încearcă din nou.",
+    "quotaUser": "Ai folosit toate generările de azi. Încearcă din nou mâine.",
+    "quotaGlobal": "Demo-ul a atins limita de generări pentru azi. Încearcă din nou mâine.",
+    "spendLimit": "Demo-ul și-a atins limita pentru luna aceasta. Încearcă din nou mai târziu.",
+    "rateLimited": "Sunt prea multe cereri în acest moment. Încearcă din nou peste un minut.",
+    "overloaded": "Serviciul AI este supraîncărcat. Încearcă din nou peste câteva momente.",
+    "network": "Nu am putut contacta serviciul AI. Încearcă din nou.",
+    "refusal": "Modelul AI a refuzat să scrie o descriere pentru acest produs.",
+    "maxTokens": "Descrierea generată a fost prea lungă și s-a oprit la jumătate. Încearcă din nou.",
+    "unavailable": "Generarea nu este disponibilă momentan. Încearcă din nou mai târziu."
   },
   "Common": {
     "close": "Închide",
