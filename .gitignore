@@ -44,3 +44,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# UI screenshots (npm run screenshots)
+screenshots/
+
+# Saved Playwright sessions (npm run screenshots:login); live cookies, never commit
+.auth/

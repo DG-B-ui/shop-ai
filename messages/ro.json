@@ -9,7 +9,12 @@
     "ro": "RO",
     "en": "EN",
     "roLabel": "Română",
-    "enLabel": "English"
+    "enLabel": "English",
+    "theme": "Temă",
+    "themeCurrent": "Temă: {theme}",
+    "themeLight": "Luminoasă",
+    "themeDark": "Întunecată",
+    "themeSystem": "Ca sistemul"
   },
   "Home": {
     "intro": "Descrieri de produs în limba română, optimizate SEO, pentru magazinul tău online. Încarci exportul de produse, verifici textele generate și le imporți înapoi în magazin.",
@@ -41,21 +46,28 @@
   },
   "Dashboard": {
     "title": "Panou de control",
-    "loading": "Se încarcă…",
     "email": "Email",
-    "shop": "Magazin",
     "signOut": "Ieși din cont",
     "descriptionLanguage": "Limba descrierilor",
     "descriptionLanguageHint": "Limba în care sunt generate descrierile produselor. Nu schimbă limba interfeței.",
     "descriptionLanguageRo": "Română",
     "descriptionLanguageEn": "English",
     "save": "Salvează",
-    "importLink": "Importă produse din CSV"
+    "importLink": "Importă produse din CSV",
+    "subtitle": "Importă produsele magazinului și alege limba în care se generează descrierile.",
+    "getStartedTitle": "Începe aici",
+    "importCardTitle": "Importă produse",
+    "importCardText": "Încarcă un CSV (de exemplu un export Shopify). Vezi o previzualizare înainte de a salva ceva.",
+    "productsCardTitle": "Produse",
+    "productsCardText": "Lista produselor și starea descrierilor lor.",
+    "productsLink": "Vezi produsele",
+    "settingsTitle": "Setările magazinului",
+    "accountTitle": "Cont",
+    "saved": "Setare salvată."
   },
   "CsvImport": {
     "title": "Importă produse",
     "intro": "Încarcă un fișier CSV cu produse (de exemplu un export Shopify). Vezi o previzualizare înainte să se salveze ceva.",
-    "backToDashboard": "Înapoi la panoul de control",
     "fileLabel": "Fișier CSV",
     "fileHint": "Separat prin virgulă sau punct și virgulă, cel mult {limit, number} MB și {rows, number} de rânduri.",
     "loadingPreview": "Se citește fișierul…",
@@ -83,7 +95,6 @@
     "nameColumn": "Nume",
     "skuColumn": "Cod (SKU)",
     "priceColumn": "Preț",
-    "issuesColumn": "Observații",
     "status": {
       "new": "Nou",
       "update": "Actualizare",
@@ -115,12 +126,45 @@
     "warnings": {
       "noMatchKey": "Fișierul nu are coloană de cod (SKU) sau Handle, așa că un nou import va adăuga produsele încă o dată.",
       "rowNoMatchKey": "Fără cod (SKU): un import ulterior nu va recunoaște acest produs."
-    }
+    },
+    "fileCardTitle": "Fișierul",
+    "previewTableLabel": "Previzualizarea importului",
+    "importFailed": "Importul nu a reușit"
   },
   "ApiErrors": {
     "unauthorized": "Trebuie să fii autentificat.",
     "invalidProductId": "Identificatorul produsului nu este valid.",
     "productNotFound": "Produsul nu a fost găsit.",
     "generationFailed": "Nu am putut genera o descriere validă. Încearcă din nou."
+  },
+  "Common": {
+    "close": "Închide",
+    "cancel": "Anulează"
+  },
+  "States": {
+    "loading": "Se încarcă…",
+    "errorTitle": "Ceva nu a funcționat",
+    "errorText": "Nu am putut încărca pagina. Încearcă din nou.",
+    "retry": "Încearcă din nou"
+  },
+  "Nav": {
+    "label": "Navigare principală",
+    "menuTitle": "Meniu",
+    "dashboard": "Panou",
+    "products": "Produse",
+    "import": "Import",
+    "openMenu": "Deschide meniul",
+    "closeMenu": "Închide meniul",
+    "skipToContent": "Sari la conținut"
+  },
+  "UserMenu": {
+    "label": "Contul tău",
+    "signedInAs": "Conectat ca"
+  },
+  "Products": {
+    "title": "Produse",
+    "comingSoonTitle": "Lista de produse vine în curând",
+    "comingSoonText": "Aici vei vedea toate produsele din magazin și starea descrierilor lor. Până atunci, poți importa produse dintr-un fișier CSV.",
+    "importAction": "Importă produse"
   }
 }

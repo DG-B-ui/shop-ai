@@ -1,4 +1,6 @@
-import type { InputHTMLAttributes } from "react";
+import { useId, type InputHTMLAttributes } from "react";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 type AuthFieldProps = InputHTMLAttributes<HTMLInputElement> & {
   label: string;
@@ -6,18 +8,11 @@ type AuthFieldProps = InputHTMLAttributes<HTMLInputElement> & {
 };
 
 export function AuthField({ label, name, ...inputProps }: AuthFieldProps) {
+  const id = useId();
   return (
-    <label className="flex flex-col gap-1 text-sm font-medium">
-      {label}
-      <input
-        name={name}
-        required
-        className="rounded-md border border-black/15 bg-transparent px-3 py-2 text-base font-normal dark:border-white/20"
-        {...inputProps}
-      />
-    </label>
+    <div className="flex flex-col gap-2">
+      <Label htmlFor={id}>{label}</Label>
+      <Input id={id} name={name} required {...inputProps} />
+    </div>
   );
 }
-
-export const submitButtonClass =
-  "rounded-md bg-foreground px-4 py-2 font-medium text-background disabled:opacity-60";

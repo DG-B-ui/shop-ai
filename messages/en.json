@@ -9,7 +9,12 @@
     "ro": "RO",
     "en": "EN",
     "roLabel": "Română",
-    "enLabel": "English"
+    "enLabel": "English",
+    "theme": "Theme",
+    "themeCurrent": "Theme: {theme}",
+    "themeLight": "Light",
+    "themeDark": "Dark",
+    "themeSystem": "System"
   },
   "Home": {
     "intro": "SEO-friendly Romanian product descriptions for your online shop. Upload your product export, review the generated texts and import them back into your shop.",
@@ -41,21 +46,28 @@
   },
   "Dashboard": {
     "title": "Dashboard",
-    "loading": "Loading…",
     "email": "Email",
-    "shop": "Shop",
     "signOut": "Sign out",
     "descriptionLanguage": "Description language",
     "descriptionLanguageHint": "The language product descriptions are generated in. It does not change the interface language.",
     "descriptionLanguageRo": "Română",
     "descriptionLanguageEn": "English",
     "save": "Save",
-    "importLink": "Import products from CSV"
+    "importLink": "Import products from CSV",
+    "subtitle": "Import your shop’s products and choose the language descriptions are generated in.",
+    "getStartedTitle": "Get started",
+    "importCardTitle": "Import products",
+    "importCardText": "Upload a CSV (for example a Shopify export). You’ll see a preview before anything is saved.",
+    "productsCardTitle": "Products",
+    "productsCardText": "Your product list and the status of each description.",
+    "productsLink": "View products",
+    "settingsTitle": "Shop settings",
+    "accountTitle": "Account",
+    "saved": "Setting saved."
   },
   "CsvImport": {
     "title": "Import products",
     "intro": "Upload a product CSV (for example a Shopify export). You'll see a preview before anything is saved.",
-    "backToDashboard": "Back to the dashboard",
     "fileLabel": "CSV file",
     "fileHint": "Comma or semicolon separated, at most {limit, number} MB and {rows, number} rows.",
     "loadingPreview": "Reading the file…",
@@ -83,7 +95,6 @@
     "nameColumn": "Name",
     "skuColumn": "SKU",
     "priceColumn": "Price",
-    "issuesColumn": "Notes",
     "status": {
       "new": "New",
       "update": "Update",
@@ -115,12 +126,45 @@
     "warnings": {
       "noMatchKey": "The file has no SKU or Handle column, so importing it again will add the products a second time.",
       "rowNoMatchKey": "No SKU: a later import can't recognise this product."
-    }
+    },
+    "fileCardTitle": "File",
+    "previewTableLabel": "Import preview",
+    "importFailed": "The import failed"
   },
   "ApiErrors": {
     "unauthorized": "You need to be signed in.",
     "invalidProductId": "The product ID is not valid.",
     "productNotFound": "Product not found.",
     "generationFailed": "We couldn't generate a valid description. Please try again."
+  },
+  "Common": {
+    "close": "Close",
+    "cancel": "Cancel"
+  },
+  "States": {
+    "loading": "Loading…",
+    "errorTitle": "Something went wrong",
+    "errorText": "We couldn’t load this page. Please try again.",
+    "retry": "Try again"
+  },
+  "Nav": {
+    "label": "Main navigation",
+    "menuTitle": "Menu",
+    "dashboard": "Dashboard",
+    "products": "Products",
+    "import": "Import",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "skipToContent": "Skip to content"
+  },
+  "UserMenu": {
+    "label": "Your account",
+    "signedInAs": "Signed in as"
+  },
+  "Products": {
+    "title": "Products",
+    "comingSoonTitle": "The product list is coming soon",
+    "comingSoonText": "This is where you’ll see every product in your shop and the status of its description. Meanwhile, you can import products from a CSV file.",
+    "importAction": "Import products"
   }
 }

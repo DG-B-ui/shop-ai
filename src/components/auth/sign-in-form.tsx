@@ -5,7 +5,8 @@ import { useState, type FormEvent } from "react";
 import { useRouter } from "@/i18n/navigation";
 import { authClient } from "@/lib/auth-client";
 import { authErrorKey } from "@/lib/auth-errors";
-import { AuthField, submitButtonClass } from "./auth-field";
+import { AuthField } from "./auth-field";
+import { AuthError, AuthSubmit } from "./auth-form-parts";
 
 export function SignInForm() {
   const t = useTranslations("SignIn");
@@ -43,14 +44,8 @@ export function SignInForm() {
         type="password"
         autoComplete="current-password"
       />
-      {error && (
-        <p role="alert" className="text-sm text-red-600">
-          {error}
-        </p>
-      )}
-      <button type="submit" disabled={pending} className={submitButtonClass}>
-        {t("submit")}
-      </button>
+      {error && <AuthError message={error} />}
+      <AuthSubmit label={t("submit")} pending={pending} />
     </form>
   );
 }
