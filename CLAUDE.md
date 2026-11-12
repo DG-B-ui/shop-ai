@@ -29,6 +29,7 @@ npm run db:studio    # Drizzle Studio
 npm run db:seed      # load ~200 demo products (scripts/data/seed-products.csv, through the CSV import service) into the shop of SEED_OWNER_EMAIL's account (else an unowned "Magazin Demo" shop); localhost only, safe to rerun
 npm run db:seed:descriptions   # canned sample descriptions (no Claude calls) for the same shop: ~1/3 draft, ~1/3 approved, rest none; localhost only, skips products that have descriptions
 npm run test:db      # DB integration tests (*.db.test.ts) against shop_ai_test; needs Docker
+npm run ai:measure   # REAL API, manual only (~$0.01): compares generation settings on 3 seed products (tokens, time to first delta); localhost only
 
 npm run screenshots:login   # save a logged-in session to .auth/session.json (SCREENSHOT_EMAIL, SCREENSHOT_PASSWORD); git-ignored, never commit
 npm run screenshots -- /ro/dashboard/products "/ro/dashboard/products?q=sapun" /ro/dashboard/products/<id>   # screenshots at 375/768/1280px, light + dark, into screenshots/ (ignored); default page: /ro/dev/styleguide
@@ -91,6 +92,12 @@ next-intl, locales `ro` (default) and `en`, always in the URL: every page lives 
 - All user-facing UI strings go in `messages/ro.json` and `messages/en.json` (same keys; `src/i18n/messages.test.ts` checks it). `ro.json` types the keys.
 - Route handlers can't use root params: they get the locale with `localeFromCookieHeader` and translate with `apiTranslator` (`src/i18n/api-locale.ts`). The proxy keeps the `NEXT_LOCALE` cookie in sync with the URL on page loads.
 - The UI language is separate from the language of generated descriptions (a per-shop setting).
+
+## Generation and usage limits
+
+- Descriptions stream through `streamObject` in `ai.ts` (effort `low`, `max_tokens` 4000) and `POST /api/products/[productId]/descriptions/stream` (server-sent events, `src/lib/generation-events.ts`); the JSON route `…/descriptions` is the non-streaming door.
+- Every attempt is a `generation_attempts` row; `GENERATION_DAILY_LIMIT_PER_USER` / `GENERATION_DAILY_LIMIT_GLOBAL` (default 10 / 200, per day in Europe/Bucharest) count attempts of every status. Reservation is serialized by an advisory lock in `generation-quota.ts`.
+- Anthropic spend limits come back as 400 (workspace/org limit) or 429 with `enforced_spend_limit_reached` (tier cap); `ai.ts` classifies them and they are never retried.
 
 ## Environments
 

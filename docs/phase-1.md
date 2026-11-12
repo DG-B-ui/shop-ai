@@ -45,21 +45,50 @@
 - [x] 3. Product list with status: derived status, unaccent search, URL
   filters, table + mobile cards (docs/plans/task-3b-product-list.md). Prices
   shown in RON until shops get a currency setting.
-- [ ] 4. Product page + streamed generation
+- [x] 4a. Streamed generation + usage limits (service, SSE route, attempts
+  table, daily quotas, spend-limit errors; effort low, max_tokens 4000;
+  docs/plans/task-4-product-page.md)
+- [ ] 4b. Product page UI (live streaming view, cancel, remaining count,
+  error states)
 - [ ] 5. Photo input (vision)
 - [ ] 6. Review: edit, approve, regenerate, history
+- [ ] 6b. Prompt v2 (before the demo). Fix what the 4a measurement showed
+  (RO, effort low):
+  - Price and SKU / product code written into the bullets and text
+    ("Cod produs ANI-0197", "Preț: 21.90 lei"), with an inconsistent price
+    format (21.90 vs 396,90).
+  - Meta-commentary about the source ("Din descrierea produsului reținem
+    că…").
+  - Shop filler ("vă recomandăm să ne contactați", "Vă mulțumim că ați
+    ales…", "consultă eticheta").
+  - Invented usage instructions and general claims not in the data
+    ("aplică o cantitate mică… masează până la absorbție", "extract de
+    gălbenele", "un loc sigur").
+  - "tu" vs "dumneavoastră" mixed within one description: make it one
+    per-shop setting.
+  - Category appended to the title ("… | Îngrijirea corpului").
+  - Missing definite article at the start of a sentence ("Cremă de mâini …
+    este" → "Crema de mâini …") and similar grammar slips ("datorită
+    aspectului … și a utilizării").
+  - Bullets repeated inside the long description.
+  - Product name repeated in every field.
+
+  Check: `npm run ai:measure` before and after, with the seed shop set to
+  RO (same 3 products), comparing tokens, validity and the outputs.
 - [ ] 7. Shopify CSV export
 - [ ] 8. Playwright MCP set up in Claude Code (claude mcp add playwright),
        then Playwright e2e for the flows + 50-product acceptance run
 - [ ] Milestone: demo recording + first LinkedIn post
 
 ## Later (not Phase 1)
-- Track token usage for failed generations too (Phase 2 cost tracking).
+- ~~Track token usage for failed generations too~~ (done in 4a:
+  generation_attempts).
 - Pricing table in code (USD per million tokens, with a checkedAt date);
   compute and store the cost at save time; unknown model → warning + null.
-- Log attempts, stop_reason and usage per attempt in generateObject
-  (first real call: 1,343 input / 1,776 output tokens — unclear whether
-  a retry happened).
+- ~~Log attempts, stop_reason and usage per attempt~~ (done in 4a:
+  generation_attempts, per generation with api_calls; first real call was
+  1,343 input / 1,776 output tokens at default effort).
 - Prompt quality notes from the first real output: hedging ("este descris
   ca fiind"), product name repeated in every field, bullets duplicated in
-  the <ul>, informal "tu" (future brand-voice setting).
+  the <ul>, informal "tu" (future brand-voice setting). All of these are
+  now in task 6b.
