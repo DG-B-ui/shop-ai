@@ -48,8 +48,8 @@
 - [x] 4a. Streamed generation + usage limits (service, SSE route, attempts
   table, daily quotas, spend-limit errors; effort low, max_tokens 4000;
   docs/plans/task-4-product-page.md)
-- [ ] 4b. Product page UI (live streaming view, cancel, remaining count,
-  error states)
+- [x] 4b. Product page UI (live streaming view, cancel, remaining count,
+  error states; back link keeps the list filters; docs/plans/task-4-product-page.md)
 - [ ] 5. Photo input (vision)
 - [ ] 6. Review: edit, approve, regenerate, history
 - [ ] 6b. Prompt v2 (before the demo). Fix what the 4a measurement showed

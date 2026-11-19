@@ -159,6 +159,14 @@
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-overlay: var(--overlay);
+
+  /* The caret after the field being written while a description streams. */
+  --animate-caret-blink: caret-blink 1.1s step-end infinite;
+  @keyframes caret-blink {
+    50% {
+      opacity: 0;
+    }
+  }
 }
 
 @layer base {

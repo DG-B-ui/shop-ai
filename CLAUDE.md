@@ -98,6 +98,7 @@ next-intl, locales `ro` (default) and `en`, always in the URL: every page lives 
 - Descriptions stream through `streamObject` in `ai.ts` (effort `low`, `max_tokens` 4000) and `POST /api/products/[productId]/descriptions/stream` (server-sent events, `src/lib/generation-events.ts`); the JSON route `…/descriptions` is the non-streaming door.
 - Every attempt is a `generation_attempts` row; `GENERATION_DAILY_LIMIT_PER_USER` / `GENERATION_DAILY_LIMIT_GLOBAL` (default 10 / 200, per day in Europe/Bucharest) count attempts of every status. Reservation is serialized by an advisory lock in `generation-quota.ts`.
 - Anthropic spend limits come back as 400 (workspace/org limit) or 429 with `enforced_spend_limit_reached` (tier cap); `ai.ts` classifies them and they are never retried.
+- Client side: `src/lib/generation-state.ts` (reducer: idle → streaming → retrying → done / error / cancelled) and `src/lib/generation-client.ts` (fetch + SSE parsing → actions), both unit-tested; `useDescriptionStream` only wires them to React. While streaming, the long description is shown as plain text (`htmlToPlainText`), never as HTML; `GenerationView` renders every state from props (see the styleguide).
 
 ## Environments
 

@@ -19,6 +19,7 @@ import {
   ErrorStateDemo,
   ToastDemo,
 } from "@/components/dev/styleguide-demos";
+import { GenerationErrorsDemo, GenerationStatesDemo } from "@/components/dev/generation-demos";
 import { IMPORT_STATUS_BADGE } from "@/components/import/import-status";
 import { PREVIEW_COLUMN_CLASSES, PREVIEW_COLUMN_COUNT } from "@/components/import/preview-columns";
 import {
@@ -32,6 +33,7 @@ import { Pagination } from "@/components/pagination";
 import { DescriptionStatusBadge } from "@/components/products/description-status-badge";
 import { ProductCards } from "@/components/products/product-cards";
 import { ProductListSkeleton } from "@/components/products/product-list-skeleton";
+import { ProductInfo, type ProductInfoData } from "@/components/products/product-info";
 import { ProductListTransition } from "@/components/products/product-list-transition";
 import { ProductTable } from "@/components/products/product-table";
 import { ProductToolbar } from "@/components/products/product-toolbar";
@@ -127,6 +129,28 @@ const SAMPLE_PRODUCTS: ProductListRow[] = [
   { id: "00000000-0000-4000-8000-000000000001", name: "Cană ceramică albastră 350 ml", category: "Căni", sku: "CAN-350-BL", price: "49.90", imageUrl: null, status: "approved", updatedAt: new Date("2026-11-10T09:30:00Z") },
   { id: "00000000-0000-4000-8000-000000000002", name: "Ceai verde Sencha 100 g", category: "Ceaiuri", sku: "CEA-SEN-100", price: "32.00", imageUrl: "/missing-image.jpg", status: "draft", updatedAt: new Date("2026-11-08T14:00:00Z") },
   { id: "00000000-0000-4000-8000-000000000003", name: "Șosete din lână merinos, mărimea 39–42, set de trei perechi în culori naturale", category: null, sku: null, price: null, imageUrl: null, status: "none", updatedAt: new Date("2026-10-30T08:15:00Z") },
+];
+
+const SAMPLE_PRODUCT_INFO: ProductInfoData[] = [
+  {
+    name: "Cană ceramică albastră 350 ml",
+    sku: "CAN-350-BL",
+    category: "Căni",
+    brand: "Atelier Lut",
+    price: "49.90",
+    imageUrl: null,
+    currentDescription:
+      "<p>Cană din <strong>ceramică</strong>, glazurată manual.</p>\n<ul><li>350 ml</li><li>Merge la microunde</li></ul>",
+  },
+  {
+    name: "Șosete din lână merinos",
+    sku: null,
+    category: null,
+    brand: null,
+    price: null,
+    imageUrl: "/missing-image.jpg",
+    currentDescription: null,
+  },
 ];
 
 export default function StyleguidePage() {
@@ -401,11 +425,26 @@ function StyleguideContent() {
             <StatusTabs params={SAMPLE_LIST_PARAMS} counts={{ all: 200, none: 66, draft: 67, approved: 67 }} />
             <ProductToolbar params={SAMPLE_LIST_PARAMS} />
           </ProductListTransition>
-          <ProductTable rows={SAMPLE_PRODUCTS} />
+          <ProductTable rows={SAMPLE_PRODUCTS} params={SAMPLE_LIST_PARAMS} />
           <div className="max-w-sm">
-            <ProductCards rows={SAMPLE_PRODUCTS} />
+            <ProductCards rows={SAMPLE_PRODUCTS} params={SAMPLE_LIST_PARAMS} />
           </div>
           <Pagination page={2} pageSize={25} total={200} hrefForPage={() => "/dev/styleguide"} />
+        </div>
+      </Section>
+
+      <Section
+        title="Product page"
+        description="Product details (the CSV description in a native details element, as plain text; the second image fails and falls back to the icon), then every state of the description panel and its controls, and one banner per error code. Fixed sample states: nothing calls the API."
+      >
+        <div className="flex flex-col gap-6">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+            {SAMPLE_PRODUCT_INFO.map((product) => (
+              <ProductInfo key={product.name} product={product} />
+            ))}
+          </div>
+          <GenerationStatesDemo />
+          <GenerationErrorsDemo />
         </div>
       </Section>
 

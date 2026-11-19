@@ -1,13 +1,13 @@
 import { useTranslations } from "next-intl";
 import { ListCard, ListCardList } from "@/components/list-card";
-import { PRODUCTS_PATH } from "@/lib/product-list-params";
+import { productDetailHref, type ProductListParams } from "@/lib/product-list-params";
 import type { ProductListRow } from "@/server/services/products";
 import { DescriptionStatusBadge } from "./description-status-badge";
 import { ProductThumbnail } from "./product-thumbnail";
 import { useProductFormat } from "./use-product-format";
 
 // Mobile list (below md): the same rows as ProductTable, as cards.
-export function ProductCards({ rows }: { rows: ProductListRow[] }) {
+export function ProductCards({ rows, params }: { rows: ProductListRow[]; params: ProductListParams }) {
   const t = useTranslations("Products");
   const format = useProductFormat();
   return (
@@ -15,7 +15,7 @@ export function ProductCards({ rows }: { rows: ProductListRow[] }) {
       {rows.map((row) => (
         <ListCard
           key={row.id}
-          href={`${PRODUCTS_PATH}/${row.id}`}
+          href={productDetailHref(row.id, params)}
           title={row.name}
           subtitle={row.category ?? undefined}
           media={<ProductThumbnail src={row.imageUrl} size={48} />}

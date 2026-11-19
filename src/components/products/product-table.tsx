@@ -8,7 +8,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Link } from "@/i18n/navigation";
-import { PRODUCTS_PATH } from "@/lib/product-list-params";
+import { productDetailHref, type ProductListParams } from "@/lib/product-list-params";
 import type { ProductListRow } from "@/server/services/products";
 import { DescriptionStatusBadge } from "./description-status-badge";
 import { ProductThumbnail } from "./product-thumbnail";
@@ -16,7 +16,9 @@ import { useProductFormat } from "./use-product-format";
 
 // Desktop list (md and up). The product name is the row's only link,
 // stretched over the whole row, so the row is one tab stop.
-export function ProductTable({ rows }: { rows: ProductListRow[] }) {
+// `params` is the list state the rows are shown with; product links carry it
+// so the product page can link back to the same list.
+export function ProductTable({ rows, params }: { rows: ProductListRow[]; params: ProductListParams }) {
   const t = useTranslations("Products");
   const format = useProductFormat();
   return (
@@ -42,7 +44,7 @@ export function ProductTable({ rows }: { rows: ProductListRow[] }) {
               </TableCell>
               <TableCell className="max-w-80 whitespace-normal">
                 <Link
-                  href={`${PRODUCTS_PATH}/${row.id}`}
+                  href={productDetailHref(row.id, params)}
                   className="font-medium outline-none after:absolute after:inset-0 focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-inset"
                 >
                   {row.name}
