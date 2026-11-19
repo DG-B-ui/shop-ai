@@ -7,6 +7,7 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   experimental: {
+    agentUpgrade: "security",
     // No persistent Turbopack cache between builds. Vercel restores
     // .next/cache, and a production build once shipped CSS compiled from a
     // stale globals.css (new utilities, old tokens). Builds start cold;
