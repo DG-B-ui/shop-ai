@@ -3,6 +3,8 @@ import {
   DEFAULT_PRODUCT_LIST_PARAMS,
   MAX_QUERY_LENGTH,
   parseProductListParams,
+  productDetailHref,
+  productListHref,
   productListQuery,
 } from "./product-list-params";
 
@@ -111,5 +113,42 @@ describe("productListQuery", () => {
     expect(productListQuery({ q: "cana", status: "none", page: 2, sort: "updated" }, { q: undefined })).toEqual({
       status: "none",
     });
+  });
+});
+
+describe("productDetailHref / productListHref", () => {
+  const id = "3f2b8c1e-5a4d-4e6f-9b7a-1c2d3e4f5a6b";
+
+  it("links to the product with the list's search, filter, page and sort", () => {
+    expect(productDetailHref(id, { q: "săpun", status: "draft", page: 3, sort: "name" })).toEqual({
+      pathname: `/dashboard/products/${id}`,
+      query: { q: "săpun", status: "draft", page: "3", sort: "name" },
+    });
+  });
+
+  it("leaves default values out, so an unfiltered list links to the plain product URL", () => {
+    expect(productDetailHref(id, DEFAULT_PRODUCT_LIST_PARAMS)).toEqual({
+      pathname: `/dashboard/products/${id}`,
+      query: {},
+    });
+  });
+
+  it("the back link restores the list the user came from", () => {
+    const fromList = { q: "cana", status: "approved", page: 2, sort: "price-asc" } as const;
+    const detailQuery = productDetailHref(id, fromList).query;
+    expect(productListHref(parseProductListParams(detailQuery))).toEqual({
+      pathname: "/dashboard/products",
+      query: { q: "cana", status: "approved", page: "2", sort: "price-asc" },
+    });
+  });
+
+  it("the back link drops junk params and keeps the valid ones", () => {
+    expect(
+      productListHref(parseProductListParams({ status: "deleted", page: "-4", sort: "name", utm: "x" })),
+    ).toEqual({ pathname: "/dashboard/products", query: { sort: "name" } });
+  });
+
+  it("the back link is the plain list without params", () => {
+    expect(productListHref(parseProductListParams({}))).toEqual({ pathname: "/dashboard/products", query: {} });
   });
 });

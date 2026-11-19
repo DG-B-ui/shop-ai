@@ -1,8 +1,11 @@
 import { and, asc, desc, eq, getTableName, sql, type SQL } from "drizzle-orm";
 import type { AnyPgColumn } from "drizzle-orm/pg-core";
+import { sanitizeDescriptionHtml } from "@/lib/description-html";
+import type { DescriptionDto } from "@/lib/generation-events";
 import type { ProductSort, ProductStatus, StatusFilter } from "@/lib/product-list-params";
 import { db } from "../db/index";
 import { productDescriptions, products } from "../db/schema";
+import { toDescriptionDto } from "./descriptions";
 
 // Read side of the product list. Every query is scoped to the caller's shop;
 // doors take shopId from the session, never from the URL.
@@ -158,25 +161,64 @@ export async function listProducts(input: ListProductsInput): Promise<ProductLis
   return { rows, page, pageSize, total, counts, shopTotal };
 }
 
-export interface ProductSummary {
+export interface ProductDetail {
   id: string;
   name: string;
   sku: string | null;
+  category: string | null;
+  brand: string | null;
+  /** Numeric string, e.g. "49.90". */
+  price: string | null;
+  imageUrl: string | null;
+  /** The description imported from the CSV (may be HTML; never render it as such). */
+  currentDescription: string | null;
   status: ProductStatus;
+  /** The highest version, draft or approved; its long description is sanitized. */
+  latestDescription: DescriptionDto | null;
 }
 
-// One of the shop's products, or null if it doesn't exist or belongs to
-// another shop (callers can't tell which).
+// One of the shop's products with its latest description, or null if it
+// doesn't exist or belongs to another shop (callers can't tell which).
 export async function getProduct({
   shopId,
   productId,
 }: {
   shopId: string;
   productId: string;
-}): Promise<ProductSummary | null> {
-  const [product] = await db
-    .select({ id: products.id, name: products.name, sku: products.sku, status: statusSql })
-    .from(products)
-    .where(and(eq(products.id, productId), eq(products.shopId, shopId)));
-  return product ?? null;
+}): Promise<ProductDetail | null> {
+  const ownProduct = and(eq(products.id, productId), eq(products.shopId, shopId));
+  const [[product], [latest]] = await Promise.all([
+    db
+      .select({
+        id: products.id,
+        name: products.name,
+        sku: products.sku,
+        category: products.category,
+        brand: products.brand,
+        price: products.price,
+        imageUrl: products.imageUrl,
+        currentDescription: products.currentDescription,
+        status: statusSql,
+      })
+      .from(products)
+      .where(ownProduct),
+    db
+      .select({ description: productDescriptions })
+      .from(productDescriptions)
+      .innerJoin(products, eq(products.id, productDescriptions.productId))
+      .where(ownProduct)
+      .orderBy(desc(productDescriptions.version))
+      .limit(1),
+  ]);
+  if (!product) return null;
+
+  // Saved rows are sanitized when generated, but not every writer does it
+  // (e.g. the sample-description seed); the page renders this as HTML.
+  const latestDescription = latest
+    ? toDescriptionDto({
+        ...latest.description,
+        longDescription: sanitizeDescriptionHtml(latest.description.longDescription),
+      })
+    : null;
+  return { ...product, latestDescription };
 }

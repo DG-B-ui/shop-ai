@@ -208,13 +208,59 @@
     "noResultsTitle": "No products found",
     "noResultsText": "No product matches your search or the selected filter.",
     "clearFilters": "Clear filters",
-    "backToList": "Back to products",
-    "detailComingSoon": "The product page, with description generation, is coming soon."
+    "backToList": "Back to products"
   },
   "ProductStatus": {
     "none": "No description",
     "draft": "Draft",
     "approved": "Approved"
+  },
+  "ProductPage": {
+    "infoTitle": "Product details",
+    "sku": "SKU",
+    "category": "Category",
+    "brand": "Brand",
+    "price": "Price",
+    "csvDescription": "Description from the CSV",
+    "csvDescriptionEmpty": "The CSV had no description for this product.",
+    "descriptionTitle": "Generated description",
+    "liveTitle": "Writing the description",
+    "version": "Version {version} · {date}",
+    "fields": {
+      "title": "SEO title",
+      "shortDescription": "Short description",
+      "longDescription": "Long description",
+      "bullets": "Key points",
+      "metaDescription": "Meta description"
+    },
+    "charCount": "{count, number} / {limit, number}",
+    "overLimit": "over the limit",
+    "bulletsCount": "{count, plural, one {# point} other {# points}} ({min}–{max})",
+    "writing": "Writing…",
+    "fieldDone": "Done",
+    "emptyTitle": "No description yet",
+    "emptyText": "Generate an SEO description from this product’s details. It’s saved as a draft you can review.",
+    "generate": "Generate description",
+    "regenerate": "Regenerate",
+    "generating": "Generating…",
+    "cancel": "Cancel",
+    "remaining": "{count, plural, =0 {No generations left today} one {# generation left today} other {# generations left today}}",
+    "quotaUser": "You’ve used all of today’s generations.",
+    "quotaGlobal": "The demo has reached today’s generation limit.",
+    "resetsAt": "Resets {time} (Romania time).",
+    "approvedHint": "The approved version stays; a new draft will be created.",
+    "retrying": "Fixing a formatting problem, one more try…",
+    "cancelled": "Generation cancelled. Nothing was saved, but the attempt counts toward today’s limit.",
+    "errorTitle": "The description wasn’t generated",
+    "tryAgain": "Try again",
+    "signIn": "Sign in again",
+    "live": {
+      "started": "Generating the description…",
+      "done": "Description saved as draft version {version}.",
+      "cancelled": "Generation cancelled."
+    },
+    "toastDone": "Description generated",
+    "toastDoneText": "Saved as draft version {version}."
   },
   "Pagination": {
     "label": "Pagination",

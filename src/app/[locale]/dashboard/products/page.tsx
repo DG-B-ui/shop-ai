@@ -133,10 +133,10 @@ function ProductListView({ params, list }: { params: ProductListParams; list: Pr
             ) : (
               <>
                 <div className="hidden md:block">
-                  <ProductTable rows={list.rows} />
+                  <ProductTable rows={list.rows} params={current} />
                 </div>
                 <div className="md:hidden">
-                  <ProductCards rows={list.rows} />
+                  <ProductCards rows={list.rows} params={current} />
                 </div>
                 <Pagination
                   page={list.page}

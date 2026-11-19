@@ -294,14 +294,111 @@ describe("getProduct", () => {
       id: product.id,
       name: "Cană",
       sku: "CAN-1",
+      category: null,
+      brand: null,
+      price: null,
+      imageUrl: null,
+      currentDescription: null,
       status: "draft",
+      latestDescription: expect.objectContaining({ version: 1, status: "draft" }),
     });
+  });
+
+  it("returns every detail field the product page shows", async () => {
+    const shop = await createShop();
+    const product = await createProduct(shop.id, {
+      name: "Cană ceramică",
+      sku: "CAN-2",
+      category: "Căni",
+      brand: "Atelier",
+      price: "49.90",
+      imageUrl: "https://cdn.example.com/cana.jpg",
+      currentDescription: "<p>Descriere din CSV</p>",
+    });
+
+    expect(await getProduct({ shopId: shop.id, productId: product.id })).toEqual({
+      id: product.id,
+      name: "Cană ceramică",
+      sku: "CAN-2",
+      category: "Căni",
+      brand: "Atelier",
+      price: "49.90",
+      imageUrl: "https://cdn.example.com/cana.jpg",
+      currentDescription: "<p>Descriere din CSV</p>",
+      status: "none",
+      latestDescription: null,
+    });
+  });
+
+  it("returns the latest version as a description DTO", async () => {
+    const shop = await createShop();
+    const product = await createProduct(shop.id);
+    const row = await addDescription(product.id, 1, "draft", { model: "claude-haiku-5-5" });
+
+    const detail = await getProduct({ shopId: shop.id, productId: product.id });
+    expect(detail?.latestDescription).toEqual({
+      id: row.id,
+      productId: product.id,
+      version: 1,
+      status: "draft",
+      title: row.title,
+      shortDescription: row.shortDescription,
+      longDescription: row.longDescription,
+      bullets: row.bullets,
+      metaDescription: row.metaDescription,
+      language: "ro",
+      model: "claude-haiku-5-5",
+      createdAt: row.createdAt.toISOString(),
+    });
+  });
+
+  it.each([
+    ["v1 approved, v2 draft", ["approved", "draft"], 2, "draft"],
+    ["v1 draft, v2 approved", ["draft", "approved"], 2, "approved"],
+    ["v1 draft, v2 approved, v3 draft", ["draft", "approved", "draft"], 3, "draft"],
+  ] as const)("the highest version wins, draft or approved (%s)", async (_, statuses, latest, status) => {
+    const shop = await createShop();
+    const product = await createProduct(shop.id);
+    for (const [index, versionStatus] of statuses.entries()) {
+      await addDescription(product.id, index + 1, versionStatus);
+    }
+
+    const detail = await getProduct({ shopId: shop.id, productId: product.id });
+    expect(detail?.latestDescription).toMatchObject({ version: latest, status });
+    // The product's status still says an approved version exists.
+    expect(detail?.status).toBe("approved");
+  });
+
+  it("never attaches another product's descriptions", async () => {
+    const shop = await createShop();
+    const other = await createShop("Alt magazin");
+    const mine = await createProduct(shop.id);
+    const theirs = await createProduct(other.id);
+    const sibling = await createProduct(shop.id);
+    await addDescription(theirs.id, 5);
+    await addDescription(sibling.id, 2);
+
+    const detail = await getProduct({ shopId: shop.id, productId: mine.id });
+    expect(detail?.latestDescription).toBeNull();
+    expect(detail?.status).toBe("none");
+  });
+
+  it("sanitizes the long description again on read", async () => {
+    const shop = await createShop();
+    const product = await createProduct(shop.id);
+    await addDescription(product.id, 1, "draft", {
+      longDescription: '<p onclick="alert(1)">Cană <a href="javascript:x">bună</a></p><script>alert(2)</script>',
+    });
+
+    const detail = await getProduct({ shopId: shop.id, productId: product.id });
+    expect(detail?.latestDescription?.longDescription).toBe("<p>Cană bună</p>");
   });
 
   it("returns null for another shop's product", async () => {
     const shop = await createShop();
     const other = await createShop("Alt magazin");
     const theirs = await createProduct(other.id);
+    await addDescription(theirs.id, 1);
 
     expect(await getProduct({ shopId: shop.id, productId: theirs.id })).toBeNull();
   });

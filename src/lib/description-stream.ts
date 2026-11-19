@@ -11,9 +11,11 @@ export const STRING_FIELDS = [
   "metaDescription",
 ] as const;
 export type StringField = (typeof STRING_FIELDS)[number];
+// A field as the live view tracks it: the bullets count as one field.
+export type DescriptionField = StringField | "bullets";
 
 // Schema order: the order Claude writes the fields in.
-const FIELD_ORDER = ["title", "shortDescription", "longDescription", "bullets", "metaDescription"] as const;
+export const FIELD_ORDER = ["title", "shortDescription", "longDescription", "bullets", "metaDescription"] as const;
 
 export interface PartialDescription {
   title?: string;

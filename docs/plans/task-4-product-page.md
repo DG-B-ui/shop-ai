@@ -396,3 +396,250 @@ A retry roughly doubles the cost of that generation. The measured numbers replac
 - An admin view of the attempts.
 - A cleanup job for stale `pending` rows.
 - A pricing table / cost column (Phase 2).
+
+---
+
+## 4b plan (approved 2026-11-12)
+
+### Context
+
+4a shipped the streaming service, the SSE route (`POST /api/products/[productId]/descriptions/stream`), the daily limits and the shared event code (`src/lib/generation-events.ts`, `src/lib/description-stream.ts`). Nothing in the UI uses them. `/dashboard/products/[id]` is still a placeholder (name, SKU, badge, "coming soon"). 4b makes it the real product page: the owner sees the product and its latest description, clicks Generate, watches the fields being written, and gets a new draft.
+
+### Decisions
+
+#### 1. Data (`src/server/services/products.ts`)
+
+- `getProduct({ shopId, productId })` keeps its name and ownership rule (null for another shop or an unknown id, so the page 404s). It returns `ProductDetail`:
+  `{ id, name, sku, category, brand, price, imageUrl, currentDescription, status, latestDescription: DescriptionDto | null }`.
+- `latestDescription` is the highest `version`, draft or approved. It's a second query, scoped through a join on `products.shop_id`, run in `Promise.all` with the product query. It reuses `toDescriptionDto` from `descriptions.ts`.
+- **The long description is re-sanitized on read** (`sanitizeDescriptionHtml`). Generated rows are sanitized at write time, but `db:seed:descriptions` inserts canned HTML without sanitizing. One allowlist pass per page view is cheap, and it means the page only ever renders HTML the server has just sanitized.
+- The page also calls `getGenerationQuota({ userId })`. Only `{ remaining, blockedBy, resetsAt (ISO) }` goes to the client, as a `QuotaView` type in `src/lib/generation-ui.ts`.
+
+#### 2. Pure client logic (in `src/lib/`, unit-tested in Node, no new dependencies)
+
+Vitest runs in `node` and the repo has no jsdom or Testing Library. So the hook is a thin `useReducer` wrapper, and everything worth testing lives in pure modules:
+
+- **`src/lib/generation-state.ts`: the state machine.**
+  - `generationReducer(state, action)`. Phases:
+    - `idle`
+    - `streaming { partial, activeField }`
+    - `retrying { partial, activeField }`: fields restart, and the notice stays on until the end
+    - `done { description }`
+    - `error { code }`
+    - `cancelled`
+  - Actions: `start`, `event` (a `GenerationEvent`), `quotaExceeded { scope, resetsAt }`, `failed { code }`, `cancelled`.
+  - The state also carries `remaining` (from `started` / `done`) and `quotaBlock` (from a pre-stream 429).
+  - Events that arrive after a terminal phase are ignored, so late chunks after an abort do nothing.
+  - `activeField` is the last field touched by the latest delta batch.
+  - `fieldProgress(state)` gives each field `pending | writing | done`. Fields before the active one in schema order are `done`, and all of them are `done` in `done`. `FIELD_ORDER` gets exported from `description-stream.ts` for this.
+  - `UiErrorCode` = `GenerationErrorCode` ∪ `quota_user | quota_global | not_found | unauthorized`.
+- **`src/lib/generation-client.ts`: `runGeneration({ productId, fetch, signal, dispatch })`.**
+  - It does a `fetch` POST, then `response.body` reader → `TextDecoder` (stream mode) → `createEventStreamParser` → `dispatch`.
+  - Responses before the stream starts:
+    - 429 JSON `{ code, resetsAt }` → `quotaExceeded`
+    - 404 → `not_found`
+    - 401 → `unauthorized`
+    - any other non-OK status → `unavailable`
+  - Failures during or around the stream:
+    - `fetch` rejects (not an abort) → `network`
+    - the body ends without `done` or `error` → `network`
+    - `InvalidStreamEventError` → `unavailable`
+    - an abort at any point → `cancelled`
+  - `fetch` is injected, so tests pass a fake that returns `new Response(ReadableStream)` with chunks split anywhere.
+- **`src/lib/generation-ui.ts`: small tables and helpers the view uses.**
+  - `GENERATION_ERROR_UI: Record<UiErrorCode, { messageKey, retry: boolean }>`.
+    - `retry` is true for `rate_limited`, `overloaded`, `api_error`, `network`, `invalid_output` and `max_tokens`.
+    - `retry` is false for `spend_limit`, `quota_*`, `refusal` (the same input would be refused again), `unavailable` (configuration, "try again later"), `not_found` and `unauthorized` (which gets a sign-in link instead).
+    - Message text reuses the existing `ApiErrors.*` keys (`spendLimit`, `rateLimited`, …, `generationFailed` for `invalid_output`), so each code is translated once.
+  - `effectiveQuota(serverQuota, state)`:
+    - `remaining` = min(server, last event). Both only go down within a day, and the server value takes over after `router.refresh()`.
+    - `blockedBy` = the 429 scope, else the server's `blockedBy`, else `"user"` when `remaining` is 0.
+- **`src/lib/description-limits.ts`.**
+  - `DESCRIPTION_LIMITS` (title 70, short 300, meta 160, bullets 3–6). `description-output.ts` switches to these constants; the schema values stay the same.
+  - `fieldCount(field, text)` → `{ count, limit, over }`. It counts `text.trim().length`, the same measure Zod's `.max()` validates, so the counter and the validator agree.
+  - `bulletsCount(n)` → `{ count, min, max, outOfRange }`.
+- **`src/lib/description-text.ts`: `htmlToPlainText(html)`.**
+  - Block tags (`p`, `h2`, `h3`, `li`, `br`) become line breaks; other tags are dropped.
+  - An unclosed `<…` at the end (mid-stream) is dropped.
+  - Basic entities (`&amp; &lt; &gt; &quot; &#39; &nbsp;`) are decoded.
+  - Uses: the live long description, which is React text and never HTML, and the CSV `currentDescription` (Shopify `Body (HTML)`), shown as text and never as HTML.
+- **Back link (`src/lib/product-list-params.ts`).**
+  - `productDetailHref(id, params)` → `{ pathname: PRODUCTS_PATH/id, query: productListQuery(params) }`.
+  - `productListHref(params)` → `{ pathname: PRODUCTS_PATH, query: productListQuery(params) }`.
+  - `ProductTable` / `ProductCards` take the list params, so the product URL carries `q/status/page/sort`. The detail page parses its own `searchParams` with `parseProductListParams` and builds the back link from them. Defaults are left out, so an unfiltered list still links to plain `/dashboard/products/<id>`.
+
+#### 3. Hook (`src/components/products/use-description-stream.ts`, client)
+
+- `useReducer(generationReducer)`, with an `AbortController` in a ref.
+- `generate()` starts a run; it also serves as "Try again". `cancel()` aborts.
+- The effect cleanup aborts. With `cacheComponents`, Activity runs it when the page is hidden, so leaving the page mid-stream cancels the generation. Per 4a, the attempt still counts.
+- On `done`: `toast.success`, then `router.refresh()`.
+- The generation UI is keyed by `latestDescription?.id`, so state left over from a finished run resets once fresh server data arrives.
+
+#### 4. Components (`src/components/products/`)
+
+- **`ProductInfo`**: `ProductThumbnail` at `size={160}` (same fallback logic), a `<dl>` with SKU, category, brand and price (`useProductFormat`, RON), and `DescriptionStatusBadge`. The CSV description sits in a native `<details>` as `htmlToPlainText`, `whitespace-pre-line`. Missing values show `—`.
+- **`DescriptionPanel`** (presentational; `mode: "saved" | "live"`):
+  - Field order: title, short description, long description, bullets, meta description.
+  - **Counts.** Title, short and meta show `CharCount` ("54 / 70"). Past the limit it turns `text-warning` with a `TriangleAlertIcon`, plus sr-only text "over the limit", so the warning isn't carried by color alone. Bullets show "4 bullets (3–6)" the same way. The long description has no limit, so it has no counter.
+  - **Rendering.** `saved` mode: the long description is rendered from the server-sanitized HTML (`dangerouslySetInnerHTML`, styled with `[&_p]`, `[&_h2]`, `[&_ul]` selectors; no typography plugin). `live` mode: `htmlToPlainText`, React text only.
+  - **Live state per field.** "Writing…" with a caret on the active field, a `CircleCheckIcon` on finished fields, and nothing on pending ones.
+  - **Caret.** A `caret-blink` keyframe plus an `--animate-caret-blink` theme entry in `globals.css`, with `motion-reduce:animate-none`. This adds no color tokens, so the both-themes rule doesn't apply.
+  - **Header.** "Version N · date" (`format.dateTime`) and the status badge.
+  - `EmptyState` (h3, `SparklesIcon`) when there's no version and nothing is streaming.
+- **`GenerationControls`**:
+  - The button reads Generate, or Regenerate when a version exists. Cancel (outline) shows while streaming, and the Generate button shows a `Spinner` meanwhile.
+  - Counter: "{n, plural} generations left today".
+  - **When a limit is reached:**
+    - The button is disabled, with `aria-describedby` pointing at the reason.
+    - The reason is user ("You've used today's generations") or global ("The demo has reached today's limit").
+    - It is followed by "Resets {time}". `resetsAt` is formatted per locale with `{ dateStyle: "medium", timeStyle: "short", timeZone: "Europe/Bucharest" }` and labelled "Romania time". The time zone is explicit, so server and client render the same string.
+  - A pre-stream 429 lands in the same state.
+  - **Approved-version hint.** When the product has an approved version (`product.status === "approved"`, i.e. any version is approved, not only the latest), a short muted hint next to Regenerate reads "The approved version stays; a new draft will be created." It is linked to the button with `aria-describedby`. `GenerationView` takes a `hasApproved` prop for it.
+- **`GenerationAlert`**: a destructive `Alert role="alert"` with the code's message, plus "Try again" only where `retry` is true. `cancelled` shows a neutral `role="status"` note: "Generation cancelled. Nothing was saved." `retrying` shows a warning Alert: "Fixing a formatting problem, one more try…".
+- **`GenerationView`** (client, props only: state, quota, saved description, handlers). It composes the controls, alert and panel.
+  - It holds one `sr-only` `aria-live="polite"` region with phase messages: generating, retrying, saved as version N, cancelled, and the error text. Fields are never announced per token.
+  - The panel gets `aria-busy` while streaming.
+  - `ProductGeneration` = hook + `GenerationView`. The styleguide renders `GenerationView` with fixed states, so no API is called.
+- **Shown in the panel:** the `done` description if its version is newer than the server's `latestDescription`, otherwise the server's.
+
+#### 5. Page (`src/app/[locale]/dashboard/products/[id]/page.tsx`)
+
+- Same structure: Suspense, session check, uuid check, shop, `getProduct` (null → `notFound()`). `getGenerationQuota` runs in parallel.
+- The back link reads `searchParams`, so it moves into its own small Suspense. Its fallback links to the plain list.
+- Layout: `PageHeader` (name, SKU, badge), then a grid. It is stacked below `xl` and becomes `xl:grid-cols-[20rem_minmax(0,1fr)]` from `xl`. At 1024 px, next to the 256 px sidebar, two columns would squeeze the panel; at 1280 it's two columns.
+- The `Products.detailComingSoon` message is removed. The Suspense fallback grows into a two-card skeleton.
+
+#### 6. List freshness after `done`
+
+- Confirmed in the bundled docs:
+  - The list page reads `headers()` and has no `use cache`, so there's no server cache to revalidate.
+  - The Client Cache doesn't keep dynamic pages (`staleTimes.dynamic` defaults to 0, glossary: "Pages are not cached by default").
+  - `router.refresh()` clears the current route.
+- So the back link, a push navigation, always shows fresh statuses, and no `revalidatePath` is needed.
+- **Known limit:** the browser's Back button reuses the cached payload by design (staleTimes: "doesn't change back/forward caching"). A list reached that way can show the old status until the next navigation. I'll check this during your manual run. Calling `revalidatePath` from the route handler wouldn't clear the browser cache (it's server-only there), so I'd treat it as a follow-up and not patch it in 4b.
+
+#### 7. Messages (RO + EN, same keys)
+
+- A new `ProductPage` namespace: the field labels, counts, version line, empty state, controls, quota reasons, reset line, live-region phases, retry/cancel notices, the approved-version hint, the "CSV description" summary, and the meta labels.
+- Error text reuses `ApiErrors`. `Products.detailComingSoon` is removed.
+
+#### 8. Styleguide
+
+A new "Product page" section showing:
+- `ProductInfo` with sample data, plus one entry with a broken image
+- `GenerationView` in each state:
+  - empty (no version)
+  - saved version, with one field over its limit
+  - an approved version, with the "approved version stays" hint next to Regenerate
+  - streaming, with the title done and the short description active
+  - retrying
+  - done
+  - cancelled
+  - quota reached, user scope
+  - quota reached, global scope
+  - one entry per error code (spend_limit, rate_limited, overloaded, api_error, network, refusal, invalid_output, max_tokens, unavailable, not_found, unauthorized)
+
+Static sample states only; the buttons do nothing.
+
+### Tests (written first, run red)
+
+**Unit (`npm test`)**
+- `src/lib/generation-state.test.ts`:
+  - `start` → streaming; deltas build the partial; `activeField` and `fieldProgress` move title → … → meta.
+  - `retrying` clears the fields and sets phase `retrying`; later deltas keep the phase until the end.
+  - `done` → description and remaining; `started` sets remaining.
+  - An `error` event for each `GenerationErrorCode` → `error { code }`.
+  - `cancelled`; events after a terminal phase are ignored; a new `start` from done/error/cancelled resets.
+- `src/lib/generation-client.test.ts` (fake `fetch` plus `ReadableStream`, real `encodeEvent`, run through the reducer):
+  - normal run → done
+  - retry run → done
+  - cancel mid-stream (abort after the first delta) → cancelled, no further dispatches
+  - abort before the response → cancelled
+  - each `error` event → error with its code
+  - pre-stream 429 `quota_user` / `quota_global` → `quotaBlock` with `resetsAt`
+  - 404 → not_found; 401 → unauthorized; 500 → unavailable
+  - fetch rejects → network
+  - the body ends without a terminal event → network
+  - a malformed event → unavailable
+  - events split across chunks, including a multi-byte "ș" split between two chunks (`TextDecoder` stream mode)
+  - the request is a POST to the right URL with the signal
+- `src/lib/generation-ui.test.ts`:
+  - the retry flag per code (no retry for spend_limit, quota_*, refusal, unavailable)
+  - every code has a message key
+  - `effectiveQuota` (min of the two values, the 429 scope wins, 0 → blocked)
+- `src/lib/description-limits.test.ts`:
+  - at, under and over each limit, with trimmed whitespace and Romanian diacritics
+  - bullets 2/3/6/7
+  - the limits match `descriptionOutputSchema` (parse a string of limit and limit + 1 characters)
+- `src/lib/description-text.test.ts`: block tags → line breaks, nested inline tags, an unclosed tag mid-stream, entities, plain text unchanged, empty input.
+- `src/lib/product-list-params.test.ts` (added cases):
+  - `productDetailHref` keeps q/status/page/sort and leaves defaults out
+  - `productListHref` round-trips from parsed detail search params
+  - junk params are dropped
+
+**DB (`npm run test:db`), `products.db.test.ts`**
+- New `getProduct` cases:
+  - full detail fields
+  - `latestDescription` null without versions
+  - latest version wins:
+    - v1 approved + v2 draft → v2
+    - v1 draft + v2 approved → v2
+    - v2 approved + v3 draft → v3
+  - another shop's descriptions are never attached
+  - `longDescription` comes back sanitized (a fixture row with `<script>` and an `onclick` attribute)
+- The two null cases are kept.
+
+**Existing tests that change on purpose**
+- `products.db.test.ts`, "returns the shop's own product with its status": the `toEqual` expectation grows to the new `ProductDetail` shape (new fields plus `latestDescription`). The assertion's intent, own product plus status, is unchanged.
+- No other existing test changes. `messages.test.ts` picks up the new keys automatically. The `description-output.ts` limit values are unchanged.
+
+### Files
+
+- New:
+  - `src/lib/{generation-state,generation-client,generation-ui,description-limits,description-text}.ts` (+ tests)
+  - `src/components/products/{use-description-stream.ts,product-info,description-panel,char-count,generation-controls,generation-alert,generation-view,product-generation}.tsx`
+- Changed:
+  - `src/server/services/products.ts` (+ db test)
+  - `src/lib/product-list-params.ts` (+ test)
+  - `src/lib/description-stream.ts` (export `FIELD_ORDER`)
+  - `src/lib/description-output.ts` (constants)
+  - `product-table.tsx` / `product-cards.tsx` (params prop) and `products/page.tsx` (passes them)
+  - `products/[id]/page.tsx`
+  - `src/app/globals.css` (caret keyframe)
+  - `messages/{ro,en}.json`
+  - styleguide `page.tsx`, plus a new `src/components/dev/generation-demos.tsx` (changed during implementation: the generation states got their own demo file instead of `styleguide-demos.tsx`)
+- Docs:
+  - `docs/plans/task-4-product-page.md` (this plan)
+  - `docs/phase-1.md`: mark 4b done
+  - CLAUDE.md: one line under "Generation and usage limits" about the client-side pieces (`generation-state` / `generation-client` and the hook)
+
+No new dependencies, no migration, no server API changes.
+
+### Steps
+
+0. This plan goes into `docs/plans/task-4-product-page.md`.
+1. Pure units: write the tests, run them red, implement, run them green.
+2. `getProduct` DB tests, red, then the service, green.
+3. Hook, components, page, messages.
+4. Styleguide states. Then `npm run screenshots` on the styleguide and on a real product page (375/768/1280, light and dark); I'll fix what looks wrong.
+5. `npm run typecheck && npm run lint && npm test && npm run test:db`, then `npm run build`.
+
+### Verification
+
+- All commands green.
+- Screenshots: `npm run screenshots -- /ro/dev/styleguide /en/dev/styleguide "/ro/dashboard/products/<id>?status=draft&page=2"` with `SCREENSHOT_STORAGE_STATE=.auth/session.json`.
+- Your manual run with your local key:
+  1. Open a product from a filtered list.
+  2. Generate, watch the fields stream with the per-field indicator, and see the toast, the new version, and the counter going down.
+  3. Use the back link: the list keeps its filters and shows the new status.
+  4. Cancel mid-stream: a note appears and no new version is saved.
+  5. Set `GENERATION_DAILY_LIMIT_PER_USER=0`: the button is disabled, with the reason and the reset time.
+  6. Also check browser Back (see §6).
+- No Chrome or browser tools from me.
+
+### Follow-ups (not in 4b)
+
+- Browser-Back freshness of the list, if your manual check shows it's stale.
+- The quota button re-enables only after a reload once midnight passes.
+- Approve/edit actions on the description panel (next task).

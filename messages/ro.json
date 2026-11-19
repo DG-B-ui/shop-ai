@@ -208,13 +208,59 @@
     "noResultsTitle": "Niciun produs găsit",
     "noResultsText": "Niciun produs nu se potrivește cu căutarea sau filtrul ales.",
     "clearFilters": "Șterge filtrele",
-    "backToList": "Înapoi la produse",
-    "detailComingSoon": "Pagina produsului, cu generarea descrierii, vine în curând."
+    "backToList": "Înapoi la produse"
   },
   "ProductStatus": {
     "none": "Fără descriere",
     "draft": "Ciornă",
     "approved": "Aprobată"
+  },
+  "ProductPage": {
+    "infoTitle": "Detalii produs",
+    "sku": "SKU",
+    "category": "Categorie",
+    "brand": "Brand",
+    "price": "Preț",
+    "csvDescription": "Descrierea din CSV",
+    "csvDescriptionEmpty": "CSV-ul nu avea o descriere pentru acest produs.",
+    "descriptionTitle": "Descriere generată",
+    "liveTitle": "Se scrie descrierea",
+    "version": "Versiunea {version} · {date}",
+    "fields": {
+      "title": "Titlu SEO",
+      "shortDescription": "Descriere scurtă",
+      "longDescription": "Descriere lungă",
+      "bullets": "Puncte cheie",
+      "metaDescription": "Meta descriere"
+    },
+    "charCount": "{count, number} / {limit, number}",
+    "overLimit": "peste limită",
+    "bulletsCount": "{count, plural, one {# punct} few {# puncte} other {# de puncte}} ({min}–{max})",
+    "writing": "Se scrie…",
+    "fieldDone": "Gata",
+    "emptyTitle": "Nicio descriere încă",
+    "emptyText": "Generează o descriere SEO din datele produsului. Se salvează ca ciornă, pe care o poți verifica.",
+    "generate": "Generează descrierea",
+    "regenerate": "Generează din nou",
+    "generating": "Se generează…",
+    "cancel": "Anulează",
+    "remaining": "{count, plural, =0 {Nu mai ai generări azi} one {# generare rămasă azi} few {# generări rămase azi} other {# de generări rămase azi}}",
+    "quotaUser": "Ai folosit toate generările de azi.",
+    "quotaGlobal": "Demo-ul a atins limita de generări pentru azi.",
+    "resetsAt": "Se resetează {time} (ora României).",
+    "approvedHint": "Versiunea aprobată rămâne; se va crea o ciornă nouă.",
+    "retrying": "Corectăm o problemă de format, încă o încercare…",
+    "cancelled": "Generarea a fost anulată. Nu s-a salvat nimic, dar încercarea se numără în limita de azi.",
+    "errorTitle": "Descrierea nu a fost generată",
+    "tryAgain": "Încearcă din nou",
+    "signIn": "Autentifică-te din nou",
+    "live": {
+      "started": "Se generează descrierea…",
+      "done": "Descrierea a fost salvată ca ciornă, versiunea {version}.",
+      "cancelled": "Generarea a fost anulată."
+    },
+    "toastDone": "Descriere generată",
+    "toastDoneText": "Salvată ca ciornă, versiunea {version}."
   },
   "Pagination": {
     "label": "Paginare",
