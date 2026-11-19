@@ -81,3 +81,14 @@ export function productListQuery(
   if (next.sort !== DEFAULT_PRODUCT_LIST_PARAMS.sort) query.sort = next.sort;
   return query;
 }
+
+// A product's page, carrying the list state it was opened from, so its back
+// link can return to the same search, filter, page and sort.
+export function productDetailHref(productId: string, params: ProductListParams) {
+  return { pathname: `${PRODUCTS_PATH}/${productId}`, query: productListQuery(params) };
+}
+
+// The product list with the given state (the product page's back link).
+export function productListHref(params: ProductListParams) {
+  return { pathname: PRODUCTS_PATH, query: productListQuery(params) };
+}
