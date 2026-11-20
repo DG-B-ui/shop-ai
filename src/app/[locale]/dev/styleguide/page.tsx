@@ -20,6 +20,7 @@ import {
   ToastDemo,
 } from "@/components/dev/styleguide-demos";
 import { GenerationErrorsDemo, GenerationStatesDemo } from "@/components/dev/generation-demos";
+import { LongDescriptionEditorDemo } from "@/components/dev/review-demos";
 import { IMPORT_STATUS_BADGE } from "@/components/import/import-status";
 import { PREVIEW_COLUMN_CLASSES, PREVIEW_COLUMN_COUNT } from "@/components/import/preview-columns";
 import {
@@ -446,6 +447,13 @@ function StyleguideContent() {
           <GenerationStatesDemo />
           <GenerationErrorsDemo />
         </div>
+      </Section>
+
+      <Section
+        title="Description editor"
+        description="The long-description editor (Tiptap, loaded only when shown): h2, h3, bold, italic and flat bulleted lists only. Below it, the HTML it reports, before the server sanitizes and normalizes it."
+      >
+        <LongDescriptionEditorDemo />
       </Section>
 
       <Section title="Loading" description="Skeletons; screen readers hear “Loading…” once (LoadingState).">

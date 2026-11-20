@@ -267,5 +267,15 @@
     "range": "{from}–{to} of {total}",
     "previous": "Previous",
     "next": "Next"
+  },
+  "DescriptionEditor": {
+    "toolbar": "Formatting",
+    "heading2": "Section heading",
+    "heading3": "Subheading",
+    "bold": "Bold",
+    "italic": "Italic",
+    "bulletList": "Bulleted list",
+    "undo": "Undo",
+    "redo": "Redo"
   }
 }

@@ -93,6 +93,9 @@
 - [ ] Milestone: demo recording + first LinkedIn post
 
 ## Later (not Phase 1)
+- Output with no text after sanitizing fails without the one Zod retry
+  (check runs in save(), not in ai.ts validation); revisit only if it shows
+  up in measurements / Prompt v2.
 - ~~Track token usage for failed generations too~~ (done in 4a:
   generation_attempts).
 - Pricing table in code (USD per million tokens, with a checkedAt date);

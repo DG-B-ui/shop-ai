@@ -8,6 +8,7 @@ import type { DescriptionDto } from "@/lib/generation-events";
 import type { FieldStatus } from "@/lib/generation-state";
 import { cn } from "@/lib/utils";
 import { BulletsCount, CharCount } from "./char-count";
+import { DESCRIPTION_HTML_CLASSES } from "./description-html-classes";
 import { DescriptionStatusBadge } from "./description-status-badge";
 
 // The fields of a description, either a saved version (the long description
@@ -18,9 +19,6 @@ export type DescriptionPanelProps =
   | { mode: "saved"; description: DescriptionDto }
   | { mode: "live"; partial: PartialDescription; progress: Record<DescriptionField, FieldStatus> };
 
-// Styles for the allowed description tags (src/lib/description-html.ts).
-const HTML_CLASSES =
-  "flex flex-col gap-3 text-sm leading-relaxed [&_h2]:text-base [&_h2]:font-semibold [&_h3]:font-semibold [&_ul]:list-disc [&_ul]:pl-5 [&_li]:mt-1";
 
 export function DescriptionPanel(props: DescriptionPanelProps) {
   const t = useTranslations("ProductPage");
@@ -68,7 +66,7 @@ export function DescriptionPanel(props: DescriptionPanelProps) {
       <Field label={t("fields.longDescription")} status={status("longDescription")}>
         {props.mode === "saved" ? (
           <div
-            className={HTML_CLASSES}
+            className={DESCRIPTION_HTML_CLASSES}
             // Sanitized on the server when read (getProduct) or saved.
             dangerouslySetInnerHTML={{ __html: props.description.longDescription }}
           />

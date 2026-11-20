@@ -267,5 +267,15 @@
     "range": "{from}–{to} din {total}",
     "previous": "Anterioara",
     "next": "Următoarea"
+  },
+  "DescriptionEditor": {
+    "toolbar": "Formatare",
+    "heading2": "Titlu de secțiune",
+    "heading3": "Subtitlu",
+    "bold": "Îngroșat",
+    "italic": "Cursiv",
+    "bulletList": "Listă cu puncte",
+    "undo": "Anulează",
+    "redo": "Refă"
   }
 }
