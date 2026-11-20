@@ -122,10 +122,19 @@ export function initEditState(base: DescriptionDto): EditState {
 
 const { min: MIN_BULLETS, max: MAX_BULLETS } = DESCRIPTION_LIMITS.bullets;
 
+// The title and the bullets are one line each (the editor shows them in
+// auto-growing textareas): a typed or pasted line break becomes a space.
+const SINGLE_LINE_FIELDS: ReadonlySet<TextField> = new Set(["title"]);
+// Spaces and tabs around the break go too, so it leaves exactly one space.
+const singleLine = (text: string) => text.replace(/[ \t]*[\r\n]+[ \t]*/g, " ");
+
 export function editReducer(state: EditState, action: EditAction): EditState {
   switch (action.type) {
     case "setField":
-      return { ...state, [action.field]: action.value };
+      return {
+        ...state,
+        [action.field]: SINGLE_LINE_FIELDS.has(action.field) ? singleLine(action.value) : action.value,
+      };
     case "editorReady":
       // A remounted editor (e.g. after the page was hidden and shown again)
       // keeps the first baseline.
@@ -137,7 +146,9 @@ export function editReducer(state: EditState, action: EditAction): EditState {
       if (!state.bullets.some((bullet) => bullet.id === action.id)) return state;
       return {
         ...state,
-        bullets: state.bullets.map((bullet) => (bullet.id === action.id ? { ...bullet, text: action.text } : bullet)),
+        bullets: state.bullets.map((bullet) =>
+          bullet.id === action.id ? { ...bullet, text: singleLine(action.text) } : bullet,
+        ),
       };
     }
     case "addBullet":

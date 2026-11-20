@@ -376,3 +376,21 @@ describe("issuesByBulletId", () => {
     expect(issuesByBulletId({ "bullets.9": "required" }, ready())).toEqual({});
   });
 });
+
+describe("single-line fields", () => {
+  it("replaces line breaks in the title with a space (typed or pasted)", () => {
+    const state = apply(ready(), { type: "setField", field: "title", value: "Cană\nceramică\r\n\n albastră" });
+    expect(state.title).toBe("Cană ceramică albastră");
+  });
+
+  it("replaces line breaks in a bullet with a space", () => {
+    const start = ready();
+    const state = apply(start, { type: "setBullet", id: start.bullets[0].id, text: "Capacitate\n350 ml" });
+    expect(state.bullets[0].text).toBe("Capacitate 350 ml");
+  });
+
+  it("keeps line breaks in the short and meta descriptions", () => {
+    const state = apply(ready(), { type: "setField", field: "shortDescription", value: "Unu\nDoi" });
+    expect(state.shortDescription).toBe("Unu\nDoi");
+  });
+});

@@ -143,13 +143,12 @@ function Toolbar({ editor }: { editor: Editor }) {
     command(editor.chain().focus()).run();
 
   return (
-    <div role="toolbar" aria-label={t("toolbar")} className="flex flex-wrap gap-0.5 border-b bg-muted/50 p-1">
+    <div role="toolbar" aria-label={t("toolbar")} className="flex flex-wrap gap-0 border-b bg-muted/50 p-1 md:gap-0.5">
       <ToolButton icon={Heading2Icon} label={t("heading2")} pressed={state.h2} onClick={run((c) => c.toggleHeading({ level: 2 }))} />
       <ToolButton icon={Heading3Icon} label={t("heading3")} pressed={state.h3} onClick={run((c) => c.toggleHeading({ level: 3 }))} />
       <ToolButton icon={BoldIcon} label={t("bold")} pressed={state.bold} onClick={run((c) => c.toggleBold())} />
       <ToolButton icon={ItalicIcon} label={t("italic")} pressed={state.italic} onClick={run((c) => c.toggleItalic())} />
       <ToolButton icon={ListIcon} label={t("bulletList")} pressed={state.bulletList} onClick={run((c) => c.toggleBulletList())} />
-      {/* Below sm the toolbar wraps onto two lines: seven 44px touch targets don't fit in one. */}
       <span aria-hidden="true" className="mx-1 my-2 w-px bg-border" />
       <ToolButton icon={Undo2Icon} label={t("undo")} disabled={!state.canUndo} onClick={run((c) => c.undo())} />
       <ToolButton icon={Redo2Icon} label={t("redo")} disabled={!state.canRedo} onClick={run((c) => c.redo())} />
@@ -176,6 +175,9 @@ function ToolButton({
       type="button"
       variant="ghost"
       size="icon"
+      // 40px below md, with no gap between them (the toolbar row): all seven fit on one
+      // line in a 375px card, still above WCAG 2.2 AA's 24px target minimum. 36px from md.
+      className={cn("size-10 md:size-9", pressed && "bg-accent text-accent-foreground")}
       aria-label={label}
       title={label}
       aria-pressed={pressed}
@@ -183,7 +185,6 @@ function ToolButton({
       // Keeps the selection in the editor while clicking.
       onMouseDown={(event) => event.preventDefault()}
       onClick={onClick}
-      className={cn(pressed && "bg-accent text-accent-foreground")}
     >
       <Icon aria-hidden="true" />
     </Button>

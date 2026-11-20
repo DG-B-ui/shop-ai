@@ -93,6 +93,9 @@
 - [ ] Milestone: demo recording + first LinkedIn post
 
 ## Later (not Phase 1)
+- e2e flake: tests/e2e/description-language.spec.ts failed once (a
+  toHaveValue check) on the dev server's first compile during Task 6; it
+  passed on rerun and 4/4 alone. Look at it when e2e goes into CI (Task 8).
 - Output with no text after sanitizing fails without the one Zod retry
   (check runs in save(), not in ai.ts validation); revisit only if it shows
   up in measurements / Prompt v2.

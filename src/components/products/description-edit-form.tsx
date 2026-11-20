@@ -6,7 +6,6 @@ import { useEffect, useId, useRef, type FormEvent, type ReactNode } from "react"
 import { Spinner } from "@/components/states/spinner";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import {
@@ -24,6 +23,7 @@ import {
 import { DESCRIPTION_LIMITS, fieldCount, LIMITED_FIELDS, type LimitedField } from "@/lib/description-limits";
 import { BulletsCount, CharCount } from "./char-count";
 import { LazyLongDescriptionEditor } from "./lazy-long-description-editor";
+import { SingleLineTextarea } from "./single-line-textarea";
 
 // Editing a version's fields, from props only (the product page drives it
 // with editReducer; the styleguide renders fixed states). Same fields, limits
@@ -179,7 +179,7 @@ function TextFieldInput({
           <CharCount field={field as LimitedField} text={value} />
         )}
       </div>
-      {multiline ? <Textarea rows={3} {...props} /> : <Input {...props} />}
+      {multiline ? <Textarea rows={3} {...props} /> : <SingleLineTextarea {...props} />}
       <IssueText id={issueId} code={issue} field={field} text={value} />
     </div>
   );
@@ -242,7 +242,7 @@ function BulletsEditor({
   const previousCount = useRef(count);
   useEffect(() => {
     if (count > previousCount.current) {
-      listRef.current?.querySelector<HTMLInputElement>("li:last-child input")?.focus();
+      listRef.current?.querySelector<HTMLTextAreaElement>("li:last-child textarea")?.focus();
     }
     previousCount.current = count;
   }, [count]);
@@ -261,13 +261,17 @@ function BulletsEditor({
           return (
             <li key={bullet.id} className="flex flex-col gap-1">
               {/* Narrow screens: the buttons go under the input, so it keeps its width. */}
-              <div className="flex flex-col gap-1 sm:flex-row sm:items-center">
-                <Input
+              <div className="flex flex-col gap-1 sm:flex-row sm:items-start">
+                <SingleLineTextarea
                   aria-label={t("point", { number })}
                   value={bullet.text}
                   aria-invalid={issue !== undefined || undefined}
                   aria-describedby={issue ? issueId : undefined}
                   onChange={(event) => dispatch({ type: "setBullet", id: bullet.id, text: event.target.value })}
+                  // Enter in the last point adds a new one (up to the maximum).
+                  onEnter={
+                    index === count - 1 && count < max ? () => dispatch({ type: "addBullet" }) : undefined
+                  }
                 />
                 <div className="flex justify-end gap-1">
                   <IconButton
