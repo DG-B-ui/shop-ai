@@ -28,6 +28,13 @@
   generated handles never match (a file without either warns: re-import
   duplicates). Updates write only mapped fields and never descriptions.
   Errors and warnings are codes translated in the UI.
+- Review (task 6): versions are immutable; an edit saves a new version
+  (source edited, parent_id = the version it was based on). Any version can
+  be approved; approving demotes the previous one in the same transaction
+  (at most one approved per product, enforced by a partial unique index).
+  An approved product with a newer version stays "approved" with a "new
+  draft" badge. Same fields and limits as generation; HTML sanitized on the
+  server with the same function.
 
 ## Tasks
 - [x] 1. Description service (table, ai.ts generateObject, prompt, route, tests)
@@ -50,8 +57,9 @@
   docs/plans/task-4-product-page.md)
 - [x] 4b. Product page UI (live streaming view, cancel, remaining count,
   error states; back link keeps the list filters; docs/plans/task-4-product-page.md)
-- [ ] 5. Photo input (vision)
 - [ ] 6. Review: edit, approve, regenerate, history
+  (docs/plans/task-6-review.md). Order from here: 6 → 6b → 7 → 5, so the
+  core flow import → generate → approve → export is complete first.
 - [ ] 6b. Prompt v2 (before the demo). Fix what the 4a measurement showed
   (RO, effort low):
   - Price and SKU / product code written into the bullets and text
@@ -76,6 +84,7 @@
   Check: `npm run ai:measure` before and after, with the seed shop set to
   RO (same 3 products), comparing tokens, validity and the outputs.
 - [ ] 7. Shopify CSV export
+- [ ] 5. Photo input (vision)
 - [ ] 8. Playwright MCP set up in Claude Code (claude mcp add playwright),
        then Playwright e2e for the flows + 50-product acceptance run
 - [ ] Milestone: demo recording + first LinkedIn post
