@@ -20,7 +20,7 @@ import {
   ToastDemo,
 } from "@/components/dev/styleguide-demos";
 import { GenerationErrorsDemo, GenerationStatesDemo } from "@/components/dev/generation-demos";
-import { LongDescriptionEditorDemo } from "@/components/dev/review-demos";
+import { EditStatesDemo, LongDescriptionEditorDemo, ReviewStatesDemo } from "@/components/dev/review-demos";
 import { IMPORT_STATUS_BADGE } from "@/components/import/import-status";
 import { PREVIEW_COLUMN_CLASSES, PREVIEW_COLUMN_COUNT } from "@/components/import/preview-columns";
 import {
@@ -446,6 +446,16 @@ function StyleguideContent() {
           </div>
           <GenerationStatesDemo />
           <GenerationErrorsDemo />
+        </div>
+      </Section>
+
+      <Section
+        title="Review"
+        description="Approve / Unapprove / Edit on the version on screen, an older version read-only, the history list, then the edit form: no changes, unsaved changes, over the limit with an empty bullet, bullets at the maximum, and the leave dialog. The forms run the real reducer (Discard resets); nothing is saved."
+      >
+        <div className="flex flex-col gap-6">
+          <ReviewStatesDemo />
+          <EditStatesDemo />
         </div>
       </Section>
 

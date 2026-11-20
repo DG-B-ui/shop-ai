@@ -26,7 +26,7 @@ async function paste(editor: Locator, html: string) {
 
 test("pasting HTML from elsewhere keeps the text but only the allowed tags", async ({ page }) => {
   await page.goto("/en/dev/styleguide");
-  const editor = page.getByRole("textbox", { name: "Long description" });
+  const editor = page.getByTestId("editor-demo").getByRole("textbox", { name: "Long description" });
   const output = page.getByTestId("editor-output");
   await expect(output).not.toHaveText("(loading)");
 
@@ -56,7 +56,7 @@ test("pasting HTML from elsewhere keeps the text but only the allowed tags", asy
 
 test("a pasted table becomes one paragraph per row, cells joined with an en dash", async ({ page }) => {
   await page.goto("/en/dev/styleguide");
-  const editor = page.getByRole("textbox", { name: "Long description" });
+  const editor = page.getByTestId("editor-demo").getByRole("textbox", { name: "Long description" });
   const output = page.getByTestId("editor-output");
   await expect(output).not.toHaveText("(loading)");
 
