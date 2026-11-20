@@ -3,6 +3,7 @@ import {
   DEFAULT_PRODUCT_LIST_PARAMS,
   MAX_QUERY_LENGTH,
   parseProductListParams,
+  parseVersionParam,
   productDetailHref,
   productListHref,
   productListQuery,
@@ -150,5 +151,37 @@ describe("productDetailHref / productListHref", () => {
 
   it("the back link is the plain list without params", () => {
     expect(productListHref(parseProductListParams({}))).toEqual({ pathname: "/dashboard/products", query: {} });
+  });
+});
+
+describe("product page versions (?v=)", () => {
+  const id = "3f2b8c1e-5a4d-4e6f-9b7a-1c2d3e4f5a6b";
+
+  it("links to one version, keeping the list state", () => {
+    expect(productDetailHref(id, { q: "cana", status: "approved", page: 2, sort: "name" }, 3)).toEqual({
+      pathname: `/dashboard/products/${id}`,
+      query: { q: "cana", status: "approved", page: "2", sort: "name", v: "3" },
+    });
+  });
+
+  it("links to the latest version without v", () => {
+    expect(productDetailHref(id, DEFAULT_PRODUCT_LIST_PARAMS, null).query).toEqual({});
+  });
+
+  it.each([
+    [{ v: "3" }, 3],
+    [{ v: ["2", "5"] }, 2],
+    [{}, null],
+    [{ v: "0" }, null],
+    [{ v: "-1" }, null],
+    [{ v: "1.5" }, null],
+    [{ v: "abc" }, null],
+    [{ v: "99999999999" }, null],
+  ])("parses %j as version %j", (searchParams, expected) => {
+    expect(parseVersionParam(searchParams)).toBe(expected);
+  });
+
+  it("is ignored by the list params", () => {
+    expect(parseProductListParams({ v: "3", status: "draft" })).toEqual({ ...DEFAULT_PRODUCT_LIST_PARAMS, status: "draft" });
   });
 });

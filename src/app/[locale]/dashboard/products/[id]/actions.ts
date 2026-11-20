@@ -5,7 +5,7 @@ import { headers } from "next/headers";
 import { z } from "zod";
 import { localeFromCookieHeader } from "@/i18n/api-locale";
 import { redirect } from "@/i18n/navigation";
-import type { EditIssues } from "@/lib/description-edit";
+import type { EditIssues, ReviewErrorCode } from "@/lib/description-edit";
 import type { DescriptionDto } from "@/lib/generation-events";
 import { auth } from "@/server/auth";
 import {
@@ -25,8 +25,6 @@ import { getShopForOwner } from "@/server/services/shops";
 // translates. The service validates the edited fields and checks ownership.
 // Server Actions cannot read next/root-params, so the redirect locale comes
 // from the NEXT_LOCALE cookie.
-
-export type ReviewErrorCode = "notFound" | "invalid" | "unchanged" | "unavailable";
 
 type Failure = { ok: false; error: Exclude<ReviewErrorCode, "invalid"> } | { ok: false; error: "invalid"; fields: EditIssues };
 

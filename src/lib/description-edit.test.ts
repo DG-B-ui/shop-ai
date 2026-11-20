@@ -8,6 +8,7 @@ import {
   editReducer,
   editStateIssues,
   initEditState,
+  issuesByBulletId,
   isDirty,
   LONG_DESCRIPTION_MAX_LENGTH,
   toEditPayload,
@@ -356,5 +357,22 @@ describe("editStateIssues and canSave", () => {
     const state = apply(ready(), { type: "setLongDescription", html: "<p></p>" });
 
     expect(editStateIssues(state)).toEqual({ longDescription: "required" });
+  });
+});
+
+describe("issuesByBulletId", () => {
+  it("re-keys bullet issues from index to the bullet's id, leaving the others", () => {
+    const state = ready();
+    const [, second] = state.bullets;
+
+    expect(issuesByBulletId({ title: "tooLong", "bullets.1": "required", bullets: "tooFew" }, state)).toEqual({
+      title: "tooLong",
+      [`bullets.${second.id}`]: "required",
+      bullets: "tooFew",
+    });
+  });
+
+  it("drops an index the state no longer has", () => {
+    expect(issuesByBulletId({ "bullets.9": "required" }, ready())).toEqual({});
   });
 });

@@ -36,6 +36,10 @@ export type EditIssueCode = (typeof EDIT_ISSUE_CODES)[number];
  */
 export type EditIssues = Record<string, EditIssueCode>;
 
+// What a review action (save, approve, unapprove) can fail with; the UI
+// translates them (Review.errors).
+export type ReviewErrorCode = "notFound" | "invalid" | "unchanged" | "unavailable";
+
 function issueCode(issue: z.core.$ZodIssue): EditIssueCode {
   switch (issue.code) {
     case "too_big":
@@ -217,13 +221,23 @@ export function toEditPayload(state: EditState): EditedDescription {
 // its index, so the message stays on the right input while bullets move.
 export function editStateIssues(state: EditState): EditIssues {
   const parsed = editedDescriptionSchema.safeParse(toEditPayload(state));
-  if (parsed.success) return {};
-  const issues: EditIssues = {};
-  for (const [key, code] of Object.entries(editIssues(parsed.error))) {
+  return parsed.success ? {} : issuesByBulletId(editIssues(parsed.error), state);
+}
+
+// Re-keys "bullets.<index>" issues (the schema's, and the server's) to
+// "bullets.<id>"; an index the state no longer has is dropped.
+export function issuesByBulletId(issues: EditIssues, state: EditState): EditIssues {
+  const byId: EditIssues = {};
+  for (const [key, code] of Object.entries(issues)) {
     const index = /^bullets\.(\d+)$/.exec(key)?.[1];
-    issues[index === undefined ? key : `bullets.${state.bullets[Number(index)].id}`] = code;
+    if (index === undefined) {
+      byId[key] = code;
+    } else {
+      const bullet = state.bullets[Number(index)];
+      if (bullet) byId[`bullets.${bullet.id}`] = code;
+    }
   }
-  return issues;
+  return byId;
 }
 
 export function canSave(state: EditState): boolean {

@@ -213,7 +213,8 @@
   "ProductStatus": {
     "none": "No description",
     "draft": "Draft",
-    "approved": "Approved"
+    "approved": "Approved",
+    "newDraft": "New draft"
   },
   "ProductPage": {
     "infoTitle": "Product details",
@@ -223,7 +224,7 @@
     "price": "Price",
     "csvDescription": "Description from the CSV",
     "csvDescriptionEmpty": "The CSV had no description for this product.",
-    "descriptionTitle": "Generated description",
+    "descriptionTitle": "Description",
     "liveTitle": "Writing the description",
     "version": "Version {version} · {date}",
     "fields": {
@@ -277,5 +278,73 @@
     "bulletList": "Bulleted list",
     "undo": "Undo",
     "redo": "Redo"
+  },
+  "Review": {
+    "approve": "Approve",
+    "approving": "Approving…",
+    "unapprove": "Unapprove",
+    "unapproving": "Unapproving…",
+    "edit": "Edit",
+    "editFrom": "Edit from this version",
+    "editingTitle": "Editing version {version}",
+    "editingHint": "Saving creates a new version; version {version} stays as it is.",
+    "save": "Save as new version",
+    "saving": "Saving…",
+    "cancelEdit": "Cancel",
+    "discard": "Discard changes",
+    "generateWhileEditing": "Save or discard your edits to generate a new version.",
+    "fixToSave": "Fix the marked fields to save.",
+    "noChanges": "No changes yet.",
+    "issues": {
+      "required": "This can’t be empty.",
+      "tooLongBy": "{over, plural, one {# character} other {# characters}} over the limit.",
+      "tooLong": "Too long.",
+      "tooFew": "Add at least {min} points.",
+      "tooMany": "Keep at most {max} points."
+    },
+    "bullets": {
+      "point": "Point {number}",
+      "moveUp": "Move point {number} up",
+      "moveDown": "Move point {number} down",
+      "remove": "Remove point {number}",
+      "add": "Add a point"
+    },
+    "leave": {
+      "title": "Discard your changes?",
+      "text": "Your edits haven’t been saved. If you continue, they’re lost.",
+      "confirm": "Discard changes",
+      "keep": "Keep editing"
+    },
+    "errors": {
+      "notFound": "This version or product no longer exists. Reload the page.",
+      "invalid": "Some fields aren’t valid. Fix them and save again.",
+      "unchanged": "There are no changes to save.",
+      "unavailable": "Something went wrong. Try again."
+    },
+    "toast": {
+      "saved": "Version {version} saved",
+      "savedText": "Saved as a draft. Approve it when it’s ready.",
+      "approved": "Version {version} approved",
+      "approvedReplaces": "Version {previous} is a draft again.",
+      "unapproved": "Version {version} is a draft again",
+      "failed": "The description wasn’t updated"
+    },
+    "source": {
+      "generated": "Generated with {model}",
+      "edited": "Edited from version {version}",
+      "editedUnknown": "Edited",
+      "sample": "Sample text"
+    },
+    "history": {
+      "title": "Versions",
+      "version": "Version {version}",
+      "shown": "shown"
+    },
+    "older": {
+      "banner": "You’re viewing version {version}, read-only.",
+      "latestIs": "The latest is version {latest}.",
+      "backToLatest": "Back to the latest version"
+    },
+    "newDraftHint": "A version newer than the approved one is waiting for review."
   }
 }

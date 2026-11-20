@@ -10,19 +10,29 @@ import { cn } from "@/lib/utils";
 import { BulletsCount, CharCount } from "./char-count";
 import { DESCRIPTION_HTML_CLASSES } from "./description-html-classes";
 import { DescriptionStatusBadge } from "./description-status-badge";
+import { ProductStatusBadges } from "./new-draft-badge";
+import { useSourceLabel } from "./use-source-label";
 
 // The fields of a description, either a saved version (the long description
 // rendered from server-sanitized HTML) or one being streamed (raw model
 // output, shown only as plain text, with per-field progress).
 
 export type DescriptionPanelProps =
-  | { mode: "saved"; description: DescriptionDto }
+  | {
+      mode: "saved";
+      description: DescriptionDto;
+      /** The version an edited description was based on. */
+      parentVersion?: number | null;
+      /** Approved with a newer version: shows the new-draft badge. */
+      hasNewDraft?: boolean;
+    }
   | { mode: "live"; partial: PartialDescription; progress: Record<DescriptionField, FieldStatus> };
 
 
 export function DescriptionPanel(props: DescriptionPanelProps) {
   const t = useTranslations("ProductPage");
   const format = useFormatter();
+  const sourceLabel = useSourceLabel();
 
   const values: PartialDescription = props.mode === "saved" ? props.description : props.partial;
   const status = (field: DescriptionField): FieldStatus | undefined =>
@@ -43,7 +53,16 @@ export function DescriptionPanel(props: DescriptionPanelProps) {
               }),
             })}
           </span>
-          <DescriptionStatusBadge status={props.description.status} />
+          <span>
+            {sourceLabel({
+              source: props.description.source,
+              model: props.description.model,
+              parentVersion: props.parentVersion ?? null,
+            })}
+          </span>
+          <ProductStatusBadges hasNewDraft={props.hasNewDraft ?? false}>
+            <DescriptionStatusBadge status={props.description.status} />
+          </ProductStatusBadges>
         </div>
       )}
 

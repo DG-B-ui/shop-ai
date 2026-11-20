@@ -50,4 +50,36 @@ test("pasting HTML from elsewhere keeps the text but only the allowed tags", asy
   expect(html).toContain("<strong>bold vechi</strong>");
   expect(html).toContain("<p>Titlu mare</p>");
   expect(html).toContain("<p>Mic</p>");
+  // A table row becomes one paragraph (see the spec-table test).
+  expect(html).toContain("<p>Celula 1 – Celula 2</p>");
+});
+
+test("a pasted table becomes one paragraph per row, cells joined with an en dash", async ({ page }) => {
+  await page.goto("/en/dev/styleguide");
+  const editor = page.getByRole("textbox", { name: "Long description" });
+  const output = page.getByTestId("editor-output");
+  await expect(output).not.toHaveText("(loading)");
+
+  await editor.click();
+  await editor.press("ControlOrMeta+a");
+  await editor.press("Delete");
+  await paste(
+    editor,
+    "<p>Specificații:</p>" +
+      '<table class="specs"><thead><tr><th>Caracteristică</th><th>Valoare</th></tr></thead><tbody>' +
+      "<tr><td>Capacitate</td><td>350 ml</td></tr>" +
+      "<tr><td>Material</td><td><strong>Ceramică</strong>\n glazurată</td></tr>" +
+      "<tr><td>Culoare</td><td></td></tr>" +
+      "<tr><td> </td><td>&nbsp;</td></tr>" +
+      "</tbody></table>",
+  );
+
+  await expect(output).toContainText("Capacitate");
+  expect(await output.textContent()).toBe(
+    "<p>Specificații:</p>" +
+      "<p>Caracteristică – Valoare</p>" +
+      "<p>Capacitate – 350 ml</p>" +
+      "<p>Material – Ceramică glazurată</p>" +
+      "<p>Culoare</p>",
+  );
 });

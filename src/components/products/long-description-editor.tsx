@@ -27,6 +27,7 @@ import { useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { DESCRIPTION_HTML_CLASSES } from "./description-html-classes";
+import { tablesToParagraphs } from "./paste-tables";
 
 // The long-description editor (Tiptap). Loaded only when editing starts, via
 // LazyLongDescriptionEditor, so the product page doesn't ship it otherwise.
@@ -34,7 +35,8 @@ import { DESCRIPTION_HTML_CLASSES } from "./description-html-classes";
 // Only the nodes and marks of the allowed tags exist (p, h2, h3, ul, li,
 // strong, em; src/lib/description-html.ts), so the editor can't produce any
 // other tag: pasted HTML is parsed into this schema and everything else is
-// reduced to its text. List items hold a single paragraph (flat lists, like
+// reduced to its text; a pasted table becomes one paragraph per row
+// (paste-tables.ts). List items hold a single paragraph (flat lists, like
 // generated descriptions). The server still sanitizes whatever is submitted.
 export const DESCRIPTION_EDITOR_EXTENSIONS = [
   Document,
@@ -84,6 +86,7 @@ export function LongDescriptionEditor({
     immediatelyRender: false,
     shouldRerenderOnTransaction: false,
     editorProps: {
+      transformPastedHTML: tablesToParagraphs,
       attributes: {
         role: "textbox",
         "aria-multiline": "true",
@@ -146,6 +149,7 @@ function Toolbar({ editor }: { editor: Editor }) {
       <ToolButton icon={BoldIcon} label={t("bold")} pressed={state.bold} onClick={run((c) => c.toggleBold())} />
       <ToolButton icon={ItalicIcon} label={t("italic")} pressed={state.italic} onClick={run((c) => c.toggleItalic())} />
       <ToolButton icon={ListIcon} label={t("bulletList")} pressed={state.bulletList} onClick={run((c) => c.toggleBulletList())} />
+      {/* Below sm the toolbar wraps onto two lines: seven 44px touch targets don't fit in one. */}
       <span aria-hidden="true" className="mx-1 my-2 w-px bg-border" />
       <ToolButton icon={Undo2Icon} label={t("undo")} disabled={!state.canUndo} onClick={run((c) => c.undo())} />
       <ToolButton icon={Redo2Icon} label={t("redo")} disabled={!state.canRedo} onClick={run((c) => c.redo())} />

@@ -8,18 +8,25 @@ import { Suspense } from "react";
 import { z } from "zod";
 import { PageHeader } from "@/components/page-header";
 import { DescriptionStatusBadge } from "@/components/products/description-status-badge";
-import { ProductGeneration } from "@/components/products/product-generation";
+import { ProductStatusBadges } from "@/components/products/new-draft-badge";
+import { ProductDescription } from "@/components/products/product-description";
 import { ProductInfo } from "@/components/products/product-info";
+import { VersionHistory } from "@/components/products/version-history";
 import { CardSkeleton, LoadingState, PageHeaderSkeleton } from "@/components/states/skeletons";
 import { Button } from "@/components/ui/button";
 import { Link, redirect } from "@/i18n/navigation";
+import type { DescriptionDto } from "@/lib/generation-events";
 import type { QuotaView } from "@/lib/generation-ui";
 import {
   DEFAULT_PRODUCT_LIST_PARAMS,
   parseProductListParams,
+  parseVersionParam,
+  productDetailHref,
   productListHref,
+  type ProductListParams,
 } from "@/lib/product-list-params";
 import { auth } from "@/server/auth";
+import { getVersion, listVersions, type VersionSummary } from "@/server/services/description-review";
 import { getGenerationQuota } from "@/server/services/generation-quota";
 import { getProduct, type ProductDetail } from "@/server/services/products";
 import { getShopForOwner } from "@/server/services/shops";
@@ -31,9 +38,11 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("title") };
 }
 
-// The product and its latest description, with streamed generation of a new
-// draft. params, searchParams and headers() are request-time data, so with
-// cacheComponents each part streams inside Suspense.
+// The product and its description: the latest version (or an older one with
+// ?v=, read-only), review (approve, edit into a new version), streamed
+// generation of a new draft, and the version history. params, searchParams
+// and headers() are request-time data, so with cacheComponents each part
+// streams inside Suspense.
 export default function ProductPage({ params, searchParams }: Props) {
   return (
     <>
@@ -53,7 +62,7 @@ export default function ProductPage({ params, searchParams }: Props) {
           </LoadingState>
         }
       >
-        <ProductContent params={params} />
+        <ProductContent params={params} searchParams={searchParams} />
       </Suspense>
     </>
   );
@@ -79,7 +88,7 @@ function BackLink({ href }: { href: ReturnType<typeof productListHref> }) {
 
 // Another shop's product (or a malformed id) is a 404, the same as a missing
 // one, so product ids from other shops are not revealed.
-async function ProductContent({ params }: Pick<Props, "params">) {
+async function ProductContent({ params, searchParams }: Pick<Props, "params" | "searchParams">) {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) {
     return redirect({ href: "/sign-in", locale: await getLocale() });
@@ -93,18 +102,48 @@ async function ProductContent({ params }: Pick<Props, "params">) {
     getGenerationQuota({ userId: session.user.id }),
   ]);
   const product = shop ? await getProduct({ shopId: shop.id, productId: productId.data }) : null;
-  if (!product) notFound();
+  if (!shop || !product) notFound();
+
+  const query = await searchParams;
+  const listParams = parseProductListParams(query);
+  // An unknown or invalid ?v= shows the latest version.
+  const requested = parseVersionParam(query);
+  const latest = product.latestDescription;
+  const [versions, older] = await Promise.all([
+    listVersions({ shopId: shop.id, productId: product.id }),
+    requested !== null && latest && requested !== latest.version
+      ? getVersion({ shopId: shop.id, productId: product.id, version: requested })
+      : null,
+  ]);
 
   return (
     <ProductView
       product={product}
+      shown={older ?? latest}
+      versions={versions}
+      listParams={listParams}
       quota={{ remaining: quota.remaining, blockedBy: quota.blockedBy, resetsAt: quota.resetsAt.toISOString() }}
     />
   );
 }
 
-function ProductView({ product, quota }: { product: ProductDetail; quota: QuotaView }) {
+function ProductView({
+  product,
+  shown,
+  versions,
+  listParams,
+  quota,
+}: {
+  product: ProductDetail;
+  /** The version on screen: the latest, or the one asked for with ?v=. */
+  shown: DescriptionDto | null;
+  versions: VersionSummary[];
+  listParams: ProductListParams;
+  quota: QuotaView;
+}) {
   const t = useTranslations("Products");
+  const latest = product.latestDescription;
+  const parentVersion = versions.find((version) => version.id === shown?.id)?.parentVersion ?? null;
   return (
     <>
       <PageHeader
@@ -112,20 +151,40 @@ function ProductView({ product, quota }: { product: ProductDetail; quota: QuotaV
         description={
           <span className="flex flex-wrap items-center gap-3">
             {product.sku && <span className="font-mono text-sm">{t("skuValue", { sku: product.sku })}</span>}
-            <DescriptionStatusBadge status={product.status} />
+            <ProductStatusBadges hasNewDraft={product.hasNewDraft}>
+              <DescriptionStatusBadge status={product.status} />
+            </ProductStatusBadges>
           </span>
         }
       />
-      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[20rem_minmax(0,1fr)]">
-        <ProductInfo product={product} />
-        {/* A new saved version remounts it, so a finished run's state resets. */}
-        <ProductGeneration
-          key={product.latestDescription?.id ?? "none"}
-          productId={product.id}
-          saved={product.latestDescription}
-          quota={quota}
-          hasApproved={product.status === "approved"}
-        />
+      {/* Narrow: info, description, versions. From xl: info and versions on the left. */}
+      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[20rem_minmax(0,1fr)] xl:grid-rows-[auto_1fr]">
+        <div className="xl:col-start-1 xl:row-start-1">
+          <ProductInfo product={product} />
+        </div>
+        <div className="min-w-0 xl:col-start-2 xl:row-span-2 xl:row-start-1">
+          {/* A new latest version or another version on screen remounts it, so
+              a finished run's state and an open editor reset. */}
+          <ProductDescription
+            key={`${latest?.id ?? "none"}:${shown?.id ?? "none"}`}
+            productId={product.id}
+            saved={shown}
+            parentVersion={parentVersion}
+            latestVersion={latest?.version ?? null}
+            latestHref={productDetailHref(product.id, listParams)}
+            quota={quota}
+            hasApproved={product.status === "approved"}
+            hasNewDraft={product.hasNewDraft && shown?.status === "approved"}
+          />
+        </div>
+        <div className="xl:col-start-1 xl:row-start-2">
+          <VersionHistory
+            productId={product.id}
+            versions={versions}
+            shownVersion={shown?.version ?? null}
+            listParams={listParams}
+          />
+        </div>
       </div>
     </>
   );
