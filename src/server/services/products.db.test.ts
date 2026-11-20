@@ -347,6 +347,8 @@ describe("getProduct", () => {
       bullets: row.bullets,
       metaDescription: row.metaDescription,
       language: "ro",
+      source: "generated",
+      parentId: null,
       model: "claude-haiku-5-5",
       createdAt: row.createdAt.toISOString(),
     });

@@ -12,6 +12,8 @@ import {
 const UNIQUE_VIOLATION = "23505";
 const NOT_NULL_VIOLATION = "23502";
 const INVALID_TEXT_REPRESENTATION = "22P02";
+const FOREIGN_KEY_VIOLATION = "23503";
+const CHECK_VIOLATION = "23514";
 
 async function createShop(name = "Magazin de test"): Promise<ShopRow> {
   const [shop] = await db.insert(shops).values({ name }).returning();
@@ -203,5 +205,115 @@ describe("product_descriptions", () => {
       .from(productDescriptions)
       .where(eq(productDescriptions.productId, product.id));
     expect(rows).toHaveLength(0);
+  });
+});
+
+describe("product_descriptions versions (review)", () => {
+  type Insert = Partial<typeof productDescriptions.$inferInsert> & { productId: string; version: number };
+
+  async function insert(values: Insert) {
+    const [row] = await db
+      .insert(productDescriptions)
+      .values({ ...descriptionValues(values.productId, values.version), ...values })
+      .returning();
+    return row;
+  }
+
+  it("default to source generated, without a parent", async () => {
+    const shop = await createShop();
+    const product = await createProduct(shop.id);
+
+    const row = await insert({ productId: product.id, version: 1 });
+
+    expect(row.source).toBe("generated");
+    expect(row.parentId).toBeNull();
+  });
+
+  it("store an edited version with its parent and without model or tokens", async () => {
+    const shop = await createShop();
+    const product = await createProduct(shop.id);
+    const parent = await insert({ productId: product.id, version: 1 });
+
+    const edited = await insert({
+      productId: product.id,
+      version: 2,
+      source: "edited",
+      parentId: parent.id,
+      model: null,
+      inputTokens: null,
+      outputTokens: null,
+    });
+
+    expect(edited).toMatchObject({ source: "edited", parentId: parent.id, model: null, inputTokens: null });
+  });
+
+  it("reject an edited version without a parent", async () => {
+    const shop = await createShop();
+    const product = await createProduct(shop.id);
+
+    await expectPgError(insert({ productId: product.id, version: 1, source: "edited" }), CHECK_VIOLATION);
+  });
+
+  it("reject a parent on a generated or sample version", async () => {
+    const shop = await createShop();
+    const product = await createProduct(shop.id);
+    const parent = await insert({ productId: product.id, version: 1 });
+
+    await expectPgError(insert({ productId: product.id, version: 2, parentId: parent.id }), CHECK_VIOLATION);
+    await expectPgError(
+      insert({ productId: product.id, version: 2, source: "sample", parentId: parent.id }),
+      CHECK_VIOLATION,
+    );
+  });
+
+  it("reject a parent that belongs to another product", async () => {
+    const shop = await createShop();
+    const product = await createProduct(shop.id);
+    const other = await createProduct(shop.id, "farfurie");
+    const otherVersion = await insert({ productId: other.id, version: 1 });
+
+    await expectPgError(
+      insert({ productId: product.id, version: 1, source: "edited", parentId: otherVersion.id }),
+      FOREIGN_KEY_VIOLATION,
+    );
+  });
+
+  it("require model and token usage on generated versions", async () => {
+    const shop = await createShop();
+    const product = await createProduct(shop.id);
+
+    await expectPgError(insert({ productId: product.id, version: 1, model: null }), CHECK_VIOLATION);
+    await expectPgError(insert({ productId: product.id, version: 1, inputTokens: null }), CHECK_VIOLATION);
+    await expectPgError(insert({ productId: product.id, version: 1, outputTokens: null }), CHECK_VIOLATION);
+  });
+
+  it("reject a source outside the enum", async () => {
+    const shop = await createShop();
+    const product = await createProduct(shop.id);
+
+    await expectPgError(
+      db.execute(sql`
+        insert into product_descriptions
+          (product_id, version, title, short_description, long_description, bullets,
+           meta_description, language, model, input_tokens, output_tokens, source)
+        values
+          (${product.id}, 1, 'Titlu', 'Scurt', '<p>Lung</p>', array['a', 'b', 'c'],
+           'Meta', 'ro', 'claude-haiku-5-5', 1, 1, 'imported')
+      `),
+      INVALID_TEXT_REPRESENTATION,
+    );
+  });
+
+  it("are deleted with their product even when edited versions point at parents", async () => {
+    const shop = await createShop();
+    const product = await createProduct(shop.id);
+    const parent = await insert({ productId: product.id, version: 1 });
+    await insert({ productId: product.id, version: 2, source: "edited", parentId: parent.id, model: null });
+
+    await db.delete(products).where(eq(products.id, product.id));
+
+    expect(
+      await db.select().from(productDescriptions).where(eq(productDescriptions.productId, product.id)),
+    ).toHaveLength(0);
   });
 });

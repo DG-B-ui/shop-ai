@@ -57,6 +57,13 @@
       "when": 1794486423209,
       "tag": "0007_generation_attempts",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1795163322958,
+      "tag": "0008_description_review",
+      "breakpoints": true
     }
   ]
 }

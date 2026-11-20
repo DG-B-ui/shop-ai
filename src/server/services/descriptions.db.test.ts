@@ -138,6 +138,14 @@ describe("generateDescription", () => {
     });
   });
 
+  it("marks a generated version as source generated, without a parent", async () => {
+    mockMessage(validOutput());
+
+    const saved = await generateDescription({ userId: USER_ID, shopId: shop.id, productId: product.id });
+
+    expect(saved).toMatchObject({ source: "generated", parentId: null });
+  });
+
   it("sends the product's facts and the system prompt to Claude", async () => {
     mockMessage(validOutput());
 
@@ -485,6 +493,8 @@ describe("startDescriptionGeneration", () => {
         bullets: saved.bullets,
         metaDescription: saved.metaDescription,
         language: "ro",
+        source: "generated",
+        parentId: null,
         model: MODEL,
         createdAt: saved.createdAt.toISOString(),
       },

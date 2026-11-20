@@ -83,6 +83,8 @@ export function toDescriptionDto(row: ProductDescriptionRow): DescriptionDto {
     bullets: row.bullets,
     metaDescription: row.metaDescription,
     language: row.language,
+    source: row.source,
+    parentId: row.parentId,
     model: row.model,
     createdAt: row.createdAt.toISOString(),
   };
