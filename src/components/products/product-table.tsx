@@ -11,6 +11,7 @@ import { Link } from "@/i18n/navigation";
 import { productDetailHref, type ProductListParams } from "@/lib/product-list-params";
 import type { ProductListRow } from "@/server/services/products";
 import { DescriptionStatusBadge } from "./description-status-badge";
+import { ProductStatusBadges } from "./new-draft-badge";
 import { ProductThumbnail } from "./product-thumbnail";
 import { useProductFormat } from "./use-product-format";
 
@@ -54,7 +55,9 @@ export function ProductTable({ rows, params }: { rows: ProductListRow[]; params:
               <TableCell className="font-mono text-xs">{row.sku ?? t("noValue")}</TableCell>
               <TableCell className="text-right tabular-nums">{format.price(row.price)}</TableCell>
               <TableCell>
-                <DescriptionStatusBadge status={row.status} />
+                <ProductStatusBadges hasNewDraft={row.hasNewDraft}>
+                  <DescriptionStatusBadge status={row.status} />
+                </ProductStatusBadges>
               </TableCell>
               <TableCell className="pr-4 text-muted-foreground">{format.date(row.updatedAt)}</TableCell>
             </TableRow>

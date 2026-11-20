@@ -97,6 +97,7 @@ function sampleContent(product: SampleProduct, language: DescriptionLanguage, ve
     bullets: t.bullets,
     metaDescription: clip(t.meta(product.name, category), 160),
     language,
+    source: "sample",
     model: SAMPLE_MODEL,
     inputTokens: 0,
     outputTokens: 0,

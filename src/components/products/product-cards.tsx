@@ -3,6 +3,7 @@ import { ListCard, ListCardList } from "@/components/list-card";
 import { productDetailHref, type ProductListParams } from "@/lib/product-list-params";
 import type { ProductListRow } from "@/server/services/products";
 import { DescriptionStatusBadge } from "./description-status-badge";
+import { ProductStatusBadges } from "./new-draft-badge";
 import { ProductThumbnail } from "./product-thumbnail";
 import { useProductFormat } from "./use-product-format";
 
@@ -19,7 +20,11 @@ export function ProductCards({ rows, params }: { rows: ProductListRow[]; params:
           title={row.name}
           subtitle={row.category ?? undefined}
           media={<ProductThumbnail src={row.imageUrl} size={48} />}
-          badge={<DescriptionStatusBadge status={row.status} />}
+          badge={
+            <ProductStatusBadges hasNewDraft={row.hasNewDraft} stacked>
+              <DescriptionStatusBadge status={row.status} />
+            </ProductStatusBadges>
+          }
           meta={
             <>
               {row.sku && <span className="font-mono text-xs leading-5">{t("skuValue", { sku: row.sku })}</span>}

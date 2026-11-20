@@ -57,6 +57,17 @@ describe("seedSampleDescriptions", () => {
     }
   });
 
+  it("marks every sample row as source sample, without a parent", async () => {
+    await createProducts(shop.id, 6);
+    await seedSampleDescriptions(shop.id);
+
+    const rows = await db
+      .select({ source: productDescriptions.source, parentId: productDescriptions.parentId })
+      .from(productDescriptions);
+    expect(rows.length).toBeGreaterThan(0);
+    expect(rows.every((row) => row.source === "sample" && row.parentId === null)).toBe(true);
+  });
+
   it("writes valid sample content in the shop's description language", async () => {
     await db.update(shops).set({ descriptionLanguage: "en" }).where(eq(shops.id, shop.id));
     await createProducts(shop.id, 3);

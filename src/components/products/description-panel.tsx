@@ -8,23 +8,31 @@ import type { DescriptionDto } from "@/lib/generation-events";
 import type { FieldStatus } from "@/lib/generation-state";
 import { cn } from "@/lib/utils";
 import { BulletsCount, CharCount } from "./char-count";
+import { DESCRIPTION_HTML_CLASSES } from "./description-html-classes";
 import { DescriptionStatusBadge } from "./description-status-badge";
+import { ProductStatusBadges } from "./new-draft-badge";
+import { useSourceLabel } from "./use-source-label";
 
 // The fields of a description, either a saved version (the long description
 // rendered from server-sanitized HTML) or one being streamed (raw model
 // output, shown only as plain text, with per-field progress).
 
 export type DescriptionPanelProps =
-  | { mode: "saved"; description: DescriptionDto }
+  | {
+      mode: "saved";
+      description: DescriptionDto;
+      /** The version an edited description was based on. */
+      parentVersion?: number | null;
+      /** Approved with a newer version: shows the new-draft badge. */
+      hasNewDraft?: boolean;
+    }
   | { mode: "live"; partial: PartialDescription; progress: Record<DescriptionField, FieldStatus> };
 
-// Styles for the allowed description tags (src/lib/description-html.ts).
-const HTML_CLASSES =
-  "flex flex-col gap-3 text-sm leading-relaxed [&_h2]:text-base [&_h2]:font-semibold [&_h3]:font-semibold [&_ul]:list-disc [&_ul]:pl-5 [&_li]:mt-1";
 
 export function DescriptionPanel(props: DescriptionPanelProps) {
   const t = useTranslations("ProductPage");
   const format = useFormatter();
+  const sourceLabel = useSourceLabel();
 
   const values: PartialDescription = props.mode === "saved" ? props.description : props.partial;
   const status = (field: DescriptionField): FieldStatus | undefined =>
@@ -45,7 +53,16 @@ export function DescriptionPanel(props: DescriptionPanelProps) {
               }),
             })}
           </span>
-          <DescriptionStatusBadge status={props.description.status} />
+          <span>
+            {sourceLabel({
+              source: props.description.source,
+              model: props.description.model,
+              parentVersion: props.parentVersion ?? null,
+            })}
+          </span>
+          <ProductStatusBadges hasNewDraft={props.hasNewDraft ?? false}>
+            <DescriptionStatusBadge status={props.description.status} />
+          </ProductStatusBadges>
         </div>
       )}
 
@@ -68,7 +85,7 @@ export function DescriptionPanel(props: DescriptionPanelProps) {
       <Field label={t("fields.longDescription")} status={status("longDescription")}>
         {props.mode === "saved" ? (
           <div
-            className={HTML_CLASSES}
+            className={DESCRIPTION_HTML_CLASSES}
             // Sanitized on the server when read (getProduct) or saved.
             dangerouslySetInnerHTML={{ __html: props.description.longDescription }}
           />

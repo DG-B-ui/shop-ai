@@ -28,6 +28,13 @@
   generated handles never match (a file without either warns: re-import
   duplicates). Updates write only mapped fields and never descriptions.
   Errors and warnings are codes translated in the UI.
+- Review (task 6): versions are immutable; an edit saves a new version
+  (source edited, parent_id = the version it was based on). Any version can
+  be approved; approving demotes the previous one in the same transaction
+  (at most one approved per product, enforced by a partial unique index).
+  An approved product with a newer version stays "approved" with a "new
+  draft" badge. Same fields and limits as generation; HTML sanitized on the
+  server with the same function.
 
 ## Tasks
 - [x] 1. Description service (table, ai.ts generateObject, prompt, route, tests)
@@ -50,8 +57,12 @@
   docs/plans/task-4-product-page.md)
 - [x] 4b. Product page UI (live streaming view, cancel, remaining count,
   error states; back link keeps the list filters; docs/plans/task-4-product-page.md)
-- [ ] 5. Photo input (vision)
-- [ ] 6. Review: edit, approve, regenerate, history
+- [x] 6. Review: edit, approve, regenerate, history
+  (docs/plans/task-6-review.md). Order from here: 6 → 6b → 7 → 5, so the
+  core flow import → generate → approve → export is complete first.
+  Migration 0008 (description source, parent_id) was applied on Neon from
+  feat/review before merge, on 2026-11-20: additive, the old production code
+  kept working; the existing production rows backfilled as 'generated'.
 - [ ] 6b. Prompt v2 (before the demo). Fix what the 4a measurement showed
   (RO, effort low):
   - Price and SKU / product code written into the bullets and text
@@ -76,11 +87,18 @@
   Check: `npm run ai:measure` before and after, with the seed shop set to
   RO (same 3 products), comparing tokens, validity and the outputs.
 - [ ] 7. Shopify CSV export
+- [ ] 5. Photo input (vision)
 - [ ] 8. Playwright MCP set up in Claude Code (claude mcp add playwright),
        then Playwright e2e for the flows + 50-product acceptance run
 - [ ] Milestone: demo recording + first LinkedIn post
 
 ## Later (not Phase 1)
+- e2e flake: tests/e2e/description-language.spec.ts failed once (a
+  toHaveValue check) on the dev server's first compile during Task 6; it
+  passed on rerun and 4/4 alone. Look at it when e2e goes into CI (Task 8).
+- Output with no text after sanitizing fails without the one Zod retry
+  (check runs in save(), not in ai.ts validation); revisit only if it shows
+  up in measurements / Prompt v2.
 - ~~Track token usage for failed generations too~~ (done in 4a:
   generation_attempts).
 - Pricing table in code (USD per million tokens, with a checkedAt date);

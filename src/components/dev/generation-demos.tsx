@@ -31,6 +31,8 @@ const SAVED: DescriptionDto = {
   bullets: ["Ceramică glazurată manual", "350 ml", "Rezistă în mașina de vase", "Potrivită pentru microunde"],
   metaDescription: "Cană din ceramică albastră de 350 ml, glazurată manual. Rezistă în mașina de vase și la microunde.",
   language: "ro",
+  source: "generated",
+  parentId: null,
   model: "claude-haiku-5-5",
   createdAt: "2026-11-10T09:30:00.000Z",
 };

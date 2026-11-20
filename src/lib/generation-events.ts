@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { DESCRIPTION_LANGUAGES } from "./description-language";
+import { DESCRIPTION_SOURCES } from "./description-source";
 import { fieldDeltaSchema } from "./description-stream";
 
 // Events of a streamed description generation, sent as server-sent events by
@@ -33,7 +34,11 @@ export const descriptionDtoSchema = z.object({
   bullets: z.array(z.string()),
   metaDescription: z.string(),
   language: z.enum(DESCRIPTION_LANGUAGES),
-  model: z.string(),
+  source: z.enum(DESCRIPTION_SOURCES),
+  /** The version an edit was based on; null unless source is "edited". */
+  parentId: z.uuid().nullable(),
+  /** Null for edited versions. */
+  model: z.string().nullable(),
   createdAt: z.iso.datetime(),
 });
 export type DescriptionDto = z.infer<typeof descriptionDtoSchema>;

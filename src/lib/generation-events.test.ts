@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   createEventStreamParser,
+  descriptionDtoSchema,
   encodeEvent,
   InvalidStreamEventError,
   type GenerationEvent,
@@ -17,6 +18,8 @@ const description = {
   bullets: ["Unu", "Doi", "Trei"],
   metaDescription: "Meta",
   language: "ro" as const,
+  source: "generated" as const,
+  parentId: null,
   model: "claude-haiku-5-5",
   createdAt: "2026-11-12T10:00:00.000Z",
 };
@@ -81,5 +84,28 @@ describe("createEventStreamParser", () => {
     ["an unknown error code", 'event: error\ndata: {"type":"error","code":"boom"}\n\n'],
   ])("rejects %s", (_label, text) => {
     expect(() => createEventStreamParser().push(text)).toThrow(InvalidStreamEventError);
+  });
+});
+
+describe("descriptionDtoSchema", () => {
+  it("accepts an edited version: a parent and no model", () => {
+    const edited = {
+      ...description,
+      version: 3,
+      source: "edited",
+      parentId: description.id,
+      model: null,
+    };
+    expect(descriptionDtoSchema.parse(edited)).toEqual(edited);
+  });
+
+  it("requires the source", () => {
+    const withoutSource: Partial<typeof description> = { ...description };
+    delete withoutSource.source;
+    expect(descriptionDtoSchema.safeParse(withoutSource).success).toBe(false);
+  });
+
+  it("rejects an unknown source", () => {
+    expect(descriptionDtoSchema.safeParse({ ...description, source: "imported" }).success).toBe(false);
   });
 });

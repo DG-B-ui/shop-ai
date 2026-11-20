@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   ALLOWED_DESCRIPTION_TAGS,
+  hasDescriptionText,
   sanitizeDescriptionHtml,
 } from "./description-html";
 
@@ -55,5 +56,18 @@ describe("sanitizeDescriptionHtml", () => {
     const html = "<p>Ușoară, rezistentă și ținută în mână.</p>";
 
     expect(sanitizeDescriptionHtml(html)).toBe(html);
+  });
+});
+
+describe("hasDescriptionText", () => {
+  it("is true when any visible text remains", () => {
+    expect(hasDescriptionText("<p>Text</p>")).toBe(true);
+    expect(hasDescriptionText("<ul><li><strong>a</strong></li></ul>")).toBe(true);
+  });
+
+  it("is false for tags with only whitespace or non-breaking spaces", () => {
+    expect(hasDescriptionText("")).toBe(false);
+    expect(hasDescriptionText("<p></p><h2> </h2>")).toBe(false);
+    expect(hasDescriptionText("<p>&nbsp;</p><p> &nbsp;&nbsp; </p>")).toBe(false);
   });
 });

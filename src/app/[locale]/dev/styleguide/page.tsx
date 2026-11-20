@@ -20,6 +20,7 @@ import {
   ToastDemo,
 } from "@/components/dev/styleguide-demos";
 import { GenerationErrorsDemo, GenerationStatesDemo } from "@/components/dev/generation-demos";
+import { EditStatesDemo, LongDescriptionEditorDemo, ReviewStatesDemo } from "@/components/dev/review-demos";
 import { IMPORT_STATUS_BADGE } from "@/components/import/import-status";
 import { PREVIEW_COLUMN_CLASSES, PREVIEW_COLUMN_COUNT } from "@/components/import/preview-columns";
 import {
@@ -126,9 +127,9 @@ const SAMPLE_ROWS: SampleRow[] = [
 const SAMPLE_LIST_PARAMS: ProductListParams = { status: "all", page: 2, sort: "updated" };
 
 const SAMPLE_PRODUCTS: ProductListRow[] = [
-  { id: "00000000-0000-4000-8000-000000000001", name: "Cană ceramică albastră 350 ml", category: "Căni", sku: "CAN-350-BL", price: "49.90", imageUrl: null, status: "approved", updatedAt: new Date("2026-11-10T09:30:00Z") },
-  { id: "00000000-0000-4000-8000-000000000002", name: "Ceai verde Sencha 100 g", category: "Ceaiuri", sku: "CEA-SEN-100", price: "32.00", imageUrl: "/missing-image.jpg", status: "draft", updatedAt: new Date("2026-11-08T14:00:00Z") },
-  { id: "00000000-0000-4000-8000-000000000003", name: "Șosete din lână merinos, mărimea 39–42, set de trei perechi în culori naturale", category: null, sku: null, price: null, imageUrl: null, status: "none", updatedAt: new Date("2026-10-30T08:15:00Z") },
+  { id: "00000000-0000-4000-8000-000000000001", name: "Cană ceramică albastră 350 ml", category: "Căni", sku: "CAN-350-BL", price: "49.90", imageUrl: null, status: "approved", hasNewDraft: true, updatedAt: new Date("2026-11-10T09:30:00Z") },
+  { id: "00000000-0000-4000-8000-000000000002", name: "Ceai verde Sencha 100 g", category: "Ceaiuri", sku: "CEA-SEN-100", price: "32.00", imageUrl: "/missing-image.jpg", status: "draft", hasNewDraft: false, updatedAt: new Date("2026-11-08T14:00:00Z") },
+  { id: "00000000-0000-4000-8000-000000000003", name: "Șosete din lână merinos, mărimea 39–42, set de trei perechi în culori naturale", category: null, sku: null, price: null, imageUrl: null, status: "none", hasNewDraft: false, updatedAt: new Date("2026-10-30T08:15:00Z") },
 ];
 
 const SAMPLE_PRODUCT_INFO: ProductInfoData[] = [
@@ -446,6 +447,23 @@ function StyleguideContent() {
           <GenerationStatesDemo />
           <GenerationErrorsDemo />
         </div>
+      </Section>
+
+      <Section
+        title="Review"
+        description="Approve / Unapprove / Edit on the version on screen, an older version read-only, the history list, then the edit form: no changes, unsaved changes, over the limit with an empty bullet, bullets at the maximum, and the leave dialog. The forms run the real reducer (Discard resets); nothing is saved."
+      >
+        <div className="flex flex-col gap-6">
+          <ReviewStatesDemo />
+          <EditStatesDemo />
+        </div>
+      </Section>
+
+      <Section
+        title="Description editor"
+        description="The long-description editor (Tiptap, loaded only when shown): h2, h3, bold, italic and flat bulleted lists only. Below it, the HTML it reports, before the server sanitizes and normalizes it."
+      >
+        <LongDescriptionEditorDemo />
       </Section>
 
       <Section title="Loading" description="Skeletons; screen readers hear “Loading…” once (LoadingState).">

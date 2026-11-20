@@ -83,9 +83,20 @@ export function productListQuery(
 }
 
 // A product's page, carrying the list state it was opened from, so its back
-// link can return to the same search, filter, page and sort.
-export function productDetailHref(productId: string, params: ProductListParams) {
-  return { pathname: `${PRODUCTS_PATH}/${productId}`, query: productListQuery(params) };
+// link can return to the same search, filter, page and sort. With a version,
+// the page shows that version of the description read-only (?v=).
+export function productDetailHref(productId: string, params: ProductListParams, version: number | null = null) {
+  const query = productListQuery(params);
+  if (version !== null) query.v = String(version);
+  return { pathname: `${PRODUCTS_PATH}/${productId}`, query };
+}
+
+const versionSchema = z.coerce.number().int().positive().max(2_147_483_647);
+
+// The description version a product page link asks for (?v=), or null.
+export function parseVersionParam(searchParams: SearchParams): number | null {
+  const parsed = versionSchema.safeParse(first(searchParams.v));
+  return parsed.success ? parsed.data : null;
 }
 
 // The product list with the given state (the product page's back link).

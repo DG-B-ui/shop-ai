@@ -213,7 +213,8 @@
   "ProductStatus": {
     "none": "Fără descriere",
     "draft": "Ciornă",
-    "approved": "Aprobată"
+    "approved": "Aprobată",
+    "newDraft": "Ciornă nouă"
   },
   "ProductPage": {
     "infoTitle": "Detalii produs",
@@ -223,7 +224,7 @@
     "price": "Preț",
     "csvDescription": "Descrierea din CSV",
     "csvDescriptionEmpty": "CSV-ul nu avea o descriere pentru acest produs.",
-    "descriptionTitle": "Descriere generată",
+    "descriptionTitle": "Descriere",
     "liveTitle": "Se scrie descrierea",
     "version": "Versiunea {version} · {date}",
     "fields": {
@@ -267,5 +268,83 @@
     "range": "{from}–{to} din {total}",
     "previous": "Anterioara",
     "next": "Următoarea"
+  },
+  "DescriptionEditor": {
+    "toolbar": "Formatare",
+    "heading2": "Titlu de secțiune",
+    "heading3": "Subtitlu",
+    "bold": "Îngroșat",
+    "italic": "Cursiv",
+    "bulletList": "Listă cu puncte",
+    "undo": "Anulează",
+    "redo": "Refă"
+  },
+  "Review": {
+    "approve": "Aprobă",
+    "approving": "Se aprobă…",
+    "unapprove": "Retrage aprobarea",
+    "unapproving": "Se retrage aprobarea…",
+    "edit": "Editează",
+    "editFrom": "Editează pornind de la această versiune",
+    "editingTitle": "Editezi versiunea {version}",
+    "editingHint": "Salvarea creează o versiune nouă; versiunea {version} rămâne neschimbată.",
+    "save": "Salvează ca versiune nouă",
+    "saving": "Se salvează…",
+    "cancelEdit": "Anulează",
+    "discard": "Renunță la modificări",
+    "generateWhileEditing": "Salvează sau renunță la modificări ca să generezi o versiune nouă.",
+    "fixToSave": "Corectează câmpurile marcate ca să poți salva.",
+    "noChanges": "Nicio modificare încă.",
+    "issues": {
+      "required": "Câmpul nu poate fi gol.",
+      "tooLongBy": "{over, plural, one {# caracter} few {# caractere} other {# de caractere}} peste limită.",
+      "tooLong": "Prea lung.",
+      "tooFew": "Adaugă cel puțin {min} puncte.",
+      "tooMany": "Păstrează cel mult {max} puncte."
+    },
+    "bullets": {
+      "point": "Punctul {number}",
+      "moveUp": "Mută punctul {number} mai sus",
+      "moveDown": "Mută punctul {number} mai jos",
+      "remove": "Șterge punctul {number}",
+      "add": "Adaugă un punct"
+    },
+    "leave": {
+      "title": "Renunți la modificări?",
+      "text": "Modificările nu au fost salvate. Dacă continui, se pierd.",
+      "confirm": "Renunță la modificări",
+      "keep": "Continuă editarea"
+    },
+    "errors": {
+      "notFound": "Versiunea sau produsul nu mai există. Reîncarcă pagina.",
+      "invalid": "Unele câmpuri nu sunt valide. Corectează-le și salvează din nou.",
+      "unchanged": "Nu există modificări de salvat.",
+      "unavailable": "Ceva n-a mers. Încearcă din nou."
+    },
+    "toast": {
+      "saved": "Versiunea {version} a fost salvată",
+      "savedText": "Salvată ca ciornă. Aprob-o când e gata.",
+      "approved": "Versiunea {version} a fost aprobată",
+      "approvedReplaces": "Versiunea {previous} a redevenit ciornă.",
+      "unapproved": "Versiunea {version} a redevenit ciornă",
+      "failed": "Descrierea nu a fost actualizată"
+    },
+    "source": {
+      "generated": "Generată cu {model}",
+      "edited": "Editată pornind de la versiunea {version}",
+      "editedUnknown": "Editată",
+      "sample": "Text de exemplu"
+    },
+    "history": {
+      "title": "Versiuni",
+      "version": "Versiunea {version}",
+      "shown": "afișată"
+    },
+    "older": {
+      "banner": "Vezi versiunea {version}, doar pentru citire.",
+      "latestIs": "Cea mai nouă este versiunea {latest}.",
+      "backToLatest": "Înapoi la ultima versiune"
+    },
+    "newDraftHint": "O versiune mai nouă decât cea aprobată așteaptă revizuirea."
   }
 }
