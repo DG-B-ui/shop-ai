@@ -285,6 +285,21 @@ describe("generateDescription", () => {
     expect(await descriptionsOf(product.id)).toHaveLength(0);
   });
 
+  it("classifies a long description of only &nbsp; as invalid_output: one call, no retry, a failed attempt", async () => {
+    mockMessage(validOutput({ longDescription: "<p>&nbsp;</p><p> &nbsp; </p>" }));
+
+    const error = await generateDescription({ userId: USER_ID, shopId: shop.id, productId: product.id }).catch(
+      (e: unknown) => e,
+    );
+
+    expect(error).toBeInstanceOf(AiOutputError);
+    expect((error as AiOutputError).code).toBe("invalid_output");
+    expect(stream).toHaveBeenCalledTimes(1);
+    expect(await descriptionsOf(product.id)).toHaveLength(0);
+    const [attempt] = await db.select().from(generationAttempts);
+    expect(attempt).toMatchObject({ status: "failed", errorCode: "invalid_output", apiCalls: 1, descriptionId: null });
+  });
+
   it("throws ProductNotFoundError for another shop's product without calling Claude", async () => {
     await createUser("other-owner");
     const [otherShop] = await db
@@ -465,6 +480,17 @@ describe("startDescriptionGeneration", () => {
       {},
     );
   }
+
+  it("ends with an invalid_output error event when the long description has no text after sanitizing", async () => {
+    mockMessage(validOutput({ longDescription: "<p>&nbsp;</p>" }));
+
+    const run = await startDescriptionGeneration({ userId: USER_ID, shopId: shop.id, productId: product.id });
+    const events = await collect(run.events);
+
+    expect(events.at(-1)).toEqual({ type: "error", code: "invalid_output" });
+    expect(events.some((event) => event.type === "done")).toBe(false);
+    expect(await descriptionsOf(product.id)).toHaveLength(0);
+  });
 
   it("streams started, deltas that rebuild the output, and done with the saved description", async () => {
     mockMessage(validOutput());
