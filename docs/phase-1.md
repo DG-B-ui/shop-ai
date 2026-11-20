@@ -57,7 +57,7 @@
   docs/plans/task-4-product-page.md)
 - [x] 4b. Product page UI (live streaming view, cancel, remaining count,
   error states; back link keeps the list filters; docs/plans/task-4-product-page.md)
-- [ ] 6. Review: edit, approve, regenerate, history
+- [x] 6. Review: edit, approve, regenerate, history
   (docs/plans/task-6-review.md). Order from here: 6 → 6b → 7 → 5, so the
   core flow import → generate → approve → export is complete first.
   Migration 0008 (description source, parent_id) was applied on Neon from
