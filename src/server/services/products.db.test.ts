@@ -67,8 +67,44 @@ describe("listProducts", () => {
         price: "49.90",
         imageUrl: "https://cdn.example.com/cana.jpg",
         status: "none",
+        hasNewDraft: false,
         updatedAt: product.updatedAt,
       });
+    });
+  });
+
+  describe("new draft after the approved version", () => {
+    it("flags an approved product whose latest version is newer than the approved one", async () => {
+      const flagged = await createProduct(shop.id, { name: "Aprobat cu ciornă nouă" });
+      await addDescription(flagged.id, 1);
+      await addDescription(flagged.id, 2, "approved");
+      await addDescription(flagged.id, 3);
+      const latestApproved = await createProduct(shop.id, { name: "Aprobat, ultima versiune" });
+      await addDescription(latestApproved.id, 1);
+      await addDescription(latestApproved.id, 2, "approved");
+      const draftOnly = await createProduct(shop.id, { name: "Doar ciorne" });
+      await addDescription(draftOnly.id, 1);
+      await addDescription(draftOnly.id, 2);
+      const none = await createProduct(shop.id, { name: "Fără descriere" });
+
+      const rows = (await list(shop.id)).rows;
+
+      const flagOf = (id: string) => rows.find((row) => row.id === id)?.hasNewDraft;
+      expect(flagOf(flagged.id)).toBe(true);
+      expect(flagOf(latestApproved.id)).toBe(false);
+      expect(flagOf(draftOnly.id)).toBe(false);
+      expect(flagOf(none.id)).toBe(false);
+    });
+
+    it("keeps such a product approved in the status, the filter and the counts", async () => {
+      const product = await createProduct(shop.id);
+      await addDescription(product.id, 1, "approved");
+      await addDescription(product.id, 2);
+
+      const result = await list(shop.id, { status: "approved" });
+
+      expect(result.rows).toEqual([expect.objectContaining({ id: product.id, status: "approved", hasNewDraft: true })]);
+      expect(result.counts).toEqual({ all: 1, none: 0, draft: 0, approved: 1 });
     });
   });
 
@@ -300,7 +336,21 @@ describe("getProduct", () => {
       imageUrl: null,
       currentDescription: null,
       status: "draft",
+      hasNewDraft: false,
       latestDescription: expect.objectContaining({ version: 1, status: "draft" }),
+    });
+  });
+
+  it("flags a newer version than the approved one", async () => {
+    const shop = await createShop();
+    const product = await createProduct(shop.id);
+    await addDescription(product.id, 1, "approved");
+    await addDescription(product.id, 2);
+
+    expect(await getProduct({ shopId: shop.id, productId: product.id })).toMatchObject({
+      status: "approved",
+      hasNewDraft: true,
+      latestDescription: expect.objectContaining({ version: 2, status: "draft" }),
     });
   });
 
@@ -326,6 +376,7 @@ describe("getProduct", () => {
       imageUrl: "https://cdn.example.com/cana.jpg",
       currentDescription: "<p>Descriere din CSV</p>",
       status: "none",
+      hasNewDraft: false,
       latestDescription: null,
     });
   });

@@ -21,3 +21,8 @@ export function sanitizeDescriptionHtml(html: string): string {
     disallowedTagsMode: "discard",
   });
 }
+
+// Whether sanitized description HTML still has visible text (not only tags).
+export function hasDescriptionText(html: string): boolean {
+  return html.replace(/<[^>]*>/g, "").replace(/&nbsp;/g, " ").trim() !== "";
+}

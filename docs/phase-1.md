@@ -60,6 +60,9 @@
 - [ ] 6. Review: edit, approve, regenerate, history
   (docs/plans/task-6-review.md). Order from here: 6 → 6b → 7 → 5, so the
   core flow import → generate → approve → export is complete first.
+  Migration 0008 (description source, parent_id) was applied on Neon from
+  feat/review before merge, on 2026-11-20: additive, the old production code
+  kept working; the existing production rows backfilled as 'generated'.
 - [ ] 6b. Prompt v2 (before the demo). Fix what the 4a measurement showed
   (RO, effort low):
   - Price and SKU / product code written into the bullets and text

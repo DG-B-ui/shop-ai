@@ -31,6 +31,8 @@ export interface ProductListRow {
   price: string | null;
   imageUrl: string | null;
   status: ProductStatus;
+  /** Approved, with a version newer than the approved one ("new draft" badge). */
+  hasNewDraft: boolean;
   /** The later of the product's and its newest description's update. */
   updatedAt: Date;
 }
@@ -69,6 +71,21 @@ const statusSql = sql<ProductStatus>`case
   else 'none'
 end`;
 
+// An approved version exists and a newer version follows it. The status stays
+// "approved"; the list and the product page add a "new draft" badge. Uses the
+// same indexes as statusSql: the partial unique index on approved rows, then
+// the (product_id, version) unique index.
+const hasNewDraftSql = sql<boolean>`exists (
+  select 1 from ${productDescriptions} as approved_version
+  where approved_version.product_id = ${q(products.id)}
+    and approved_version.status = 'approved'
+    and exists (
+      select 1 from ${productDescriptions} as newer_version
+      where newer_version.product_id = approved_version.product_id
+        and newer_version.version > approved_version.version
+    )
+)`;
+
 const updatedAtSql = sql`greatest(${q(products.updatedAt)}, (select max(${q(productDescriptions.updatedAt)}) from ${productDescriptions} where ${descriptionOfProduct}))`.mapWith(
   products.updatedAt,
 );
@@ -85,6 +102,7 @@ function shopProducts(shopId: string) {
         price: products.price,
         imageUrl: products.imageUrl,
         status: statusSql.as("status"),
+        hasNewDraft: hasNewDraftSql.as("has_new_draft"),
         updatedAt: updatedAtSql.as("updated_at"),
       })
       .from(products)
@@ -173,6 +191,8 @@ export interface ProductDetail {
   /** The description imported from the CSV (may be HTML; never render it as such). */
   currentDescription: string | null;
   status: ProductStatus;
+  /** Approved, with a version newer than the approved one. */
+  hasNewDraft: boolean;
   /** The highest version, draft or approved; its long description is sanitized. */
   latestDescription: DescriptionDto | null;
 }
@@ -199,6 +219,7 @@ export async function getProduct({
         imageUrl: products.imageUrl,
         currentDescription: products.currentDescription,
         status: statusSql,
+        hasNewDraft: hasNewDraftSql,
       })
       .from(products)
       .where(ownProduct),

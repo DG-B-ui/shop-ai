@@ -1,5 +1,5 @@
 import { and, eq, sql } from "drizzle-orm";
-import { sanitizeDescriptionHtml } from "@/lib/description-html";
+import { hasDescriptionText, sanitizeDescriptionHtml } from "@/lib/description-html";
 import { descriptionOutputSchema, type DescriptionOutput } from "@/lib/description-output";
 import {
   diffPartial,
@@ -218,7 +218,7 @@ async function prepare({ userId, shopId, productId, signal }: GenerateDescriptio
       call: { usage: StreamUsage; model: string; stopReason: string | null; apiCalls: number },
     ): Promise<ProductDescriptionRow> {
       const longDescription = sanitizeDescriptionHtml(data.longDescription);
-      if (longDescription.replace(/<[^>]*>/g, "").trim() === "") {
+      if (!hasDescriptionText(longDescription)) {
         throw new AiOutputError("longDescription has no text after sanitizing", "invalid_output", call.usage);
       }
 

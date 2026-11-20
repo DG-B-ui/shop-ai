@@ -126,9 +126,9 @@ const SAMPLE_ROWS: SampleRow[] = [
 const SAMPLE_LIST_PARAMS: ProductListParams = { status: "all", page: 2, sort: "updated" };
 
 const SAMPLE_PRODUCTS: ProductListRow[] = [
-  { id: "00000000-0000-4000-8000-000000000001", name: "Cană ceramică albastră 350 ml", category: "Căni", sku: "CAN-350-BL", price: "49.90", imageUrl: null, status: "approved", updatedAt: new Date("2026-11-10T09:30:00Z") },
-  { id: "00000000-0000-4000-8000-000000000002", name: "Ceai verde Sencha 100 g", category: "Ceaiuri", sku: "CEA-SEN-100", price: "32.00", imageUrl: "/missing-image.jpg", status: "draft", updatedAt: new Date("2026-11-08T14:00:00Z") },
-  { id: "00000000-0000-4000-8000-000000000003", name: "Șosete din lână merinos, mărimea 39–42, set de trei perechi în culori naturale", category: null, sku: null, price: null, imageUrl: null, status: "none", updatedAt: new Date("2026-10-30T08:15:00Z") },
+  { id: "00000000-0000-4000-8000-000000000001", name: "Cană ceramică albastră 350 ml", category: "Căni", sku: "CAN-350-BL", price: "49.90", imageUrl: null, status: "approved", hasNewDraft: true, updatedAt: new Date("2026-11-10T09:30:00Z") },
+  { id: "00000000-0000-4000-8000-000000000002", name: "Ceai verde Sencha 100 g", category: "Ceaiuri", sku: "CEA-SEN-100", price: "32.00", imageUrl: "/missing-image.jpg", status: "draft", hasNewDraft: false, updatedAt: new Date("2026-11-08T14:00:00Z") },
+  { id: "00000000-0000-4000-8000-000000000003", name: "Șosete din lână merinos, mărimea 39–42, set de trei perechi în culori naturale", category: null, sku: null, price: null, imageUrl: null, status: "none", hasNewDraft: false, updatedAt: new Date("2026-10-30T08:15:00Z") },
 ];
 
 const SAMPLE_PRODUCT_INFO: ProductInfoData[] = [
