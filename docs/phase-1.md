@@ -48,7 +48,10 @@
 - Shopify export (task 7): one row per product with Shopify's current
   column names, in the order of its official sample: Title, URL handle,
   Description, SEO title, SEO description. Description = the approved long
-  description + the bullets as a <ul>. No variant, price, SKU or image
+  description + the bullets as a <ul>, unless the sanitized long
+  description already contains a <ul> (versions from before Prompt v2, or
+  an owner's edit: the editor allows lists); then it is exported as it is,
+  so the shop never shows the list twice. No variant, price, SKU or image
   column: Shopify leaves missing columns as they are. Only approved
   versions, and only products imported from a Shopify export:
   products.shopify_handle and shopify_title (migration 0009) hold the

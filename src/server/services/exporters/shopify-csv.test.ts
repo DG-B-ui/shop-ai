@@ -108,6 +108,24 @@ describe("shopifyDescription", () => {
     expect(shopifyDescription("<p>Ușor și sigur.</p>", ["Țăruș", "Doi", "Trei"])).toContain("Ușor și sigur");
   });
 
+  it("adds the bullets when the long description has no list (Prompt v2 output)", () => {
+    expect(shopifyDescription("<h2>Montaj</h2><p>Text.</p>", ["Unu", "Doi", "Trei"])).toBe(
+      "<h2>Montaj</h2><p>Text.</p><ul><li>Unu</li><li>Doi</li><li>Trei</li></ul>",
+    );
+  });
+
+  it("doesn't add the bullets when the long description already has a list (pre-v2 versions, edits)", () => {
+    expect(shopifyDescription("<p>Text.</p><ul><li>Unu</li><li>Doi</li></ul>", ["Unu", "Doi", "Trei"])).toBe(
+      "<p>Text.</p><ul><li>Unu</li><li>Doi</li></ul>",
+    );
+  });
+
+  it("decides on the sanitized long description: a list inside a removed tag doesn't count", () => {
+    expect(shopifyDescription("<p>Text.</p><script><ul><li>x</li></ul></script>", ["Unu", "Doi", "Trei"])).toBe(
+      "<p>Text.</p><ul><li>Unu</li><li>Doi</li><li>Trei</li></ul>",
+    );
+  });
+
   it("adds no list when there are no bullets", () => {
     expect(shopifyDescription("<p>Text.</p>", [])).toBe("<p>Text.</p>");
   });

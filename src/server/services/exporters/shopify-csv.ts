@@ -40,10 +40,18 @@ const escapeHtml = (text: string) =>
 
 // Shopify's Description: the long description, then the bullets as a list.
 // Since Prompt v2 the long description has no list, so the key points appear
-// once. Sanitized again here: the file goes to another system.
+// once. A long description that already has a list (a version from before
+// Prompt v2, or an owner's edit: the editor allows lists) is exported as it
+// is, so the shop never shows two lists. Decided on the sanitized HTML, and
+// sanitized again at the end: the file goes to another system.
 export function shopifyDescription(longDescription: string, bullets: readonly string[]): string {
-  const list = bullets.length > 0 ? `<ul>${bullets.map((bullet) => `<li>${escapeHtml(bullet)}</li>`).join("")}</ul>` : "";
-  return sanitizeDescriptionHtml(`${sanitizeDescriptionHtml(longDescription)}${list}`);
+  const body = sanitizeDescriptionHtml(longDescription);
+  const hasList = /<ul\b/i.test(body);
+  const list =
+    bullets.length > 0 && !hasList
+      ? `<ul>${bullets.map((bullet) => `<li>${escapeHtml(bullet)}</li>`).join("")}</ul>`
+      : "";
+  return sanitizeDescriptionHtml(`${body}${list}`);
 }
 
 // One product's row, or why it can't be exported safely. The Title is never
