@@ -92,6 +92,8 @@ describe("parseProductCsv: generic files", () => {
         price: "45.50",
         imageUrl: "https://cdn.example.com/cana.jpg",
         source: "csv",
+        shopifyHandle: null,
+        shopifyTitle: null,
         raw: [
           {
             Name: "Cană albă",
@@ -322,6 +324,59 @@ describe("parseProductCsv: Shopify exports", () => {
     expect(product.raw[0]).toMatchObject({ "Option1 Value": "S", Published: "TRUE" });
     expect(product.raw[1]).toMatchObject({ "Option1 Value": "M", "Variant SKU": "TRC-M" });
     expect(product.raw[2]).toMatchObject({ "Option1 Value": "L", "Variant Price": "89.90" });
+  });
+
+  // Shopify's current column names ("URL handle", "Description", "SKU",
+  // "Price", "Product image URL"), as in the official sample product CSV.
+  it("recognises a current-format Shopify export: handles from the file, variants collapsed", () => {
+    const result = parseProductCsv(fixture("shopify-current.csv"));
+
+    expect(result.source).toBe("shopify-csv");
+    expect(result.fileErrors).toEqual([]);
+    expect(result.rows.map((row) => [row.row, row.errors, row.generatedHandleBase])).toEqual([
+      [2, [], null],
+      [5, [], null],
+    ]);
+    const [tricou, cana] = productsOf(result);
+    expect(tricou).toMatchObject({
+      handle: "tricou-bumbac",
+      name: "Tricou din bumbac",
+      currentDescription: "<p>Tricou moale din bumbac organic.</p>",
+      brand: "Atelier Nord",
+      category: "Tricouri",
+      tags: ["bumbac", "vară"],
+      sku: "TRC-S",
+      price: "79.90",
+      imageUrl: "https://cdn.example.com/tricou-1.jpg",
+      source: "shopify-csv",
+    });
+    expect(tricou.raw).toHaveLength(3);
+    expect(cana).toMatchObject({ handle: "cana-ceramica-albastra", sku: "CAN-350", source: "shopify-csv" });
+  });
+
+  describe("the product as Shopify knows it (for the export)", () => {
+    it("keeps the Shopify handle and the Title of an older-format export", () => {
+      const [product] = productsOf(parseProductCsv(fixture("variants.csv")));
+      expect(product).toMatchObject({ shopifyHandle: "tricou-bumbac", shopifyTitle: "Tricou din bumbac" });
+    });
+
+    it("keeps the Shopify handle of a current-format export", () => {
+      const [, cana] = productsOf(parseProductCsv(fixture("shopify-current.csv")));
+      expect(cana).toMatchObject({ shopifyHandle: "cana-ceramica-albastra", shopifyTitle: "Cană ceramică albastră" });
+    });
+
+    it("keeps the Title exactly as in the file, while the name is trimmed", () => {
+      const [product] = productsOf(
+        parseProductCsv(shopifyCsv([{ ...variant("lampa", "10.00"), Title: "  Lampă solară  " }])),
+      );
+      expect(product).toMatchObject({ name: "Lampă solară", shopifyTitle: "  Lampă solară  ", shopifyHandle: "lampa" });
+    });
+
+    it("has neither for a generic CSV", () => {
+      for (const product of productsOf(parseProductCsv(fixture("comma.csv")))) {
+        expect(product).toMatchObject({ shopifyHandle: null, shopifyTitle: null });
+      }
+    });
   });
 
   it("validates after collapsing: nameless variants are fine, a later variant's bad price is ignored", () => {

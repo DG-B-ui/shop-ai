@@ -64,6 +64,13 @@
       "when": 1795163322958,
       "tag": "0008_description_review",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796032397525,
+      "tag": "0009_shopify_identity",
+      "breakpoints": true
     }
   ]
 }

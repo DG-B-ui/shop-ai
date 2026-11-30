@@ -1,9 +1,9 @@
-import { LayoutDashboardIcon, PackageIcon, UploadIcon, type LucideIcon } from "lucide-react";
+import { DownloadIcon, LayoutDashboardIcon, PackageIcon, UploadIcon, type LucideIcon } from "lucide-react";
 
 export type NavItem = {
-  key: "dashboard" | "products" | "import";
+  key: "dashboard" | "products" | "import" | "export";
   /** Without the locale prefix; the i18n Link adds it. */
-  href: "/dashboard" | "/dashboard/products" | "/dashboard/import";
+  href: "/dashboard" | "/dashboard/products" | "/dashboard/import" | "/dashboard/export";
   icon: LucideIcon;
   /** "exact" for a parent route that would otherwise match its children. */
   match: "exact" | "prefix";
@@ -14,6 +14,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { key: "dashboard", href: "/dashboard", icon: LayoutDashboardIcon, match: "exact" },
   { key: "products", href: "/dashboard/products", icon: PackageIcon, match: "prefix" },
   { key: "import", href: "/dashboard/import", icon: UploadIcon, match: "prefix" },
+  { key: "export", href: "/dashboard/export", icon: DownloadIcon, match: "prefix" },
 ];
 
 function trimTrailingSlash(path: string): string {

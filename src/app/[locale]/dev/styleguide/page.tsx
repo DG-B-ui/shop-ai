@@ -21,6 +21,7 @@ import {
 } from "@/components/dev/styleguide-demos";
 import { GenerationErrorsDemo, GenerationStatesDemo } from "@/components/dev/generation-demos";
 import { EditStatesDemo, LongDescriptionEditorDemo, ReviewStatesDemo } from "@/components/dev/review-demos";
+import { ExportSummary } from "@/components/export/export-summary";
 import { IMPORT_STATUS_BADGE } from "@/components/import/import-status";
 import { PREVIEW_COLUMN_CLASSES, PREVIEW_COLUMN_COUNT } from "@/components/import/preview-columns";
 import {
@@ -122,6 +123,21 @@ const SAMPLE_ROWS: SampleRow[] = [
   { row: 4, status: "error", handle: null, name: "", sku: "TRI-001", price: "—", error: "nameRequired" },
   { row: 5, status: "new", handle: "sosete-lana-merinos", name: "Șosete din lână merinos, mărimea 39–42", sku: "", price: "39,00", warning: "rowNoMatchKey" },
   { row: 6, status: "error", handle: "lumanare-parfumata", name: "Lumânare parfumată cu ceară de soia", sku: "LUM-SOI-01", price: "abc", error: "invalidPrice" },
+];
+
+const EXPORT_SUMMARIES = [
+  {
+    label: "some excluded, one with a newer draft",
+    summary: { total: 204, exportable: 61, newerDraft: 3, withoutShopifyHandle: 2, unsafeTitle: 1, notApproved: 140 },
+  },
+  {
+    label: "everything exportable",
+    summary: { total: 12, exportable: 12, newerDraft: 0, withoutShopifyHandle: 0, unsafeTitle: 0, notApproved: 0 },
+  },
+  {
+    label: "nothing to export",
+    summary: { total: 30, exportable: 0, newerDraft: 0, withoutShopifyHandle: 0, unsafeTitle: 0, notApproved: 30 },
+  },
 ];
 
 const SAMPLE_LIST_PARAMS: ProductListParams = { status: "all", page: 2, sort: "updated" };
@@ -456,6 +472,20 @@ function StyleguideContent() {
         <div className="flex flex-col gap-6">
           <ReviewStatesDemo />
           <EditStatesDemo />
+        </div>
+      </Section>
+
+      <Section
+        title="Shopify export"
+        description="The export page from fixed summaries: some products excluded (no Shopify handle, a formula-like name, not approved) and a newer draft; all exportable; nothing to export (download disabled with the reason)."
+      >
+        <div className="flex flex-col gap-8">
+          {EXPORT_SUMMARIES.map((demo) => (
+            <div key={demo.label} className="flex flex-col gap-2">
+              <p className="font-mono text-xs text-muted-foreground">{demo.label}</p>
+              <ExportSummary summary={demo.summary} />
+            </div>
+          ))}
         </div>
       </Section>
 

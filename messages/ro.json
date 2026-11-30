@@ -144,7 +144,9 @@
     "network": "Nu am putut contacta serviciul AI. Încearcă din nou.",
     "refusal": "Modelul AI a refuzat să scrie o descriere pentru acest produs.",
     "maxTokens": "Descrierea generată a fost prea lungă și s-a oprit la jumătate. Încearcă din nou.",
-    "unavailable": "Generarea nu este disponibilă momentan. Încearcă din nou mai târziu."
+    "unavailable": "Generarea nu este disponibilă momentan. Încearcă din nou mai târziu.",
+    "shopNotFound": "Magazinul nu a fost găsit.",
+    "nothingToExport": "Nu ai încă nimic de exportat: aprobă mai întâi descrierea unui produs importat din exportul tău Shopify."
   },
   "Common": {
     "close": "Închide",
@@ -164,7 +166,8 @@
     "import": "Import",
     "openMenu": "Deschide meniul",
     "closeMenu": "Închide meniul",
-    "skipToContent": "Sari la conținut"
+    "skipToContent": "Sari la conținut",
+    "export": "Export"
   },
   "UserMenu": {
     "label": "Contul tău",
@@ -208,7 +211,8 @@
     "noResultsTitle": "Niciun produs găsit",
     "noResultsText": "Niciun produs nu se potrivește cu căutarea sau filtrul ales.",
     "clearFilters": "Șterge filtrele",
-    "backToList": "Înapoi la produse"
+    "backToList": "Înapoi la produse",
+    "exportAction": "Exportă pentru Shopify"
   },
   "ProductStatus": {
     "none": "Fără descriere",
@@ -346,5 +350,27 @@
       "backToLatest": "Înapoi la ultima versiune"
     },
     "newDraftHint": "O versiune mai nouă decât cea aprobată așteaptă revizuirea."
+  },
+  "Export": {
+    "title": "Export pentru Shopify",
+    "intro": "Descarcă descrierile aprobate într-un CSV care actualizează produsele din magazinul tău Shopify.",
+    "summaryTitle": "Ce conține fișierul",
+    "exportable": "{count, plural, =0 {Niciun produs nu va fi exportat} one {Un produs va fi exportat} few {# produse vor fi exportate} other {# de produse vor fi exportate}}",
+    "exportableHint": "Titlu, URL handle, descriere (cu punctele cheie ca listă), titlu SEO și descriere SEO. Variantele, prețurile, stocul și imaginile nu sunt în fișier, deci Shopify le lasă cum sunt.",
+    "newerDraft": "{count, plural, one {Unul dintre ele are} few {# dintre ele au} other {# dintre ele au}} o ciornă mai nouă, neaprobată: se exportă versiunea aprobată.",
+    "excludedTitle": "Nu sunt în fișier",
+    "notApproved": "{count, plural, one {Un produs nu are} few {# produse nu au} other {# de produse nu au}} o descriere aprobată.",
+    "withoutShopifyHandle": "{count, plural, one {Un produs aprobat nu a fost importat} few {# produse aprobate nu au fost importate} other {# de produse aprobate nu au fost importate}} dintr-un export Shopify, deci Shopify nu le poate potrivi. Importă o dată exportul de produse din Shopify ca să rezolvi asta.",
+    "unsafeTitle": "{count, plural, one {Un produs aprobat are numele} few {# produse aprobate au numele} other {# de produse aprobate au numele}} începând cu = + - sau @, pe care un tabel l-ar rula ca formulă.",
+    "shortDescriptionNote": "Descrierea scurtă nu se exportă: CSV-ul de produse Shopify nu are o coloană pentru ea.",
+    "download": "Descarcă CSV",
+    "nothingToExport": "Aprobă descrierea unui produs importat din exportul tău Shopify ca să-l poți exporta.",
+    "stepsTitle": "Cum îl imporți în Shopify",
+    "step1": "Fă întâi o copie: în Shopify, exportă produsele (Produse › Export).",
+    "step2": "Mergi la Produse › Import și alege fișierul descărcat.",
+    "step3": "Bifează „Overwrite products with matching handles” (suprascrie produsele cu același handle); altfel Shopify sare peste produsele care există deja.",
+    "step4": "Pornește importul. Se schimbă doar descrierea și câmpurile SEO.",
+    "titleNote": "Exportă imediat după ce imporți un export Shopify proaspăt: fișierul trimite numele fiecărui produs așa cum era în acel export, deci un nume schimbat între timp în Shopify ar fi readus la cel vechi.",
+    "spreadsheetNote": "Ca să te uiți în fișier, deschide-l în Google Sheets (recomandarea Shopify) sau, în Excel, cu Data › From Text/CSV și UTF-8, ca ș și ț să apară corect."
   }
 }

@@ -48,3 +48,9 @@ export function nextBucharestMidnight(now: Date): Date {
   const p = localParts(now);
   return localMidnight(p.year, p.month, p.day + 1, now);
 }
+
+// The local calendar date of `now` as YYYY-MM-DD (e.g. for file names).
+export function bucharestDate(now: Date): string {
+  const p = localParts(now);
+  return `${p.year}-${String(p.month).padStart(2, "0")}-${String(p.day).padStart(2, "0")}`;
+}

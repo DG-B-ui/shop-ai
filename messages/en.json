@@ -144,7 +144,9 @@
     "network": "We couldn't reach the AI service. Please try again.",
     "refusal": "The AI model declined to write a description for this product.",
     "maxTokens": "The generated description was too long and got cut off. Please try again.",
-    "unavailable": "Generation isn't available right now. Please try again later."
+    "unavailable": "Generation isn't available right now. Please try again later.",
+    "shopNotFound": "Shop not found.",
+    "nothingToExport": "There is nothing to export yet: approve a description of a product imported from your Shopify export first."
   },
   "Common": {
     "close": "Close",
@@ -164,7 +166,8 @@
     "import": "Import",
     "openMenu": "Open menu",
     "closeMenu": "Close menu",
-    "skipToContent": "Skip to content"
+    "skipToContent": "Skip to content",
+    "export": "Export"
   },
   "UserMenu": {
     "label": "Your account",
@@ -208,7 +211,8 @@
     "noResultsTitle": "No products found",
     "noResultsText": "No product matches your search or the selected filter.",
     "clearFilters": "Clear filters",
-    "backToList": "Back to products"
+    "backToList": "Back to products",
+    "exportAction": "Export for Shopify"
   },
   "ProductStatus": {
     "none": "No description",
@@ -346,5 +350,27 @@
       "backToLatest": "Back to the latest version"
     },
     "newDraftHint": "A version newer than the approved one is waiting for review."
+  },
+  "Export": {
+    "title": "Export for Shopify",
+    "intro": "Download the approved descriptions as a CSV that updates the products in your Shopify shop.",
+    "summaryTitle": "What the file contains",
+    "exportable": "{count, plural, =0 {No products will be exported} one {# product will be exported} other {# products will be exported}}",
+    "exportableHint": "Title, URL handle, description (with the key points as a list), SEO title and SEO description. Variants, prices, stock and images aren't in the file, so Shopify leaves them as they are.",
+    "newerDraft": "{count, plural, one {# of them has} other {# of them have}} a newer draft that isn't approved: the approved version is exported.",
+    "excludedTitle": "Not in the file",
+    "notApproved": "{count, plural, one {# product has} other {# products have}} no approved description.",
+    "withoutShopifyHandle": "{count, plural, one {# approved product wasn't} other {# approved products weren't}} imported from a Shopify export, so Shopify can't match {count, plural, one {it} other {them}}. Import your shop's Shopify product export once to fix this.",
+    "unsafeTitle": "{count, plural, one {# approved product has a name} other {# approved products have names}} starting with = + - or @, which a spreadsheet would run as a formula.",
+    "shortDescriptionNote": "The short description isn't exported: Shopify's product CSV has no column for it.",
+    "download": "Download CSV",
+    "nothingToExport": "Approve the description of a product imported from your Shopify export to export it.",
+    "stepsTitle": "How to import it into Shopify",
+    "step1": "Back up first: in Shopify, export your products (Products › Export).",
+    "step2": "Go to Products › Import and choose the downloaded file.",
+    "step3": "Select “Overwrite products with matching handles”, otherwise Shopify skips the products that already exist.",
+    "step4": "Start the import. Only the description and the SEO fields change.",
+    "titleNote": "Export right after importing a fresh Shopify export: the file sends each product's name as it was in that export, so a name you changed in Shopify since then would be changed back.",
+    "spreadsheetNote": "To look at the file, open it in Google Sheets (Shopify's recommendation) or, in Excel, with Data › From Text/CSV and UTF-8, so ș and ț show correctly."
   }
 }
