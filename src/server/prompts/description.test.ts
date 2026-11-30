@@ -8,9 +8,11 @@ import {
   type DescriptionPromptProduct,
 } from "./description";
 
-function product(
-  overrides: Partial<DescriptionPromptProduct> = {},
-): DescriptionPromptProduct {
+// A product as callers pass it (a full row): it has a SKU and a price, which
+// the prompt must leave out.
+type TestProduct = DescriptionPromptProduct & { sku: string | null; price: string | null };
+
+function product(overrides: Partial<TestProduct> = {}): TestProduct {
   return {
     name: "Cană ceramică albastră",
     brand: "Atelier Nord",
@@ -109,7 +111,7 @@ describe("buildDescriptionPrompt", () => {
     expect(factsBlock(en)).toBe(factsBlock(ro));
   });
 
-  it("includes every product fact", () => {
+  it("includes every product fact the description may use", () => {
     const prompt = buildDescriptionPrompt(product());
 
     for (const fact of [
@@ -118,11 +120,18 @@ describe("buildDescriptionPrompt", () => {
       "Căni",
       "ceramică",
       "bucătărie",
-      "CANA-001",
-      "49.90",
       "Blue ceramic mug, 350 ml, dishwasher safe.",
     ]) {
       expect(prompt).toContain(fact);
+    }
+  });
+
+  it("never sends the SKU or the price to the model (task 6b)", () => {
+    for (const language of ["ro", "en"] as const) {
+      const prompt = buildDescriptionPrompt(product(), language);
+      expect(prompt).not.toContain("CANA-001");
+      expect(prompt).not.toContain("49.90");
+      expect(prompt).not.toMatch(/<sku>|<price>/);
     }
   });
 
@@ -141,6 +150,67 @@ describe("buildDescriptionPrompt", () => {
     expect(prompt).toContain("Cană ceramică albastră");
     for (const tag of ["brand", "category", "tags", "sku", "price", "current_description"]) {
       expect(prompt).not.toContain(`<${tag}>`);
+    }
+  });
+});
+
+// Prompt v2 (task 6b): one rule per problem seen in the v1 measurement, in
+// both prompts (docs/measurements/prompt-v1.md).
+describe("Prompt v2 rules", () => {
+  const RO = DESCRIPTION_SYSTEM_PROMPT;
+  const EN = DESCRIPTION_SYSTEM_PROMPT_EN;
+
+  it.each([
+    ["1: no price or SKU", /prețul, moneda[\s\S]*codul produsului sau SKU-ul/i, /price, currency[\s\S]*product code or SKU/i],
+    ["2: no talk about the data", /„din descriere reiese”[\s\S]*„face parte din categoria/, /"the description says"[\s\S]*"part of the … category"/],
+    ["3: no shop voice", /Vocea magazinului: mulțumiri/, /The shop's voice: thanks/],
+    ["4: no invented instructions", /Instrucțiuni de folosire, aplicare, îngrijire, păstrare/, /Instructions for use, application, care, storage/],
+    ["4: nothing inferred from the name", /Nu deduce detalii din numele produsului/, /Don't infer details from the product name/],
+    ["6: no category in the title", /fără categorie și fără separatoare/, /no category and no separators/],
+    ["8: no lists in the long description", /Nu folosi liste \(<ul>, <li>\)/, /Don't use lists \(<ul>, <li>\)/],
+    ["9: the name only where it belongs", /Nu pune numele în bullets/, /Don't put the name in bullets/],
+  ])("states rule %s in Romanian and English", (_label, ro, en) => {
+    expect(RO).toMatch(ro);
+    expect(EN).toMatch(en);
+  });
+
+  it("5: addresses the reader with tu in Romanian, never dumneavoastră", () => {
+    expect(RO).toMatch(/Te adresezi cititorului cu „tu”/);
+    expect(RO).toMatch(/Nu folosi niciodată „dumneavoastră”, „vă”/);
+    expect(EN).toMatch(/Address the reader as "you"/);
+    expect(EN).not.toMatch(/dumneavoastră|„tu”/);
+  });
+
+  it("7: gives the Romanian grammar rules (article at the start, agreement)", () => {
+    expect(RO).toMatch(/La începutul propoziției, substantivul are articol/);
+    expect(RO).toMatch(/acordul și cazul/);
+  });
+
+  // A section heading is a line ending in ":" that isn't a rule ("- …").
+  const HEADING = /^([^\s-][^\n]*):$/gm;
+
+  it("keeps the two prompts mirrored: the same sections in the same order", () => {
+    const headings = (prompt: string) => [...prompt.matchAll(HEADING)].map((match) => match[1]);
+    expect(headings(RO)).toEqual(["Fapte", "Ce nu apare niciodată în text", "Ton și adresare", "Limbă", "Nume și cuvinte cheie", "Câmpuri"]);
+    expect(headings(EN)).toEqual(["Facts", "Never in the text", "Tone and address", "Language", "Name and keywords", "Fields"]);
+  });
+
+  it("has the same number of rules in each mirrored section", () => {
+    const rules = (prompt: string) =>
+      prompt
+        .split(HEADING)
+        // split with a capture group alternates [text, heading, text, …]: keep the section bodies.
+        .filter((_, i) => i > 0 && i % 2 === 0)
+        .map((section) => section.split("\n").filter((line) => line.startsWith("- ")).length);
+    const [ro, en] = [rules(RO), rules(EN)];
+    // Language differs on purpose: the ș/ț rule and the grammar rules are Romanian only.
+    const LANGUAGE = 3;
+    expect(ro.filter((_, i) => i !== LANGUAGE)).toEqual(en.filter((_, i) => i !== LANGUAGE));
+  });
+
+  it("uses no measured or holdout product as an example", () => {
+    for (const prompt of [RO, EN]) {
+      expect(prompt).not.toMatch(/gălbenele|papagal|bambus|eucalipt|câini|pisici|calendula|parrot|bamboo|eucalyptus|dog bed|cat food/i);
     }
   });
 });
