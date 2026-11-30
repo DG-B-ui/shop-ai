@@ -27,6 +27,11 @@ describe("isNavItemActive", () => {
     expect(activeKeys("/dashboard/products/123")).toEqual(["products"]);
   });
 
+  it("marks Export active on its page, after Import in the nav", () => {
+    expect(activeKeys("/dashboard/export")).toEqual(["export"]);
+    expect(NAV_ITEMS.map((navItem) => navItem.key)).toEqual(["dashboard", "products", "import", "export"]);
+  });
+
   it("ignores a trailing slash", () => {
     expect(activeKeys("/dashboard/")).toEqual(["dashboard"]);
     expect(activeKeys("/dashboard/import/")).toEqual(["import"]);

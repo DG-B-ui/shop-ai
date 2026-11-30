@@ -1,4 +1,4 @@
-import { PackageIcon, SearchXIcon, UploadIcon } from "lucide-react";
+import { DownloadIcon, PackageIcon, SearchXIcon, UploadIcon } from "lucide-react";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { useTranslations } from "next-intl";
@@ -78,12 +78,20 @@ function ProductListView({ params, list }: { params: ProductListParams; list: Pr
       description={shopTotal > 0 ? t("count", { count: shopTotal }) : undefined}
       actions={
         shopTotal > 0 && (
-          <Button asChild variant="outline">
-            <Link href="/dashboard/import">
-              <UploadIcon aria-hidden="true" />
-              {t("importAction")}
-            </Link>
-          </Button>
+          <>
+            <Button asChild variant="outline">
+              <Link href="/dashboard/import">
+                <UploadIcon aria-hidden="true" />
+                {t("importAction")}
+              </Link>
+            </Button>
+            <Button asChild variant="outline">
+              <Link href="/dashboard/export">
+                <DownloadIcon aria-hidden="true" />
+                {t("exportAction")}
+              </Link>
+            </Button>
+          </>
         )
       }
     />
