@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bucharestDayStart, nextBucharestMidnight } from "./bucharest-day";
+import { bucharestDate, bucharestDayStart, nextBucharestMidnight } from "./bucharest-day";
 
 const at = (iso: string) => new Date(iso);
 
@@ -40,5 +40,16 @@ describe("nextBucharestMidnight", () => {
 
   it("at exactly midnight, returns the following midnight", () => {
     expect(nextBucharestMidnight(at("2026-11-11T22:00:00Z"))).toEqual(at("2026-11-12T22:00:00Z"));
+  });
+});
+
+describe("bucharestDate", () => {
+  it.each([
+    ["midday", "2026-11-30T10:00:00Z", "2026-11-30"],
+    ["after local midnight in winter (UTC+2)", "2026-11-30T22:30:00Z", "2026-12-01"],
+    ["after local midnight in summer (UTC+3)", "2026-07-31T21:30:00Z", "2026-08-01"],
+    ["before local midnight in summer", "2026-07-31T20:30:00Z", "2026-07-31"],
+  ])("gives the local calendar date, %s", (_label, instant, expected) => {
+    expect(bucharestDate(new Date(instant))).toBe(expected);
   });
 });

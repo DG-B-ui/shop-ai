@@ -144,7 +144,9 @@
     "network": "We couldn't reach the AI service. Please try again.",
     "refusal": "The AI model declined to write a description for this product.",
     "maxTokens": "The generated description was too long and got cut off. Please try again.",
-    "unavailable": "Generation isn't available right now. Please try again later."
+    "unavailable": "Generation isn't available right now. Please try again later.",
+    "shopNotFound": "Shop not found.",
+    "nothingToExport": "There is nothing to export yet: approve a description of a product imported from your Shopify export first."
   },
   "Common": {
     "close": "Close",

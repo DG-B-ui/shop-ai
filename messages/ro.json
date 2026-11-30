@@ -144,7 +144,9 @@
     "network": "Nu am putut contacta serviciul AI. Încearcă din nou.",
     "refusal": "Modelul AI a refuzat să scrie o descriere pentru acest produs.",
     "maxTokens": "Descrierea generată a fost prea lungă și s-a oprit la jumătate. Încearcă din nou.",
-    "unavailable": "Generarea nu este disponibilă momentan. Încearcă din nou mai târziu."
+    "unavailable": "Generarea nu este disponibilă momentan. Încearcă din nou mai târziu.",
+    "shopNotFound": "Magazinul nu a fost găsit.",
+    "nothingToExport": "Nu ai încă nimic de exportat: aprobă mai întâi descrierea unui produs importat din exportul tău Shopify."
   },
   "Common": {
     "close": "Închide",
