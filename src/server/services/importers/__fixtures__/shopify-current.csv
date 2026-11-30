@@ -1,0 +1,5 @@
+Title,URL handle,Description,Vendor,Product category,Type,Tags,Published on online store,Status,SKU,Option1 name,Option1 value,Price,Product image URL,Image position,SEO title,SEO description
+Tricou din bumbac,tricou-bumbac,<p>Tricou moale din bumbac organic.</p>,Atelier Nord,Apparel & Accessories > Clothing,Tricouri,"bumbac, vară",TRUE,active,TRC-S,Mărime,S,79.90,https://cdn.example.com/tricou-1.jpg,1,,
+,tricou-bumbac,,,,,,,,TRC-M,,M,84.90,,,,
+,tricou-bumbac,,,,,,,,TRC-L,,L,89.90,,,,
+Cană ceramică albastră,cana-ceramica-albastra,<p>Cană de 350 ml.</p>,Nordic Home,,Căni,"ceramică, bucătărie",TRUE,active,CAN-350,Title,Default Title,49.90,https://cdn.example.com/cana.jpg,1,,

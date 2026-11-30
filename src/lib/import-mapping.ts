@@ -30,7 +30,8 @@ export const importMappingSchema = z
 // Shopify export headers first, then Romanian and English aliases, all in
 // normalised form (see normaliseHeader).
 const ALIASES: Record<ProductField, string[]> = {
-  handle: ["handle", "slug"],
+  // "url handle": Shopify's current export; "handle": older exports.
+  handle: ["url handle", "handle", "slug"],
   name: ["title", "name", "product name", "nume", "denumire", "denumire produs", "titlu", "produs"],
   currentDescription: ["body (html)", "description", "descriere"],
   brand: ["vendor", "brand", "marca", "producator"],
@@ -38,7 +39,7 @@ const ALIASES: Record<ProductField, string[]> = {
   tags: ["tags", "etichete"],
   sku: ["variant sku", "sku", "cod", "cod produs", "product code"],
   price: ["variant price", "price", "pret"],
-  imageUrl: ["image src", "image", "image url", "imagine"],
+  imageUrl: ["product image url", "image src", "image", "image url", "imagine"],
 };
 
 // For matching headers only; cell values are never normalised. NFD splits

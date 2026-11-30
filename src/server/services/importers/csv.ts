@@ -182,8 +182,12 @@ export function parseProductCsv(bytes: Uint8Array, requestedMapping?: ImportMapp
     raw: Object.fromEntries(headers.map((header, i) => [header, values[i] ?? ""])),
   }));
 
+  // A Shopify export: Title plus the handle column, by its current name
+  // ("URL handle") or the older one ("Handle").
   const source: ProductSource =
-    headers.includes("Handle") && headers.includes("Title") ? "shopify-csv" : "csv";
+    headers.includes("Title") && (headers.includes("URL handle") || headers.includes("Handle"))
+      ? "shopify-csv"
+      : "csv";
   const hasHandleColumn = mapping.includes("handle");
   const rows: ParsedRow[] = [];
 

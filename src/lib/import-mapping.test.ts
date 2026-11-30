@@ -32,6 +32,40 @@ describe("suggestMapping", () => {
     ]);
   });
 
+  // Column names of Shopify's current product CSV (the official sample,
+  // https://help.shopify.com/csv/product_template.csv).
+  it("maps the current Shopify export headers (URL handle, Description, Product image URL)", () => {
+    expect(
+      suggestMapping([
+        "Title",
+        "URL handle",
+        "Description",
+        "Vendor",
+        "Product category",
+        "Type",
+        "Tags",
+        "SKU",
+        "Option1 value",
+        "Price",
+        "Product image URL",
+        "SEO title",
+      ]),
+    ).toEqual([
+      "name",
+      "handle",
+      "currentDescription",
+      "brand",
+      null,
+      "category",
+      "tags",
+      "sku",
+      null,
+      "price",
+      "imageUrl",
+      null,
+    ]);
+  });
+
   it("maps Romanian aliases regardless of case, spacing and diacritics", () => {
     expect(
       suggestMapping(["  DENUMIRE ", "Preț", "Marcă", "Categorie", "Cod produs", "Descriere", "Imagine", "Etichete"]),

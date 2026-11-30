@@ -324,6 +324,34 @@ describe("parseProductCsv: Shopify exports", () => {
     expect(product.raw[2]).toMatchObject({ "Option1 Value": "L", "Variant Price": "89.90" });
   });
 
+  // Shopify's current column names ("URL handle", "Description", "SKU",
+  // "Price", "Product image URL"), as in the official sample product CSV.
+  it("recognises a current-format Shopify export: handles from the file, variants collapsed", () => {
+    const result = parseProductCsv(fixture("shopify-current.csv"));
+
+    expect(result.source).toBe("shopify-csv");
+    expect(result.fileErrors).toEqual([]);
+    expect(result.rows.map((row) => [row.row, row.errors, row.generatedHandleBase])).toEqual([
+      [2, [], null],
+      [5, [], null],
+    ]);
+    const [tricou, cana] = productsOf(result);
+    expect(tricou).toMatchObject({
+      handle: "tricou-bumbac",
+      name: "Tricou din bumbac",
+      currentDescription: "<p>Tricou moale din bumbac organic.</p>",
+      brand: "Atelier Nord",
+      category: "Tricouri",
+      tags: ["bumbac", "vară"],
+      sku: "TRC-S",
+      price: "79.90",
+      imageUrl: "https://cdn.example.com/tricou-1.jpg",
+      source: "shopify-csv",
+    });
+    expect(tricou.raw).toHaveLength(3);
+    expect(cana).toMatchObject({ handle: "cana-ceramica-albastra", sku: "CAN-350", source: "shopify-csv" });
+  });
+
   it("validates after collapsing: nameless variants are fine, a later variant's bad price is ignored", () => {
     const result = parseProductCsv(fixture("variants-bad-price.csv"));
 
