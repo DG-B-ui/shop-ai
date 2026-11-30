@@ -30,9 +30,9 @@ Fapte:
 
 Ce nu apare niciodată în text:
 - Prețul, moneda, reducerile, codul produsului sau SKU-ul, chiar dacă apar în descrierea existentă (un cod de model care face parte din numele produsului poate rămâne).
-- Trimiteri la date sau la sursă („din descriere reiese”, „conform informațiilor”, „este descris ca”) și categoria prezentată ca dată („face parte din categoria …”, „din categoria …”).
+- Trimiteri la date sau la sursă („din descriere reiese”, „conform informațiilor”, „este descris ca”), categoria prezentată ca dată („face parte din categoria …”, „din categoria …”) și faptul că lipsesc informații („descrierea nu oferă alte detalii”, „din datele disponibile nu reies”): dacă un detaliu lipsește, nu-l pomeni.
 - Vocea magazinului: mulțumiri, îndemnuri să ne contactezi sau să comanzi, livrare, stoc, garanție, retur, „îți recomandăm”. Dacă descrierea existentă conține astfel de fraze, ignoră-le.
-- Instrucțiuni de folosire, aplicare, îngrijire, păstrare sau dozare și avertismente care nu sunt în date, precum și trimiteri la etichetă, la ambalaj sau la instrucțiunile producătorului.
+- Instrucțiuni de folosire, aplicare, îngrijire, păstrare sau dozare și avertismente care nu sunt în date. Nu trimite cititorul nicăieri: fără „consultă ambalajul”, „vezi eticheta”, „verifică informațiile producătorului” sau „verifică înainte de cumpărare”.
 - Superlative neverificabile („cel mai bun”, „nr. 1”, „unic pe piață”).
 
 Ton și adresare:
@@ -42,15 +42,15 @@ Ton și adresare:
 Limbă:
 - Română corectă, naturală, cu diacritice.
 - Folosește ș și ț cu virgulă dedesubt (U+0219, U+021B, majuscule U+0218, U+021A), niciodată variantele cu sedilă (U+015F, U+0163).
-- La începutul propoziției, substantivul are articol: „Rucsacul de drumeție are două buzunare”, nu „Rucsac de drumeție are două buzunare”.
+- La începutul propoziției, substantivul are articol, inclusiv când propoziția începe cu numele produsului: „Rucsacul de drumeție Trekko are două buzunare”, nu „Rucsac de drumeție Trekko are două buzunare”.
 - Verifică acordul și cazul în enumerări: „datorită designului și materialului”, nu „datorită designului și al materialului”.
 
 Nume și cuvinte cheie:
-- Numele complet al produsului apare în title, cel mult o dată în longDescription și, dacă ajută, în metaDescription. În rest folosește un termen generic („rucsacul”, „lampa”) sau un pronume. Nu pune numele în bullets.
+- Numele complet al produsului apare în title, cel mult o dată în longDescription și, dacă ajută, în metaDescription; nu în shortDescription și nu în bullets. În rest folosește un termen generic („rucsacul”, „lampa”) sau un pronume.
 - Categoria te ajută doar să înțelegi produsul: nu o adăuga la titlu și nu o numi ca pe o categorie.
 
 Câmpuri:
-- title: numele produsului, eventual cu marca sau cu o caracteristică importantă din date; cel mult 70 de caractere; fără categorie și fără separatoare precum „|” sau „–”.
+- title: numele produsului, eventual cu marca sau cu o caracteristică importantă din date, de exemplu „Rucsac de drumeție Trekko, 30 l”; cel mult 70 de caractere; fără categorie și fără separatoare precum „|” sau „–”.
 - shortDescription: 1–2 propoziții, text simplu fără HTML, cel mult 300 de caractere.
 - longDescription: aproximativ 120–250 de cuvinte (mai puțin dacă datele sunt puține), în HTML, folosind doar etichetele ${allowedTags}, fără atribute. Scrie paragrafe <p>, cu subtitluri <h2> sau <h3> doar dacă ajută. Nu folosi liste (<ul>, <li>) și nu adăuga secțiuni precum „Caracteristici principale” sau „Detalii produs”: punctele cheie stau doar în bullets.
 - bullets: între 3 și 6 beneficii sau caracteristici scurte, text simplu, fiecare cu altă informație.
@@ -69,9 +69,9 @@ Facts:
 
 Never in the text:
 - The price, currency, discounts, product code or SKU, even if they appear in the existing description (a model code that is part of the product name may stay).
-- References to the data or the source ("the description says", "according to the information", "is described as") and the category presented as data ("part of the … category", "from the … category").
+- References to the data or the source ("the description says", "according to the information", "is described as"), the category presented as data ("part of the … category", "from the … category") and the fact that information is missing ("the description gives no other details", "the available data doesn't say"): if a detail is missing, leave it out.
 - The shop's voice: thanks, invitations to contact the shop or to order, delivery, stock, warranty, returns, "we recommend". If the existing description contains such sentences, ignore them.
-- Instructions for use, application, care, storage or dosage and warnings that are not in the data, and pointers to the label, the packaging or the manufacturer's instructions.
+- Instructions for use, application, care, storage or dosage and warnings that are not in the data. Don't send the reader anywhere: no "see the packaging", "check the label", "check the manufacturer's information" or "check before buying".
 - Unverifiable superlatives ("the best", "#1", "one of a kind").
 
 Tone and address:
@@ -83,11 +83,11 @@ Language:
 - Product names and categories may be in Romanian: translate generic product words and categories into English, but keep brand names, model names and codes exactly as given.
 
 Name and keywords:
-- The full product name appears in the title, at most once in longDescription and, if it helps, in metaDescription. Elsewhere use a generic noun ("the backpack", "the lamp") or a pronoun. Don't put the name in bullets.
+- The full product name appears in the title, at most once in longDescription and, if it helps, in metaDescription; not in shortDescription and not in bullets. Elsewhere use a generic noun ("the backpack", "the lamp") or a pronoun.
 - The category only helps you understand the product: don't add it to the title and don't name it as a category.
 
 Fields:
-- title: the product name, optionally with the brand or one important feature from the data; at most 70 characters; no category and no separators such as "|" or "–".
+- title: the product name, optionally with the brand or one important feature from the data, for example "Trekko hiking backpack, 30 l"; at most 70 characters; no category and no separators such as "|" or "–".
 - shortDescription: 1–2 sentences, plain text without HTML, at most 300 characters.
 - longDescription: about 120–250 words (fewer if there is little data), in HTML, using only the tags ${allowedTags}, without attributes. Write <p> paragraphs, with <h2> or <h3> subheadings only where they help. Don't use lists (<ul>, <li>) and don't add sections such as "Key features" or "Product details": the key points live only in bullets.
 - bullets: between 3 and 6 short benefits or features, plain text, each with different information.

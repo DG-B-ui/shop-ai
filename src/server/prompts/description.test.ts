@@ -168,7 +168,11 @@ describe("Prompt v2 rules", () => {
     ["4: nothing inferred from the name", /Nu deduce detalii din numele produsului/, /Don't infer details from the product name/],
     ["6: no category in the title", /fără categorie și fără separatoare/, /no category and no separators/],
     ["8: no lists in the long description", /Nu folosi liste \(<ul>, <li>\)/, /Don't use lists \(<ul>, <li>\)/],
-    ["9: the name only where it belongs", /Nu pune numele în bullets/, /Don't put the name in bullets/],
+    ["9: the name only where it belongs", /nu în shortDescription și nu în bullets/, /not in shortDescription and not in bullets/],
+    // Tuning round 2 (docs/measurements/prompt-v2-round1.md):
+    ["2: say nothing about missing data", /dacă un detaliu lipsește, nu-l pomeni/, /if a detail is missing, leave it out/],
+    ["3/4: never send the reader elsewhere", /Nu trimite cititorul nicăieri/, /Don't send the reader anywhere/],
+    ["6: an example title without a separator", /„Rucsac de drumeție Trekko, 30 l”/, /"Trekko hiking backpack, 30 l"/],
   ])("states rule %s in Romanian and English", (_label, ro, en) => {
     expect(RO).toMatch(ro);
     expect(EN).toMatch(en);
@@ -183,6 +187,8 @@ describe("Prompt v2 rules", () => {
 
   it("7: gives the Romanian grammar rules (article at the start, agreement)", () => {
     expect(RO).toMatch(/La începutul propoziției, substantivul are articol/);
+    // Round 2: the product name opening a sentence needs it too.
+    expect(RO).toMatch(/inclusiv când propoziția începe cu numele produsului/);
     expect(RO).toMatch(/acordul și cazul/);
   });
 
