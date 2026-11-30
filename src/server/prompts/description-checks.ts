@@ -68,6 +68,8 @@ const count = (haystack: string, needle: string) => (needle === "" ? 0 : haystac
 // Phrases, written without diacritics (compared with normalized text).
 const SOURCE_MENTIONS = [
   "din descriere",
+  "descrierea existenta",
+  "descrierea mentioneaza",
   "descrierea produsului",
   "conform descrierii",
   "conform informatiilor",
@@ -85,6 +87,7 @@ const SOURCE_MENTIONS = [
 
 const SHOP_FILLER = [
   "multumim",
+  "recomandam",
   "contacteaza-ne",
   "contactati-ne",
   "ne poti contacta",
@@ -109,6 +112,14 @@ const SHOP_FILLER = [
 
 const INSTRUCTION_HINTS = [
   "instructiunile producatorului",
+  "furnizate de producator",
+  "specificatiile producatorului",
+  "mod de utilizare",
+  "cum se foloseste",
+  "aplica o cantitate",
+  "aplicati o cantitate",
+  "consulta ambalajul",
+  "consultati ambalajul",
   "instructiunile de pe",
   "consulta eticheta",
   "consultati eticheta",
@@ -123,7 +134,22 @@ const INSTRUCTION_HINTS = [
 // The formal form of address, matched in lower-case text with diacritics
 // (comma-below forms), so the future-tense "va" never counts as "vă".
 const FORMAL_ADDRESS =
-  /(?<!\p{L})(dumneavoastră|dvs|vă|vi|voi|vostru|voastră|voștri|voastre|aveți|puteți|sunteți|veți|alegeți|folosiți|găsiți)(?!\p{L})/u;
+  /(?<!\p{L})(dumneavoastră|dvs|vă|vi|voi|vostru|voastră|voștri|voastre|aveți|puteți|sunteți|veți)(?!\p{L})/u;
+
+// Second-person plural verbs ("aplicați", "descoperiți", "simțiți"): a word
+// ending in -ați/-eți/-iți/-âți/-ăți, minus common plural nouns with that ending.
+const FORMAL_VERB = /(?<!\p{L})(\p{L}{2,}(?:ați|eți|iți|âți|ăți))(?!\p{L})/gu;
+const PLURAL_NOUNS_IN_TI = new Set(["bărbați", "frați", "băieți", "soldați", "candidați", "delegați", "poeți", "atleți", "magnați", "împărați"]);
+
+function formalAddress(text: string): string | null {
+  const lower = text.toLowerCase().replace(/ş/g, "ș").replace(/ţ/g, "ț");
+  const word = FORMAL_ADDRESS.exec(lower)?.[1];
+  if (word) return word;
+  for (const [, verb] of lower.matchAll(FORMAL_VERB)) {
+    if (!PLURAL_NOUNS_IN_TI.has(verb)) return verb;
+  }
+  return null;
+}
 
 const FEATURES_HEADING = /<h[23][^>]*>[^<]*(caracteristic|key features|features)[^<]*<\/h[23]>/i;
 
@@ -179,8 +205,8 @@ export function checkDescription(
     }
 
     if (language === "ro") {
-      const formal = FORMAL_ADDRESS.exec(raw.toLowerCase().replace(/ş/g, "ș").replace(/ţ/g, "ț"));
-      if (formal) flag("addressForm", field, `formal "${formal[1]}"`);
+      const formal = formalAddress(raw);
+      if (formal) flag("addressForm", field, `formal "${formal}"`);
     }
 
     const cedilla = /[şţŞŢ]/.exec(raw);

@@ -156,6 +156,41 @@ describe("checkDescription", () => {
     });
   });
 
+  describe("phrases seen in the v1 baseline", () => {
+    it("flags a mention of the existing description (problem 2)", () => {
+      expect(ids(clean({ longDescription: "<p>Descrierea existentă menționează un senzor.</p>" }))).toEqual(
+        only("sourceMention"),
+      );
+    });
+
+    it("flags the shop recommending (problem 3)", () => {
+      expect(ids(clean({ longDescription: "<p>Pentru o viață lungă, recomandăm ștergerea panoului.</p>" }))).toEqual(
+        only("shopFiller"),
+      );
+    });
+
+    it.each([
+      ["a usage section", "<h2>Mod de utilizare</h2><p>Se fixează în pământ.</p>"],
+      ["an application instruction", "<p>Aplică o cantitate mică pe panou.</p>"],
+      ["a pointer to the packaging", "<p>Detaliile sunt pe ambalaj; consultă ambalajul.</p>"],
+      ["the manufacturer's specifications", "<p>Verifică specificațiile furnizate de producător.</p>"],
+    ])("flags %s (problem 4 hint)", (_label, longDescription) => {
+      expect(ids(clean({ longDescription }))).toEqual(only("instructionHint"));
+    });
+
+    it.each([["Aplicați"], ["Descoperiți"], ["simțiți"], ["Repetați"]])(
+      "flags the formal verb form %s (problem 5)",
+      (verb) => {
+        expect(ids(clean({ shortDescription: `${verb} lumina caldă a lămpii.` }))).toEqual(only("addressForm"));
+      },
+    );
+
+    it("doesn't take plural nouns ending in -ți for the formal form", () => {
+      expect(ids(clean({ shortDescription: "Lampa le place și bărbaților, și băieților; frații o montează ușor." }))).toEqual([]);
+      expect(ids(clean({ shortDescription: "Potrivită pentru bărbați, frați și prieteni." }))).toEqual([]);
+    });
+  });
+
   it("flags cedilla diacritics (ş, ţ) without changing anything", () => {
     const output = clean({ shortDescription: "Lampa se încarcă uşor şi luminează aleea." });
     expect(ids(output)).toEqual(only("cedilla"));
