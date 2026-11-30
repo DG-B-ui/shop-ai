@@ -45,6 +45,19 @@
   measured product. Output schema, limits and model settings are unchanged.
   Measured before/after with `npm run ai:measure` on 3 tuned products plus
   a 3-product holdout (docs/measurements/).
+- Shopify export (task 7): one row per product with Shopify's current
+  column names, in the order of its official sample: Title, URL handle,
+  Description, SEO title, SEO description. Description = the approved long
+  description + the bullets as a <ul>. No variant, price, SKU or image
+  column: Shopify leaves missing columns as they are. Only approved
+  versions, and only products imported from a Shopify export:
+  products.shopify_handle and shopify_title (migration 0009) hold the
+  handle and the Title exactly as in that export, so the import updates and
+  never renames or duplicates a product. Exported with "Overwrite products
+  with matching handles". UTF-8 without BOM, LF, every field quoted; a
+  Title starting with = + - @ excludes the product (formula injection).
+  The short description isn't exported (no Shopify column). Sources: the
+  Shopify help pages cited in docs/plans and docs/architecture.md.
 
 ## Tasks
 - [x] 1. Description service (table, ai.ts generateObject, prompt, route, tests)
@@ -100,14 +113,30 @@
 
   Check: `npm run ai:measure` before and after, with the seed shop set to
   RO (same 3 products), comparing tokens, validity and the outputs.
-- [ ] 7. Shopify CSV export. Since 6b the long description has no lists by
-  design, so the Shopify body (Body HTML) must include the bullets.
+- [x] 7. Shopify CSV export. Since 6b the long description has no lists by
+  design, so the Shopify body (Body HTML) must include the bullets. Done:
+  export page + GET /api/export/shopify; the importer now also reads
+  Shopify's current column names ("URL handle"). Migration 0009 must be
+  applied on Neon before merge.
+- [ ] 7b. **Required before the demo:** import the exported file into a
+  Shopify development store (not tested yet; there is no store). Check:
+  the import finishes without errors with "Overwrite products with matching
+  handles"; existing products are updated, none duplicated; variants,
+  prices, stock and images are untouched; Titles unchanged; ș/ț intact in
+  the description and SEO fields.
 - [ ] 5. Photo input (vision)
 - [ ] 8. Playwright MCP set up in Claude Code (claude mcp add playwright),
        then Playwright e2e for the flows + 50-product acceptance run
 - [ ] Milestone: demo recording + first LinkedIn post
 
 ## Later (not Phase 1)
+- Shopify export: the short description as a metafield column
+  ("Short description (product.metafields.custom.short_description)"),
+  which needs the metafield defined in Shopify and shown by the theme.
+- Shopify export: the Title column is the Title from the last imported
+  Shopify export, so a product renamed in Shopify since then would be
+  renamed back. Fixed for good by the Shopify API (Phase 4); until then
+  the export page says to export right after a fresh import.
 - Per-shop form of address (`address_form`: tu / dumneavoastră, RO only):
   additive migration, a dashboard select next to the description language,
   read by the service like the language. Prompt v2 uses "tu" for everyone.
