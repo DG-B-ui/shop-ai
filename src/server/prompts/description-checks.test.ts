@@ -185,6 +185,10 @@ describe("checkDescription", () => {
       },
     );
 
+    it("doesn't take nouns in -ăți or the participle aflați for the formal form (v2 holdout false positives)", () => {
+      expect(ids(clean({ longDescription: "<p>Lampa are proprietăți și calități utile pentru puii aflați afară.</p>" }))).toEqual([]);
+    });
+
     it("doesn't take plural nouns ending in -ți for the formal form", () => {
       expect(ids(clean({ shortDescription: "Lampa le place și bărbaților, și băieților; frații o montează ușor." }))).toEqual([]);
       expect(ids(clean({ shortDescription: "Potrivită pentru bărbați, frați și prieteni." }))).toEqual([]);

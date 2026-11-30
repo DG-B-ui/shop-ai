@@ -35,6 +35,16 @@
   An approved product with a newer version stays "approved" with a "new
   draft" badge. Same fields and limits as generation; HTML sanitized on the
   server with the same function.
+- Prompt v2 (task 6b): the SKU and the price are no longer sent to the
+  model and never appear in a description. Romanian descriptions always
+  address the reader with "tu" (one fixed form for every shop; a per-shop
+  setting is in Later). The long description is prose with subheadings, no
+  lists: the key points live only in bullets. The full product name goes in
+  the title, at most once in the long description and optionally in the
+  meta. RO and EN prompts stay mirrored; prompt examples never use a
+  measured product. Output schema, limits and model settings are unchanged.
+  Measured before/after with `npm run ai:measure` on 3 tuned products plus
+  a 3-product holdout (docs/measurements/).
 
 ## Tasks
 - [x] 1. Description service (table, ai.ts generateObject, prompt, route, tests)
@@ -63,8 +73,12 @@
   Migration 0008 (description source, parent_id) was applied on Neon from
   feat/review before merge, on 2026-11-20: additive, the old production code
   kept working; the existing production rows backfilled as 'generated'.
-- [ ] 6b. Prompt v2 (before the demo). Fix what the 4a measurement showed
-  (RO, effort low):
+- [x] 6b. Prompt v2 (before the demo). Fix what the 4a measurement showed
+  (RO, effort low). Done: before/after in docs/measurements/prompt-v2.md
+  (fixed: price/SKU, category in the title, lists repeating the bullets,
+  formal address, usage instructions; reduced: talk about the data, shop
+  voice, the name in every field; left: agreement slips and an invented
+  word in a few outputs):
   - Price and SKU / product code written into the bullets and text
     ("Cod produs ANI-0197", "Preț: 21.90 lei"), with an inconsistent price
     format (21.90 vs 396,90).
@@ -86,13 +100,25 @@
 
   Check: `npm run ai:measure` before and after, with the seed shop set to
   RO (same 3 products), comparing tokens, validity and the outputs.
-- [ ] 7. Shopify CSV export
+- [ ] 7. Shopify CSV export. Since 6b the long description has no lists by
+  design, so the Shopify body (Body HTML) must include the bullets.
 - [ ] 5. Photo input (vision)
 - [ ] 8. Playwright MCP set up in Claude Code (claude mcp add playwright),
        then Playwright e2e for the flows + 50-product acceptance run
 - [ ] Milestone: demo recording + first LinkedIn post
 
 ## Later (not Phase 1)
+- Per-shop form of address (`address_form`: tu / dumneavoastră, RO only):
+  additive migration, a dashboard select next to the description language,
+  read by the service like the language. Prompt v2 uses "tu" for everyone.
+- Run the description checks (src/server/prompts/description-checks.ts) on
+  every generation and store the flags on the attempt as non-blocking
+  warnings (not in the retry flow).
+- Prompt v2 leftovers (docs/measurements/prompt-v2.md): with very little
+  data the model sometimes says data is missing ("datele disponibile sunt
+  limitate"); agreement slips ("datorită formei … și a materialelor") and an
+  invented word ("pensat"); adaptive thinking switched on in 2 of 12 v2
+  runs (+3–5 s to the first delta). Candidates for the Phase 2 evals.
 - e2e flake: tests/e2e/description-language.spec.ts failed once (a
   toHaveValue check) on the dev server's first compile during Task 6; it
   passed on rerun and 4/4 alone. Look at it when e2e goes into CI (Task 8).

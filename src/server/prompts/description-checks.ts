@@ -137,9 +137,23 @@ const FORMAL_ADDRESS =
   /(?<!\p{L})(dumneavoastră|dvs|vă|vi|voi|vostru|voastră|voștri|voastre|aveți|puteți|sunteți|veți)(?!\p{L})/u;
 
 // Second-person plural verbs ("aplicați", "descoperiți", "simțiți"): a word
-// ending in -ați/-eți/-iți/-âți/-ăți, minus common plural nouns with that ending.
-const FORMAL_VERB = /(?<!\p{L})(\p{L}{2,}(?:ați|eți|iți|âți|ăți))(?!\p{L})/gu;
-const PLURAL_NOUNS_IN_TI = new Set(["bărbați", "frați", "băieți", "soldați", "candidați", "delegați", "poeți", "atleți", "magnați", "împărați"]);
+// ending in -ați/-eți/-iți/-âți, minus common plural nouns and participles
+// with that ending. Not -ăți: those are nouns ("calități", "proprietăți").
+// A hint, not proof: plural participles ("destinați") can still match.
+const FORMAL_VERB = /(?<!\p{L})(\p{L}{2,}(?:ați|eți|iți|âți))(?!\p{L})/gu;
+const PLURAL_NOUNS_IN_TI = new Set([
+  "bărbați",
+  "frați",
+  "băieți",
+  "soldați",
+  "candidați",
+  "delegați",
+  "poeți",
+  "atleți",
+  "magnați",
+  "împărați",
+  "aflați",
+]);
 
 function formalAddress(text: string): string | null {
   const lower = text.toLowerCase().replace(/ş/g, "ș").replace(/ţ/g, "ț");

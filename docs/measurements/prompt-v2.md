@@ -140,3 +140,49 @@ Outputs flagged per check (of 6): nameRepeated 1, bulletsRepeated 3, sourceMenti
 }
 ```
 
+
+## Before / after (v1 → v2)
+
+Counts are outputs with the problem, of 2 runs per product, from reading the outputs (the automatic checks are a guide; see notes). v1: `prompt-v1.md`, `prompt-v1-holdout.md`. v2: this file and `prompt-v2-holdout.md` (final prompt). The first v2 draft is in `prompt-v2-round1.md`.
+
+### Tuned products (C1 Cremă de mâini cu gălbenele, C2 Colivie pentru papagali, C3 Cană ceramică cu capac din bambus)
+
+| # | Problem | C1 v1 → v2 | C2 v1 → v2 | C3 v1 → v2 | Status |
+|---|---|---|---|---|---|
+| 1 | Price / SKU in the text | 1 → 0 | 2 → 0 | 1 → 0 | fixed |
+| 2 | Talk about the data / category as data | 2 → 1 | 2 → 1 | 2 → 1 | reduced: now "datele disponibile sunt limitate…", "conform descrierii produsului" |
+| 3 | Shop voice / filler | 2 → 1 | 2 → 1 | 1 → 0 | reduced: "nu îți putem spune", a "Vezi descrierea…" meta |
+| 4 | Invented usage / care instructions | 2 → 0 | 0 (2 mild) → 0 | 1 (1 mild) → 0 | instructions fixed; mild unsupported claims remain ("ansamblu sobru", "le pot strânge") |
+| 5 | tu vs dumneavoastră | 0 → 0 | 1 → 0 | 0 → 0 | fixed (always "tu") |
+| 6 | Category / separator in the title | 2 → 0 | 2 → 0 | 2 → 0 | fixed |
+| 7 | Grammar slips | 2 → 0 | 0 → 1 | 0 → 2 | changed: articles fixed; "datorită formei … și a materialelor" (2), invented word "pensate" (1) |
+| 8 | Bullets repeated as a list / features section | 2 → 0 | 2 → 0 | 2 → 0 | fixed; one bullet's wording reused in prose in 3/6 (few facts) |
+| 9 | Product name in 4+ fields | 2 → 1 | 2 → 1 | 2 → 0 | reduced |
+
+### Holdout (B Pat pentru câini rotund pufos, S Sare de baie cu eucalipt, F Hrană uscată pentru pisici junior; never used while tuning)
+
+| # | Problem | B v1 → v2 | S v1 → v2 | F v1 → v2 | Status |
+|---|---|---|---|---|---|
+| 1 | Price / SKU in the text | 1 → 0 | 0 → 0 | 2 → 0 (v1: price in the title) | fixed |
+| 2 | Talk about the data / category as data | 2 → 0 | 2 → 1 | 2 → 1 | reduced: "datele produsului sunt limitate", "conform caracteristicilor produsului" |
+| 3 | Shop voice / filler | 1 → 0 | 2 → 1 | 2 → 0 | reduced: "nu putem detalia" (same sentence as row 2) |
+| 4 | Invented usage / care instructions | 1 → 0 | 2 → 0 | 2 → 0 | instructions fixed; mild: "Folosește-o când…", "direct din bol" |
+| 5 | tu vs dumneavoastră | 0 → 0 | 0 → 0 | 1 → 0 | fixed; the 2 v2 automatic flags ("proprietăți", "aflați") are false positives, fixed in the checker afterwards |
+| 6 | Category / price / separator in the title | 0 → 0 | 2 → 0 | 2 → 0 | fixed |
+| 7 | Grammar slips | 1 → 0 | 0 → 0 | 1 → 1 | invented word "pensată" (1) |
+| 8 | Bullets repeated as a list / features section | 2 → 0 | 2 → 0 | 2 → 0 | fixed; "susține o digestie sănătoasă" reused in prose (2/2, a 3-fact product) |
+| 9 | Product name in 4+ fields | 2 → 0 | 2 → 2 | 2 → 0 | reduced; the bath salt keeps the name in the short description |
+
+### Tokens and time to first delta (means; Haiku 5.5, effort low, max_tokens 4000)
+
+| Set | Input v1 → v2 | Output v1 → v2 | Runs with thinking v1 → v2 | TTFD median v1 → v2 | Cost per call v1 → v2 |
+|---|---|---|---|---|---|
+| Tuned (6 runs) | 1,360 → 2,442 | 650 → 672 (434 without the 2 thinking runs) | 0 → 2 (633, 1,059 tokens) | 1.05 s → 1.2 s (4.1 s and 6.6 s when thinking) | $0.00046 → $0.00058 |
+| Holdout (6 runs) | 1,339 → 2,420 | 707 → 417 | 0 → 0 | 1.1 s → 1.15 s | $0.00049 → $0.00045 |
+
+Cost at $0.10 / $0.50 per million input / output tokens. The longer system prompt adds ~1,080 input tokens per call; shorter outputs offset it.
+
+Notes:
+- With very little data (C1, C2, S) the model sometimes explains that data is missing, even though the prompt now forbids it in both rounds. Next step if it matters for the demo: a shorter length target when data is sparse, or a Phase 2 eval that scores it.
+- Adaptive thinking switched on in 2 of 6 tuned runs (never on the holdout), adding 3–5 s before the first delta. Worth watching in the Phase 2 evals.
+- The prompt examples avoid every measured and holdout product (`description.test.ts`).
