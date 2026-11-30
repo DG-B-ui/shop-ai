@@ -374,6 +374,57 @@ describe("confirmImport", () => {
   });
 });
 
+describe("confirmImport: the product as Shopify knows it (for the export)", () => {
+  it("stores the Shopify handle and the Title exactly as in a Shopify export", async () => {
+    const shop = await createShop();
+
+    await importText(shop.id, `${SHOPIFY_HEADER}\nlampa,"  Lampă solară  ",L-1,10.00\n`);
+
+    const [product] = await productsOf(shop.id);
+    expect(product).toMatchObject({
+      handle: "lampa",
+      name: "Lampă solară",
+      shopifyHandle: "lampa",
+      shopifyTitle: "  Lampă solară  ",
+    });
+  });
+
+  it("stores neither for a generic CSV", async () => {
+    const shop = await createShop();
+
+    await importText(shop.id, "Name,SKU\nCană ceramică,CANA-01\n");
+
+    const [product] = await productsOf(shop.id);
+    expect(product).toMatchObject({ shopifyHandle: null, shopifyTitle: null });
+  });
+
+  it("sets the real handle on a product first created from a generic CSV and matched by SKU, keeping its own handle", async () => {
+    const shop = await createShop();
+    await importText(shop.id, "Name,SKU\nCană ceramică,CANA-01\n");
+    const [created] = await productsOf(shop.id);
+
+    await importText(shop.id, `${SHOPIFY_HEADER}\ncana-ceramica-albastra,Cană ceramică albastră,CANA-01,49.90\n`);
+
+    const [updated] = await productsOf(shop.id);
+    expect(updated).toMatchObject({
+      id: created.id,
+      handle: created.handle,
+      shopifyHandle: "cana-ceramica-albastra",
+      shopifyTitle: "Cană ceramică albastră",
+    });
+  });
+
+  it("keeps them when a generic CSV updates the product later", async () => {
+    const shop = await createShop();
+    await importText(shop.id, `${SHOPIFY_HEADER}\ncana,Cană,CANA-01,49.90\n`);
+
+    await importText(shop.id, "Name,SKU,Price\nCană nouă,CANA-01,59.90\n");
+
+    const [product] = await productsOf(shop.id);
+    expect(product).toMatchObject({ name: "Cană nouă", price: "59.90", shopifyHandle: "cana", shopifyTitle: "Cană" });
+  });
+});
+
 describe("unknown shop", () => {
   const shopId = "00000000-0000-4000-8000-000000000000";
 

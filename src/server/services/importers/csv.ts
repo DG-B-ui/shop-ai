@@ -267,7 +267,13 @@ export function parseProductCsv(bytes: Uint8Array, requestedMapping?: ImportMapp
 
     rows.push({
       row: first.row,
-      product: { handle, ...data, source, raw: group.map((line) => line.raw) },
+      product: {
+        handle,
+        ...data,
+        source,
+        ...shopifyIdentity(source, first, main),
+        raw: group.map((line) => line.raw),
+      },
       generatedHandleBase,
       cells: previewCells(fields),
       errors: [],
@@ -276,6 +282,19 @@ export function parseProductCsv(bytes: Uint8Array, requestedMapping?: ImportMapp
 
   rows.sort((a, b) => a.row - b.row);
   return { headers, mapping, mappedFields: mappedFields(mapping), source, fileErrors: [], rows };
+}
+
+// The handle and Title cells exactly as a Shopify export has them, read by
+// header name (current "URL handle" or older "Handle"), whatever the mapping.
+function shopifyIdentity(
+  source: ProductSource,
+  first: Line,
+  main: Line,
+): { shopifyHandle: string | null; shopifyTitle: string | null } {
+  if (source !== "shopify-csv") return { shopifyHandle: null, shopifyTitle: null };
+  const handle = first.raw["URL handle"] || first.raw["Handle"] || "";
+  const title = main.raw["Title"] ?? "";
+  return { shopifyHandle: handle || null, shopifyTitle: title || null };
 }
 
 function previewCells(fields: { name: string; sku: string; price: string }): ParsedRow["cells"] {

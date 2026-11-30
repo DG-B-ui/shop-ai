@@ -75,6 +75,11 @@ export const products = pgTable(
     imageUrl: text("image_url"),
     // Importer that created the row, e.g. "shopify-csv".
     source: text("source").notNull(),
+    // The product as Shopify knows it, set by imports of a Shopify export:
+    // its handle and its Title exactly as in the file. The Shopify CSV export
+    // uses them; null = not exportable (never imported from a Shopify export).
+    shopifyHandle: text("shopify_handle"),
+    shopifyTitle: text("shopify_title"),
     // Original input row(s), kept for columns the importer does not map.
     raw: jsonb("raw").notNull(),
     ...timestamps,

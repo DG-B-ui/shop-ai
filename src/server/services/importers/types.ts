@@ -17,6 +17,12 @@ export type Product = {
   price: string | null;
   imageUrl: string | null;
   source: ProductSource;
+  // The product as Shopify knows it, from a Shopify export only (else null):
+  // the handle and the Title cell exactly as in the file (untrimmed). The
+  // Shopify CSV export writes these back so it updates, and never renames,
+  // the shop's product.
+  shopifyHandle: string | null;
+  shopifyTitle: string | null;
   // The product's original rows, every column, keyed by header.
   raw: Record<string, string>[];
 };

@@ -286,6 +286,11 @@ function updateValues(product: Product, mapped: ProductField[]): PgUpdateSetSour
   for (const field of UPDATABLE_FIELDS) {
     if (mapped.includes(field)) Object.assign(values, { [field]: product[field] });
   }
+  // Set by a Shopify export (also when matched by SKU), never cleared by a
+  // generic CSV: the shop's Shopify handle doesn't change with our files.
+  if (product.shopifyHandle !== null && product.shopifyTitle !== null) {
+    Object.assign(values, { shopifyHandle: product.shopifyHandle, shopifyTitle: product.shopifyTitle });
+  }
   return values;
 }
 
