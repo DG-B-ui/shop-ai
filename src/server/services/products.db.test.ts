@@ -401,6 +401,7 @@ describe("getProduct", () => {
       source: "generated",
       parentId: null,
       model: "claude-haiku-5-5",
+      photoUsed: false,
       createdAt: row.createdAt.toISOString(),
     });
   });

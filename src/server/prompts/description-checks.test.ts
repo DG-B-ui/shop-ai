@@ -29,6 +29,70 @@ const ids = (output: DescriptionOutput, facts = FACTS, language: "ro" | "en" = "
 const only = (id: CheckId) => [id];
 
 describe("checkDescription", () => {
+  // Task 5: talk about the photo instead of the product.
+  describe("photo mentions (photoMention)", () => {
+    it.each([
+      ["ro", { shortDescription: "În imagine se vede o lampă cu panou solar." }],
+      ["ro", { longDescription: "<p>După cum se vede în fotografie, lampa are un țăruș.</p>" }],
+      ["ro", { bullets: ["Panou solar integrat", "Fotografia arată un senzor", "Țăruș inclus"] }],
+      ["ro", { metaDescription: "Lampă solară, ca în poză, cu senzor de mișcare." }],
+      ["en", { shortDescription: "As shown in the photo, the lamp has a stake." }],
+      ["en", { longDescription: "<p>The image shows a solar panel on top.</p>" }],
+      ["en", { metaDescription: "Solar garden lamp (pictured) with a motion sensor." }],
+      // The vision measurement (docs/measurements/vision.md): any of these
+      // words as a whole word, also without a "shows" or "as seen" around it.
+      ["ro", { longDescription: "<p>Pentru că fotografia nu oferă dimensiuni exacte, alege locul cu grijă.</p>" }],
+      ["ro", { shortDescription: "Detaliile din fotografie arată un panou solar." }],
+      ["ro", { bullets: ["Panou solar integrat", "Imaginea redă un țăruș", "Senzor de mișcare"] }],
+      ["ro", { shortDescription: "Lampa are o imagine curată, modernă, potrivită pe alee." }],
+      ["en", { shortDescription: "The photo has a stake at the bottom." }],
+      ["en", { shortDescription: "A lamp with a clean, modern image for your path." }],
+    ] satisfies Array<["ro" | "en", Partial<DescriptionOutput>]>)("flags a %s mention", (language, overrides) => {
+      expect(ids(clean(overrides), FACTS, language)).toEqual(only("photoMention"));
+    });
+
+    it("doesn't flag longer words that start with the same letters", () => {
+      expect(ids(clean({ shortDescription: "Un design imaginativ, cu o lumină de fotograf." }))).toEqual([]);
+      expect(ids(clean({ shortDescription: "Lampa lasă loc imaginației tale în grădină." }))).toEqual([]);
+      expect(
+        ids(clean({ shortDescription: "Photography-ready light with photographic imagery." }), FACTS, "en"),
+      ).toEqual([]);
+    });
+
+    it("uses each language's words only", () => {
+      // "imagine" is a Romanian noun but an ordinary English verb.
+      expect(ids(clean({ shortDescription: "Imagine your path lit all night." }), FACTS, "en")).toEqual([]);
+      // "photo" is not a Romanian word.
+      expect(ids(clean({ shortDescription: "Lampa are un senzor photo integrat." }))).toEqual([]);
+    });
+  });
+
+  // Phrases match whole words only, never inside a longer word (the vision
+  // measurement flagged "retur" inside "șireturi" in every sneaker output).
+  describe("whole-word matching of phrases", () => {
+    it("doesn't flag shop filler inside a longer word", () => {
+      expect(ids(clean({ shortDescription: "Pantofi sport cu șireturi albe și talpă groasă." }))).toEqual([]);
+      expect(ids(clean({ shortDescription: "Lampa are un design garantat modern." }))).toEqual([]);
+    });
+
+    it.each([
+      "Retur gratuit în 30 de zile.",
+      "Returul este gratuit.",
+      "Livrarea durează două zile.",
+      "Livrare rapidă în toată țara.",
+      "Garanția este de doi ani.",
+      "Produsul este în stoc.",
+    ])("still flags the filler word itself and its common forms: %s", (text) => {
+      expect(ids(clean({ shortDescription: text }))).toEqual(only("shopFiller"));
+    });
+
+    it("doesn't flag a source phrase inside a longer word", () => {
+      expect(ids(clean({ shortDescription: "Lampa este descrisă cu grijă, datele primitești nu contează." }))).not.toContain(
+        "sourceMention",
+      );
+    });
+  });
+
   it("flags nothing in a description that follows the rules", () => {
     expect(checkDescription(clean(), FACTS, "ro")).toEqual([]);
   });

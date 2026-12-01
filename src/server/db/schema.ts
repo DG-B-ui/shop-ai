@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import {
+  boolean,
   check,
   foreignKey,
   index,
@@ -130,6 +131,10 @@ export const productDescriptions = pgTable(
     model: text("model"),
     inputTokens: integer("input_tokens"),
     outputTokens: integer("output_tokens"),
+    // The product photo was sent to Claude (task 5). Its size and tokens are on
+    // the generation attempt (generation_attempts.description_id). Defaulted,
+    // so code deployed before migration 0010 keeps inserting; false for edits.
+    photoUsed: boolean("photo_used").notNull().default(false),
     approvedAt: timestamp("approved_at", { withTimezone: true }),
     ...timestamps,
   },
@@ -159,6 +164,10 @@ export const productDescriptions = pgTable(
       .where(sql`${table.status} = 'approved'`),
   ],
 );
+
+// Whether the product photo went into an attempt (task 5): off (not asked
+// for, or no usable image), used, or failed (the attempt went on text-only).
+export const generationPhotoStatus = pgEnum("generation_photo_status", ["off", "used", "failed"]);
 
 export const generationStatus = pgEnum("generation_status", [
   "pending",
@@ -192,6 +201,18 @@ export const generationAttempts = pgTable(
     stopReason: text("stop_reason"),
     // An AiErrorCode (src/server/services/ai.ts), or "internal".
     errorCode: text("error_code"),
+    // The product photo (task 5). photoUrl is the URL tried (re-imports can
+    // change the product's); photoError a PhotoFailureReason
+    // (src/server/services/product-photo.ts); the size is of the image
+    // actually sent, photoTokens estimated as ⌈w/28⌉·⌈h/28⌉ (the API doesn't
+    // report image tokens separately).
+    photoStatus: generationPhotoStatus("photo_status").notNull().default("off"),
+    photoUrl: text("photo_url"),
+    photoError: text("photo_error"),
+    photoWidth: integer("photo_width"),
+    photoHeight: integer("photo_height"),
+    photoBytes: integer("photo_bytes"),
+    photoTokens: integer("photo_tokens"),
     descriptionId: uuid("description_id").references(() => productDescriptions.id, {
       onDelete: "set null",
     }),

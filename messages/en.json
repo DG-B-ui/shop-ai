@@ -134,6 +134,7 @@
   "ApiErrors": {
     "unauthorized": "You need to be signed in.",
     "invalidProductId": "The product ID is not valid.",
+    "invalidRequest": "The request is not valid.",
     "productNotFound": "Product not found.",
     "generationFailed": "We couldn't generate a valid description. Please try again.",
     "quotaUser": "You have used all of today's generations. Try again tomorrow.",
@@ -222,6 +223,14 @@
   },
   "ProductPage": {
     "infoTitle": "Product details",
+    "usePhoto": "Use photo",
+    "photoAlt": "Product photo",
+    "usePhotoHint": "Claude also looks at the product photo; the product data still comes first.",
+    "photoNotices": {
+      "photo_unreachable": "The photo couldn't be loaded, so the description was written from the product data only.",
+      "photo_unsupported": "The photo's format isn't supported, so the description was written from the product data only.",
+      "photo_too_large": "The photo is too large, so the description was written from the product data only."
+    },
     "sku": "SKU",
     "category": "Category",
     "brand": "Brand",

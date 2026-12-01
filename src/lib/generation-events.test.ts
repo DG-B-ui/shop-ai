@@ -21,11 +21,13 @@ const description = {
   source: "generated" as const,
   parentId: null,
   model: "claude-haiku-5-5",
+  photoUsed: true,
   createdAt: "2026-11-12T10:00:00.000Z",
 };
 
 const events: GenerationEvent[] = [
   { type: "started", remaining: 9 },
+  { type: "notice", code: "photo_unreachable" },
   {
     type: "delta",
     deltas: [
@@ -59,12 +61,12 @@ describe("createEventStreamParser", () => {
   });
 
   it("holds an event split across chunks until it completes", () => {
-    const text = encodeEvent(events[1]);
+    const text = encodeEvent(events[2]);
     const parser = createEventStreamParser();
     expect(parser.push(text.slice(0, 5))).toEqual([]);
     expect(parser.push(text.slice(5, 40))).toEqual([]);
     expect(parser.push(text.slice(40, -1))).toEqual([]);
-    expect(parser.push(text.slice(-1))).toEqual([events[1]]);
+    expect(parser.push(text.slice(-1))).toEqual([events[2]]);
   });
 
   it("accepts CRLF line endings", () => {
@@ -107,5 +109,30 @@ describe("descriptionDtoSchema", () => {
 
   it("rejects an unknown source", () => {
     expect(descriptionDtoSchema.safeParse({ ...description, source: "imported" }).success).toBe(false);
+  });
+});
+
+describe("photo input (task 5)", () => {
+  it("round-trips every photo notice code", () => {
+    for (const code of ["photo_unreachable", "photo_unsupported", "photo_too_large"] as const) {
+      const parser = createEventStreamParser();
+      expect(parser.push(encodeEvent({ type: "notice", code }))).toEqual([{ type: "notice", code }]);
+    }
+  });
+
+  it("rejects an unknown notice code", () => {
+    const parser = createEventStreamParser();
+    expect(() => parser.push(`event: notice
+data: {"type":"notice","code":"photo_blurry"}
+
+`)).toThrow(
+      InvalidStreamEventError,
+    );
+  });
+
+  it("requires photoUsed on a description", () => {
+    const withoutPhoto: Partial<typeof description> = { ...description };
+    delete withoutPhoto.photoUsed;
+    expect(descriptionDtoSchema.safeParse(withoutPhoto).success).toBe(false);
   });
 });

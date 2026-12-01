@@ -1,5 +1,6 @@
 import { and, eq, sql } from "drizzle-orm";
 import { hasDescriptionText, sanitizeDescriptionHtml } from "@/lib/description-html";
+import { usablePhotoUrl } from "@/lib/photo-url";
 import { descriptionOutputSchema, type DescriptionOutput } from "@/lib/description-output";
 import {
   diffPartial,
@@ -34,9 +35,12 @@ import {
 import {
   finishGenerationAttempt,
   reserveGenerationAttempt,
+  type AttemptPhoto,
   type GenerationQuota,
 } from "./generation-quota";
+import { ImageFetchError } from "./image-fetch";
 import { parsePartialJson } from "./partial-json";
+import { loadProductPhoto, photoNoticeCode, type ProductPhoto } from "./product-photo";
 
 // Room for adaptive thinking plus ~250 words of HTML and the other fields
 // (the first real call used 1,776 output tokens; thinking counts toward this
@@ -61,6 +65,12 @@ export interface GenerateDescriptionInput {
   productId: string;
   /** Aborting it stops the Claude request; nothing is saved. */
   signal?: AbortSignal;
+  /**
+   * Send the product's photo to Claude too (task 5). Ignored when the product
+   * has no usable image; a photo that can't be loaded never fails the
+   * generation: it continues from the text, with a "notice" event.
+   */
+  usePhoto?: boolean;
 }
 
 export interface DescriptionGeneration {
@@ -86,6 +96,7 @@ export function toDescriptionDto(row: ProductDescriptionRow): DescriptionDto {
     source: row.source,
     parentId: row.parentId,
     model: row.model,
+    photoUsed: row.photoUsed,
     createdAt: row.createdAt.toISOString(),
   };
 }
@@ -119,7 +130,13 @@ interface Prepared {
 
 // Ownership check, then the quota reservation. Throws ProductNotFoundError
 // (before anything is recorded) or QuotaExceededError.
-async function prepare({ userId, shopId, productId, signal }: GenerateDescriptionInput): Promise<Prepared> {
+async function prepare({
+  userId,
+  shopId,
+  productId,
+  signal,
+  usePhoto = false,
+}: GenerateDescriptionInput): Promise<Prepared> {
   // The product together with its shop's description language.
   const [found] = await db
     .select({ product: products, language: shops.descriptionLanguage })
@@ -141,6 +158,10 @@ async function prepare({ userId, shopId, productId, signal }: GenerateDescriptio
   async function* core(): AsyncGenerator<GenerationEvent> {
     let finished = false;
     let retries = 0;
+    // Claude is called only after the photo step; before that nothing is billed.
+    let claudeCalled = false;
+    // Recorded with every outcome, so a failed attempt keeps it too.
+    let photoRecord: AttemptPhoto = { status: "off" };
     const finish = async (...args: Parameters<typeof finishGenerationAttempt>) => {
       finished = true;
       await finishGenerationAttempt(...args);
@@ -148,6 +169,33 @@ async function prepare({ userId, shopId, productId, signal }: GenerateDescriptio
 
     try {
       yield { type: "started", remaining: quota.remaining };
+
+      // The product photo, when asked for and the product has a usable one.
+      let photo: ProductPhoto | null = null;
+      const photoUrl = usePhoto ? usablePhotoUrl(product.imageUrl) : null;
+      if (photoUrl) {
+        const loaded = await loadProductPhoto(photoUrl, { signal }).catch((error: unknown) => {
+          if (error instanceof ImageFetchError && error.code === "cancelled") {
+            throw new AiError("The generation was cancelled while loading the photo", "cancelled");
+          }
+          throw error;
+        });
+        if (loaded.ok) {
+          photo = loaded.photo;
+          photoRecord = {
+            status: "used",
+            url: photoUrl,
+            width: photo.width,
+            height: photo.height,
+            bytes: photo.bytes,
+            tokens: photo.tokens,
+          };
+        } else {
+          photoRecord = { status: "failed", url: photoUrl, error: loaded.reason };
+          yield { type: "notice", code: photoNoticeCode(loaded.reason) };
+        }
+      }
+      const withPhoto = { photo: photo !== null };
 
       let buffer = "";
       let sent: PartialDescription = {};
@@ -161,11 +209,14 @@ async function prepare({ userId, shopId, productId, signal }: GenerateDescriptio
         yield { type: "delta", deltas };
       };
 
-      const generation = streamObject(
-        buildDescriptionPrompt(product, language),
-        descriptionOutputSchema,
-        { system: descriptionSystemPrompt(language), maxTokens: MAX_TOKENS, effort: EFFORT, signal },
-      );
+      claudeCalled = true;
+      const generation = streamObject(buildDescriptionPrompt(product, language, withPhoto), descriptionOutputSchema, {
+        system: descriptionSystemPrompt(language, withPhoto),
+        maxTokens: MAX_TOKENS,
+        effort: EFFORT,
+        signal,
+        ...(photo && { images: [{ mediaType: photo.mediaType, base64: photo.base64 }] }),
+      });
       for await (const event of generation) {
         if (event.type === "text") {
           buffer += event.text;
@@ -183,6 +234,7 @@ async function prepare({ userId, shopId, productId, signal }: GenerateDescriptio
             model: event.model,
             stopReason: event.stopReason,
             apiCalls: event.apiCalls,
+            photoUsed: photo !== null,
           });
           finished = true;
           yield { type: "done", description: toDescriptionDto(saved), remaining: quota.remaining };
@@ -194,8 +246,9 @@ async function prepare({ userId, shopId, productId, signal }: GenerateDescriptio
         await finish(attemptId, {
           status: code === "cancelled" ? "cancelled" : "failed",
           usage: error instanceof AiError ? error.usage : NO_USAGE,
-          apiCalls: code === "config" ? 0 : retries + 1,
+          apiCalls: code === "config" || !claudeCalled ? 0 : retries + 1,
           errorCode: code,
+          photo: photoRecord,
         }).catch((finishError: unknown) => console.error("Could not record the failed attempt", finishError));
       }
       throw error;
@@ -205,8 +258,9 @@ async function prepare({ userId, shopId, productId, signal }: GenerateDescriptio
         await finish(attemptId, {
           status: "cancelled",
           usage: NO_USAGE,
-          apiCalls: retries + 1,
+          apiCalls: claudeCalled ? retries + 1 : 0,
           errorCode: "cancelled",
+          photo: photoRecord,
         }).catch((finishError: unknown) => console.error("Could not record the cancelled attempt", finishError));
       }
     }
@@ -215,7 +269,7 @@ async function prepare({ userId, shopId, productId, signal }: GenerateDescriptio
     // marked succeeded in the same transaction.
     async function save(
       data: DescriptionOutput,
-      call: { usage: StreamUsage; model: string; stopReason: string | null; apiCalls: number },
+      call: { usage: StreamUsage; model: string; stopReason: string | null; apiCalls: number; photoUsed: boolean },
     ): Promise<ProductDescriptionRow> {
       const longDescription = sanitizeDescriptionHtml(data.longDescription);
       if (!hasDescriptionText(longDescription)) {
@@ -234,6 +288,7 @@ async function prepare({ userId, shopId, productId, signal }: GenerateDescriptio
             ...data,
             longDescription,
             language,
+            photoUsed: call.photoUsed,
             model: call.model,
             inputTokens: call.usage.inputTokens,
             outputTokens: call.usage.outputTokens,
@@ -248,6 +303,7 @@ async function prepare({ userId, shopId, productId, signal }: GenerateDescriptio
             apiCalls: call.apiCalls,
             stopReason: call.stopReason,
             descriptionId: saved.id,
+            photo: photoRecord,
           },
           tx,
         );

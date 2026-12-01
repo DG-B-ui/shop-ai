@@ -47,6 +47,7 @@ export function ProductDescription({
   quota,
   hasApproved,
   hasNewDraft,
+  photoUrl,
 }: {
   productId: string;
   /** The version on screen: the latest, or an older one (?v=). */
@@ -59,10 +60,18 @@ export function ProductDescription({
   quota: QuotaView;
   hasApproved: boolean;
   hasNewDraft: boolean;
+  /** The product photo Claude may use (usablePhotoUrl), or null. */
+  photoUrl: string | null;
 }) {
   const t = useTranslations("Review");
   const router = useRouter();
-  const { state: generation, generate, cancel } = useDescriptionStream(productId);
+  const { state: generation, generate: generateWith, cancel } = useDescriptionStream(productId);
+  // Off by default (task 5, owner's decision after docs/measurements/vision.md):
+  // with the photo, Haiku invented details in 9 of 24 runs (a material named
+  // from the photo, label text copied) against 0 of 8 text-only. It goes back
+  // on only when tuned photo rules bring inventions to the text-only level.
+  const [usePhoto, setUsePhoto] = useState(false);
+  const generate = useCallback(() => generateWith(photoUrl !== null && usePhoto), [generateWith, photoUrl, usePhoto]);
   const [edit, setEdit] = useState<EditState | null>(null);
   const [serverIssues, setServerIssues] = useState<EditIssues | null>(null);
   const [saveError, setSaveError] = useState<ReviewErrorCode | null>(null);
@@ -144,6 +153,7 @@ export function ProductDescription({
         showGeneration={!older}
         parentVersion={parentVersion}
         hasNewDraft={hasNewDraft}
+        photo={photoUrl === null ? undefined : { src: photoUrl, checked: usePhoto, onCheckedChange: setUsePhoto }}
         banner={
           older && saved && latestVersion !== null && !edit ? (
             <VersionBanner version={saved.version} latestVersion={latestVersion} latestHref={latestHref} />

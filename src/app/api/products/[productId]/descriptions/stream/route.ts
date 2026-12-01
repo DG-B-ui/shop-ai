@@ -13,7 +13,7 @@ export async function POST(
   request: Request,
   ctx: RouteContext<"/api/products/[productId]/descriptions/stream">,
 ) {
-  const req = await readDescriptionRequest(ctx.params);
+  const req = await readDescriptionRequest(request, ctx.params);
   if (req instanceof Response) return req;
 
   // Aborted when the client disconnects or the response stream is cancelled.
@@ -27,6 +27,7 @@ export async function POST(
       userId: req.userId,
       shopId: req.shopId,
       productId: req.productId,
+      usePhoto: req.usePhoto,
       signal: abort.signal,
     });
   } catch (err) {

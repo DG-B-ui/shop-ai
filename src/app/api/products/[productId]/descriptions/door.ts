@@ -18,9 +18,29 @@ export interface DescriptionRequest {
   userId: string;
   shopId: string;
   productId: string;
+  /** From the optional JSON body; false when absent (task 5). */
+  usePhoto: boolean;
 }
 
 const paramsSchema = z.object({ productId: z.uuid() });
+
+// The optional body: { usePhoto?: boolean }. No body means no photo, so doors
+// other than the product page (REST, MCP) opt in explicitly.
+const bodySchema = z.strictObject({ usePhoto: z.boolean().optional() });
+
+async function readBody(request: Request): Promise<z.infer<typeof bodySchema> | null> {
+  const text = await request.text().catch(() => null);
+  if (text === null) return null;
+  if (text.trim() === "") return {};
+  let json: unknown;
+  try {
+    json = JSON.parse(text);
+  } catch {
+    return null;
+  }
+  const parsed = bodySchema.safeParse(json);
+  return parsed.success ? parsed.data : null;
+}
 
 function jsonError(status: number, message: string, extra: Record<string, unknown> = {}) {
   return Response.json({ error: message, ...extra }, { status });
@@ -28,6 +48,7 @@ function jsonError(status: number, message: string, extra: Record<string, unknow
 
 // The signed-in user's request for one product id, or the error response.
 export async function readDescriptionRequest(
+  request: Request,
   params: Promise<{ productId: string }>,
 ): Promise<DescriptionRequest | Response> {
   const requestHeaders = await headers();
@@ -39,11 +60,20 @@ export async function readDescriptionRequest(
   const parsed = paramsSchema.safeParse(await params);
   if (!parsed.success) return jsonError(400, t("invalidProductId"));
 
+  const body = await readBody(request);
+  if (!body) return jsonError(400, t("invalidRequest"));
+
   // shopId always comes from the session, never from the request.
   const shop = await getShopForOwner(session.user.id);
   if (!shop) return jsonError(404, t("productNotFound"));
 
-  return { t, userId: session.user.id, shopId: shop.id, productId: parsed.data.productId };
+  return {
+    t,
+    userId: session.user.id,
+    shopId: shop.id,
+    productId: parsed.data.productId,
+    usePhoto: body.usePhoto ?? false,
+  };
 }
 
 type ApiErrorKey = Parameters<Translator>[0];

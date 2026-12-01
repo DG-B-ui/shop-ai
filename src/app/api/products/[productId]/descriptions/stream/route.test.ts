@@ -136,6 +136,7 @@ describe("POST /api/products/[productId]/descriptions/stream", () => {
       userId: "user-1",
       shopId: SHOP.id,
       productId: PRODUCT_ID,
+      usePhoto: false,
       signal: expect.any(AbortSignal),
     });
   });
@@ -172,5 +173,61 @@ describe("POST /api/products/[productId]/descriptions/stream", () => {
     await reader.cancel();
 
     expect(serviceSignal().aborted).toBe(true);
+  });
+});
+
+const RESULT = runWith(EVENTS);
+
+// Task 5: the optional { usePhoto } body; the route only passes the flag on.
+describe("POST /api/products/[productId]/descriptions/stream with the photo option", () => {
+  beforeEach(() => {
+    vi.mocked(startDescriptionGeneration).mockReset();
+    getSession.mockReset().mockResolvedValue({ user: { id: "user-1" } });
+    getShopForOwner.mockReset().mockResolvedValue(SHOP);
+    headers.mockReset().mockResolvedValue(new Headers());
+  });
+
+  function postBody(body: BodyInit | null, contentType = "application/json") {
+    return POST(
+      new Request(`http://localhost/api/products/${PRODUCT_ID}/descriptions/stream`, {
+        method: "POST",
+        body,
+        headers: body === null ? {} : { "Content-Type": contentType },
+      }),
+      { params: Promise.resolve({ productId: PRODUCT_ID }) },
+    );
+  }
+
+  it.each([true, false])("passes usePhoto=%s to the service", async (usePhoto) => {
+    vi.mocked(startDescriptionGeneration).mockResolvedValue(RESULT as never);
+
+    await postBody(JSON.stringify({ usePhoto }));
+
+    expect(startDescriptionGeneration).toHaveBeenCalledWith(expect.objectContaining({ usePhoto }));
+  });
+
+  it.each([
+    ["no body", null],
+    ["an empty body", ""],
+    ["an empty object", "{}"],
+  ])("passes usePhoto=false for %s", async (_label, body) => {
+    vi.mocked(startDescriptionGeneration).mockResolvedValue(RESULT as never);
+
+    await postBody(body);
+
+    expect(startDescriptionGeneration).toHaveBeenCalledWith(expect.objectContaining({ usePhoto: false }));
+  });
+
+  it.each([
+    ["a non-boolean usePhoto", JSON.stringify({ usePhoto: "yes" })],
+    ["an unknown field", JSON.stringify({ usePhoto: true, model: "claude-opus-5-5" })],
+    ["a JSON array", "[]"],
+    ["text that isn't JSON", "usePhoto=true"],
+  ])("returns 400 for %s and does not generate", async (_label, body) => {
+    const response = await postBody(body);
+
+    expect(response.status).toBe(400);
+    expect(await response.json()).toEqual({ error: "Cererea nu este validă." });
+    expect(startDescriptionGeneration).not.toHaveBeenCalled();
   });
 });

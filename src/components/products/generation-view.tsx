@@ -9,7 +9,8 @@ import { fieldProgress, isRunning, type GenerationState } from "@/lib/generation
 import { effectiveQuota, type QuotaView } from "@/lib/generation-ui";
 import { DescriptionPanel } from "./description-panel";
 import { GenerationAlert } from "./generation-alert";
-import { GenerationControls } from "./generation-controls";
+import { GenerationControls, type PhotoOption } from "./generation-controls";
+import { PhotoNotice } from "./photo-notice";
 
 // The version the card shows: a finished run's draft until the refreshed page
 // brings it (or something newer), else the saved version. The review actions
@@ -41,6 +42,7 @@ export function GenerationView({
   showGeneration = true,
   parentVersion = null,
   hasNewDraft = false,
+  photo,
 }: {
   state: GenerationState;
   /** The version on screen (the latest one unless an older one is viewed). */
@@ -60,6 +62,8 @@ export function GenerationView({
   /** The version the saved one was edited from. */
   parentVersion?: number | null;
   hasNewDraft?: boolean;
+  /** The "Use photo" checkbox; only for a product with a usable photo. */
+  photo?: PhotoOption;
 }) {
   const t = useTranslations("ProductPage");
   const tReview = useTranslations("Review");
@@ -101,6 +105,7 @@ export function GenerationView({
           editing={editing}
           quota={quota}
           leading={shown && !editing ? reviewActions : undefined}
+          photo={photo}
           onGenerate={onGenerate}
           onCancel={onCancel}
         />
@@ -109,6 +114,7 @@ export function GenerationView({
       )}
 
       {showGeneration && <GenerationAlert state={state} onRetry={onGenerate} />}
+      {showGeneration && <PhotoNotice code={state.notice} />}
 
       <p aria-live="polite" className="sr-only">
         {announcement}

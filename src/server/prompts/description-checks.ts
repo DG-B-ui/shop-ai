@@ -3,7 +3,7 @@ import type { DescriptionOutput } from "@/lib/description-output";
 import { htmlToPlainText } from "@/lib/description-text";
 
 // Automatic checks for the problems Prompt v2 targets (docs/phase-1.md,
-// task 6b), run by `npm run ai:measure` on every output so prompt versions
+// task 6b), plus talk about the product photo (task 5), run by `npm run ai:measure` on every output so prompt versions
 // are compared the same way. Heuristics that flag, never fix: nothing here
 // runs in the generation path. Grammar (problem 7) and whether a claim is
 // actually in the data (the rest of problem 4) need a human reader.
@@ -17,7 +17,8 @@ export type CheckId =
   | "categoryInTitle"
   | "bulletsRepeated"
   | "nameRepeated"
-  | "cedilla";
+  | "cedilla"
+  | "photoMention";
 
 // The task 6b problem each check is about (null: not one of the nine).
 export const CHECK_PROBLEMS: Record<CheckId, number | null> = {
@@ -30,6 +31,7 @@ export const CHECK_PROBLEMS: Record<CheckId, number | null> = {
   bulletsRepeated: 8,
   nameRepeated: 9,
   cedilla: null,
+  photoMention: null,
 };
 
 export type CheckField = keyof DescriptionOutput;
@@ -63,11 +65,19 @@ const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&
 // `term` as a whole word (not inside a longer word or number).
 const wholeWord = (term: string) => new RegExp(`(?<![\\p{L}\\p{N}])${term}(?![\\p{L}\\p{N}])`, "u");
 
+const phrasePatterns = (phrases: string[]) =>
+  phrases.map((phrase) => [phrase, wholeWord(escapeRegExp(phrase))] as const);
+const firstMatch = (patterns: ReadonlyArray<readonly [string, RegExp]>, text: string) =>
+  patterns.find(([, pattern]) => pattern.test(text))?.[0];
+
 const count = (haystack: string, needle: string) => (needle === "" ? 0 : haystack.split(needle).length - 1);
 
-// Phrases, written without diacritics (compared with normalized text).
+// Phrases, written without diacritics (compared with normalized text) and
+// matched as whole words, never inside a longer word ("retur" in "șireturi"),
+// so each list names the inflected forms it means.
 const SOURCE_MENTIONS = [
   "din descriere",
+  "din descrierea",
   "descrierea existenta",
   "descrierea mentioneaza",
   "descrierea produsului",
@@ -95,9 +105,12 @@ const SHOP_FILLER = [
   "sa ne contactati",
   "sa ne contactezi",
   "livrare",
+  "livrarea",
   "in stoc",
   "garantie",
+  "garantia",
   "retur",
+  "returul",
   "comanda acum",
   "comandati acum",
   "thank you",
@@ -109,6 +122,24 @@ const SHOP_FILLER = [
   "warranty",
   "order now",
 ];
+
+// Talk about the photo instead of the product (task 5, photo rule 5), per
+// language: "imagine" is a Romanian noun but an ordinary English verb. The
+// single words catch what the vision measurement found without a "shows"
+// around them ("Pentru că fotografia nu oferă…"); as whole words,
+// "imaginativ", "fotograf" or "photography" don't count.
+const PHOTO_MENTIONS: Record<DescriptionLanguage, string[]> = {
+  ro: ["fotografia", "fotografie", "imaginea", "imagine", "in poza", "ca in poza", "poza arata", "se vede in"],
+  en: [
+    "photo",
+    "image",
+    "pictured",
+    "as shown",
+    "as seen in",
+    "in the picture",
+    "the picture shows",
+  ],
+};
 
 const INSTRUCTION_HINTS = [
   "instructiunile producatorului",
@@ -130,6 +161,16 @@ const INSTRUCTION_HINTS = [
   "check the label",
   "read the label",
 ];
+
+const PHRASE_CHECKS = [
+  ["sourceMention", phrasePatterns(SOURCE_MENTIONS)],
+  ["shopFiller", phrasePatterns(SHOP_FILLER)],
+  ["instructionHint", phrasePatterns(INSTRUCTION_HINTS)],
+] as const;
+const PHOTO_PATTERNS = {
+  ro: phrasePatterns(PHOTO_MENTIONS.ro),
+  en: phrasePatterns(PHOTO_MENTIONS.en),
+} satisfies Record<DescriptionLanguage, unknown>;
 
 // The formal form of address, matched in lower-case text with diacritics
 // (comma-below forms), so the future-tense "va" never counts as "vă".
@@ -209,12 +250,8 @@ export function checkDescription(
     if (price?.test(text)) flag("priceOrSku", field, `price ${facts.price}`);
     if (currency.test(text)) flag("priceOrSku", field, "amount in lei/RON");
 
-    for (const [id, phrases] of [
-      ["sourceMention", SOURCE_MENTIONS],
-      ["shopFiller", SHOP_FILLER],
-      ["instructionHint", INSTRUCTION_HINTS],
-    ] as const) {
-      const found = phrases.find((phrase) => text.includes(phrase));
+    for (const [id, patterns] of PHRASE_CHECKS) {
+      const found = firstMatch(patterns, text);
       if (found) flag(id, field, `"${found}"`);
     }
 
@@ -222,6 +259,9 @@ export function checkDescription(
       const formal = formalAddress(raw);
       if (formal) flag("addressForm", field, `formal "${formal}"`);
     }
+
+    const photo = firstMatch(PHOTO_PATTERNS[language], text);
+    if (photo) flag("photoMention", field, `"${photo}"`);
 
     const cedilla = /[şţŞŢ]/.exec(raw);
     if (cedilla) flag("cedilla", field, `"${cedilla[0]}"`);

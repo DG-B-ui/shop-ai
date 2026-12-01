@@ -11,15 +11,18 @@ type LoadState = "loading" | "loaded" | "failed";
 // has actually loaded, so a slow, lazy (not yet in view) or broken image never
 // leaves an empty box. Images are external (e.g. the Shopify CDN) and already
 // sized there, so they skip the Next image optimizer (no remotePatterns
-// needed). Decorative: the product name is always next to it.
+// needed). Decorative by default: the product name is always next to it.
 export function ProductThumbnail({
   src,
   size = 40,
   className,
+  alt = "",
 }: {
   src: string | null;
   size?: number;
   className?: string;
+  /** Only where the image itself carries meaning (e.g. the photo sent to Claude). */
+  alt?: string;
 }) {
   const [state, setState] = useState<LoadState>("loading");
 
@@ -42,7 +45,7 @@ export function ProductThumbnail({
         <Image
           ref={checkSettled}
           src={src}
-          alt=""
+          alt={alt}
           width={size}
           height={size}
           unoptimized

@@ -126,6 +126,7 @@ const BASE: DescriptionDto = {
   source: "generated",
   parentId: null,
   model: "claude-haiku-5-5",
+  photoUsed: false,
   createdAt: "2026-11-12T10:00:00.000Z",
 };
 

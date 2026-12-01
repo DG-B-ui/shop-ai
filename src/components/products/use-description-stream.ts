@@ -20,7 +20,8 @@ export function useDescriptionStream(productId: string) {
   const router = useRouter();
   const t = useTranslations("ProductPage");
 
-  const generate = useCallback(() => {
+  // usePhoto: also send the product photo (the "Use photo" checkbox, task 5).
+  const generate = useCallback((usePhoto = false) => {
     if (controllerRef.current) return; // a run is in progress
     const controller = new AbortController();
     controllerRef.current = controller;
@@ -37,7 +38,7 @@ export function useDescriptionStream(productId: string) {
       }
     };
 
-    void runGeneration({ productId, signal: controller.signal, dispatch: onAction }).finally(() => {
+    void runGeneration({ productId, signal: controller.signal, usePhoto, dispatch: onAction }).finally(() => {
       if (controllerRef.current === controller) controllerRef.current = null;
     });
   }, [productId, router, t]);

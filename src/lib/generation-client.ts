@@ -26,6 +26,8 @@ export interface RunGenerationInput {
   productId: string;
   /** Aborting it cancels the run (and, on the server, the Claude request). */
   signal: AbortSignal;
+  /** Send the product photo to Claude too (task 5); the server ignores it without a usable photo. */
+  usePhoto?: boolean;
   dispatch: (action: GenerationAction) => void;
   fetch?: typeof fetch;
 }
@@ -33,6 +35,7 @@ export interface RunGenerationInput {
 export async function runGeneration({
   productId,
   signal,
+  usePhoto = false,
   dispatch,
   fetch: fetchFn = fetch,
 }: RunGenerationInput): Promise<void> {
@@ -40,7 +43,12 @@ export async function runGeneration({
 
   let response: Response;
   try {
-    response = await fetchFn(generationStreamUrl(productId), { method: "POST", signal });
+    response = await fetchFn(generationStreamUrl(productId), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ usePhoto }),
+      signal,
+    });
   } catch {
     if (signal.aborted) cancelled();
     else dispatch({ type: "failed", code: "network" });

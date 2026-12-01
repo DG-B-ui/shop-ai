@@ -6,6 +6,17 @@ import { useId, type ReactNode } from "react";
 import { Spinner } from "@/components/states/spinner";
 import { Button } from "@/components/ui/button";
 import type { QuotaView } from "@/lib/generation-ui";
+import { cn, focusRing } from "@/lib/utils";
+import { ProductThumbnail } from "./product-thumbnail";
+
+// The "Use photo" option (task 5): shown only for a product with a usable
+// photo; the caller owns the checked state.
+export interface PhotoOption {
+  /** The image shown next to the checkbox. */
+  src: string;
+  checked: boolean;
+  onCheckedChange: (checked: boolean) => void;
+}
 
 // The daily limits reset at midnight in Bucharest, whatever the viewer's zone.
 const RESET_TIME_ZONE = "Europe/Bucharest";
@@ -14,7 +25,8 @@ const RESET_TIME_ZONE = "Europe/Bucharest";
 // When a daily limit is reached the button is disabled and says why and when
 // it resets. Once a version exists, Regenerate is an outline button: the
 // review actions (`leading`, e.g. Approve) come first. While the owner edits,
-// generating is disabled until the edits are saved or discarded.
+// generating is disabled until the edits are saved or discarded. With a
+// photo, a "Use photo" checkbox and the thumbnail sit under the buttons.
 export function GenerationControls({
   hasVersion,
   hasApproved,
@@ -22,6 +34,7 @@ export function GenerationControls({
   editing = false,
   quota,
   leading,
+  photo,
   onGenerate,
   onCancel,
 }: {
@@ -34,6 +47,7 @@ export function GenerationControls({
   quota: QuotaView;
   /** Buttons before Generate / Regenerate (the review actions). */
   leading?: ReactNode;
+  photo?: PhotoOption;
   onGenerate: () => void;
   onCancel: () => void;
 }) {
@@ -45,6 +59,7 @@ export function GenerationControls({
   const blockedId = `${id}-blocked`;
   const hintId = `${id}-hint`;
   const editingId = `${id}-editing`;
+  const photoHintId = `${id}-photo-hint`;
 
   const blocked = quota.blockedBy !== null;
   const showHint = hasApproved && !blocked && !editing;
@@ -83,6 +98,26 @@ export function GenerationControls({
           </span>
         )}
       </div>
+
+      {photo && (
+        <div className="flex items-center gap-3">
+          <ProductThumbnail src={photo.src} size={40} alt={t("photoAlt")} />
+          <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm has-disabled:cursor-not-allowed has-disabled:opacity-60 md:min-h-0">
+            <input
+              type="checkbox"
+              className={cn("size-4 shrink-0 cursor-[inherit] rounded-sm accent-primary", focusRing)}
+              checked={photo.checked}
+              disabled={running || editing}
+              aria-describedby={photoHintId}
+              onChange={(event) => photo.onCheckedChange(event.target.checked)}
+            />
+            {t("usePhoto")}
+          </label>
+          <span id={photoHintId} className="sr-only">
+            {t("usePhotoHint")}
+          </span>
+        </div>
+      )}
 
       {blocked && (
         <p

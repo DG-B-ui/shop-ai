@@ -61,6 +61,27 @@
   Title starting with = + - @ excludes the product (formula injection).
   The short description isn't exported (no Shopify column). Sources: the
   Shopify help pages cited in docs/plans and docs/architecture.md.
+- Photo input (task 5): an optional "Use photo" checkbox per generation,
+  shown only for a product with a usable image, **off by default** (owner's
+  decision after the measurement: with the photo, Haiku invented details in
+  9 of 24 runs against 0 of 8 text-only; docs/measurements/vision.md). Only
+  the product's existing image URL, no uploads. The server fetches it (not
+  the API's url source: we control size and cost, see failures before the
+  call, and it works on every platform), with an SSRF guard (http(s), ports
+  80/443, every resolved address public and pinned for the connection,
+  redirects re-checked, at most 3; 5 s, 10 MB, Content-Type plus magic
+  bytes), resizes it with sharp 0.35.5 to 512 px on the long side (picked by
+  measurement) and sends it as base64 JPEG before the text. The CSV data
+  wins: mirrored RO/EN photo rules, added to the system prompt only when a
+  photo is sent. A photo that can't be used never fails the generation: it
+  continues text-only with a localized notice. Quota unchanged (one
+  generation = one slot). Recorded: generation_attempts.photo_status
+  (off/used/failed), photo_url, photo_error, photo size, bytes and estimated
+  tokens; product_descriptions.photo_used (migration 0010, additive). The
+  seed shop's picsum.photos images count as "no image" (no checkbox, nothing
+  fetched) until Task 7.5 gives the demo shop real photos. Description checks
+  now match phrases as whole words only, and a photoMention check flags talk
+  about the photo.
 
 ## Tasks
 - [x] 1. Description service (table, ai.ts generateObject, prompt, route, tests)
@@ -127,12 +148,27 @@
   handles"; existing products are updated, none duplicated; variants,
   prices, stock and images are untouched; Titles unchanged; ș/ț intact in
   the description and SEO fields.
-- [ ] 5. Photo input (vision)
+- [x] 5. Photo input (vision). Done: fetch + resize service, photo rules,
+  checkbox (off by default) and notice, attempt/version records, measured on
+  4 fixture products with matching photos (scripts/data/vision-fixtures/,
+  docs/measurements/vision.md). Migration 0010 must be applied on Neon
+  before merge.
 - [ ] 8. Playwright MCP set up in Claude Code (claude mcp add playwright),
        then Playwright e2e for the flows + 50-product acceptance run
 - [ ] Milestone: demo recording + first LinkedIn post
 
 ## Later (not Phase 1)
+- Photo-rule tuning (own task, before the photo default can go back on).
+  What the task 5 measurement found (docs/measurements/vision.md): a
+  material named from the photo (stool "din lemn" in 6/6 Haiku runs and on
+  Sonnet 5.5), label text copied (flask: "Shuttle Wide Light & Compact",
+  "text în limba japoneză"), talk about the photo ("Pentru că fotografia nu
+  oferă…"), and adaptive thinking on every data/photo conflict (first delta
+  3.6–6.7 s, about 2× the cost). Re-measure on the vision fixtures plus a
+  new holdout; turn the default back on only if inventions are at the
+  text-only level.
+- Photo input: a "with photo" marker in the version history, and an
+  optional per-shop default for the checkbox.
 - Shopify export: the short description as a metafield column
   ("Short description (product.metafields.custom.short_description)"),
   which needs the metafield defined in Shopify and shown by the theme.
