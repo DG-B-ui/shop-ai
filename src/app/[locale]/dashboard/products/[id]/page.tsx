@@ -29,6 +29,7 @@ import { auth } from "@/server/auth";
 import { getVersion, listVersions, type VersionSummary } from "@/server/services/description-review";
 import { getGenerationQuota } from "@/server/services/generation-quota";
 import { getProduct, type ProductDetail } from "@/server/services/products";
+import { usablePhotoUrl } from "@/lib/photo-url";
 import { getShopForOwner } from "@/server/services/shops";
 
 type Props = PageProps<"/[locale]/dashboard/products/[id]">;
@@ -175,6 +176,7 @@ function ProductView({
             quota={quota}
             hasApproved={product.status === "approved"}
             hasNewDraft={product.hasNewDraft && shown?.status === "approved"}
+            photoUrl={usablePhotoUrl(product.imageUrl)}
           />
         </div>
         <div className="xl:col-start-1 xl:row-start-2">

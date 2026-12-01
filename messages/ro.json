@@ -134,6 +134,7 @@
   "ApiErrors": {
     "unauthorized": "Trebuie să fii autentificat.",
     "invalidProductId": "Identificatorul produsului nu este valid.",
+    "invalidRequest": "Cererea nu este validă.",
     "productNotFound": "Produsul nu a fost găsit.",
     "generationFailed": "Nu am putut genera o descriere validă. Încearcă din nou.",
     "quotaUser": "Ai folosit toate generările de azi. Încearcă din nou mâine.",
@@ -222,6 +223,14 @@
   },
   "ProductPage": {
     "infoTitle": "Detalii produs",
+    "usePhoto": "Folosește fotografia",
+    "photoAlt": "Fotografia produsului",
+    "usePhotoHint": "Claude se uită și la fotografia produsului; datele produsului rămân pe primul loc.",
+    "photoNotices": {
+      "photo_unreachable": "Fotografia nu a putut fi încărcată, așa că descrierea a fost scrisă doar din datele produsului.",
+      "photo_unsupported": "Formatul fotografiei nu este acceptat, așa că descrierea a fost scrisă doar din datele produsului.",
+      "photo_too_large": "Fotografia este prea mare, așa că descrierea a fost scrisă doar din datele produsului."
+    },
     "sku": "SKU",
     "category": "Categorie",
     "brand": "Brand",

@@ -2,9 +2,12 @@
 
 // Every state of the product page's description panel and controls, for the
 // dev-only styleguide. Fixed sample states: nothing calls the API, and the
-// buttons do nothing. Sample copy is hardcoded (dev tool, not product UI).
+// buttons do nothing, except in the photo input demos at the end (see there).
+// Sample copy is hardcoded (dev tool, not product UI).
 
-import type { ReactNode } from "react";
+import { useCallback, useState, type ReactNode } from "react";
+import { useDescriptionStream } from "@/components/products/use-description-stream";
+import { usablePhotoUrl } from "@/lib/photo-url";
 import { GenerationAlert } from "@/components/products/generation-alert";
 import { GenerationView } from "@/components/products/generation-view";
 import type { DescriptionDto } from "@/lib/generation-events";
@@ -34,6 +37,7 @@ const SAVED: DescriptionDto = {
   source: "generated",
   parentId: null,
   model: "claude-haiku-5-5",
+  photoUsed: false,
   createdAt: "2026-11-10T09:30:00.000Z",
 };
 
@@ -131,6 +135,11 @@ const DEMOS: Demo[] = [
     state: state({ phase: "error", error: "overloaded", remaining: 6 }),
     saved: SAVED,
   },
+  {
+    label: "Done text-only: the photo couldn't be loaded (notice)",
+    state: state({ phase: "done", description: { ...SAVED, version: 4 }, remaining: 6, notice: "photo_unreachable" }),
+    saved: SAVED,
+  },
 ];
 
 export function GenerationStatesDemo() {
@@ -171,6 +180,50 @@ function Labelled({ label, children }: { label: string; children: ReactNode }) {
     <div className="flex min-w-0 flex-col gap-2">
       <p className="font-mono text-xs text-muted-foreground">{label}</p>
       {children}
+    </div>
+  );
+}
+
+// The "Use photo" checkbox (task 5), live: Generate goes through the real
+// client (runGeneration) to the stream route, which the e2e test mocks
+// (tests/e2e/photo-input.spec.ts); used by hand it fails with "not found".
+// The checkbox follows the same rule as the product page (usablePhotoUrl);
+// the thumbnail is a local image so the demo works offline.
+function PhotoInputDemo({ imageUrl, testId }: { imageUrl: string | null; testId: string }) {
+  const { state: generation, generate: generateWith, cancel } = useDescriptionStream(PRODUCT_ID);
+  const [usePhoto, setUsePhoto] = useState(false);
+  const photoUrl = usablePhotoUrl(imageUrl);
+  const generate = useCallback(() => generateWith(photoUrl !== null && usePhoto), [generateWith, photoUrl, usePhoto]);
+  return (
+    <div data-testid={testId}>
+      <GenerationView
+        state={generation}
+        saved={null}
+        quota={QUOTA}
+        hasApproved={false}
+        onGenerate={generate}
+        onCancel={cancel}
+        photo={photoUrl === null ? undefined : { src: "/file.svg", checked: usePhoto, onCheckedChange: setUsePhoto }}
+      />
+    </div>
+  );
+}
+
+export function PhotoInputDemos() {
+  return (
+    <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
+      <Labelled label="With a product photo (unchecked by default)">
+        <PhotoInputDemo imageUrl="https://cdn.shopify.com/s/files/1/demo/cana-albastra.jpg" testId="photo-input-demo" />
+      </Labelled>
+      <Labelled label="No image: no checkbox">
+        <PhotoInputDemo imageUrl={null} testId="photo-input-demo-none" />
+      </Labelled>
+      <Labelled label="picsum placeholder (demo seed): no checkbox">
+        <PhotoInputDemo
+          imageUrl="https://picsum.photos/seed/cana-albastra/800/800"
+          testId="photo-input-demo-placeholder"
+        />
+      </Labelled>
     </div>
   );
 }

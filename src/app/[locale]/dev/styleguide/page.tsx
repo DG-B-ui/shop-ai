@@ -19,7 +19,7 @@ import {
   ErrorStateDemo,
   ToastDemo,
 } from "@/components/dev/styleguide-demos";
-import { GenerationErrorsDemo, GenerationStatesDemo } from "@/components/dev/generation-demos";
+import { GenerationErrorsDemo, GenerationStatesDemo, PhotoInputDemos } from "@/components/dev/generation-demos";
 import { EditStatesDemo, LongDescriptionEditorDemo, ReviewStatesDemo } from "@/components/dev/review-demos";
 import { ExportSummary } from "@/components/export/export-summary";
 import { IMPORT_STATUS_BADGE } from "@/components/import/import-status";
@@ -463,6 +463,13 @@ function StyleguideContent() {
           <GenerationStatesDemo />
           <GenerationErrorsDemo />
         </div>
+      </Section>
+
+      <Section
+        title="Photo input"
+        description="The “Use photo” checkbox and thumbnail, only for a product with a usable photo (none for no image or a picsum placeholder). Live: Generate calls the stream route (mocked in e2e, “not found” by hand)."
+      >
+        <PhotoInputDemos />
       </Section>
 
       <Section

@@ -44,6 +44,7 @@ const APPROVED_V2: DescriptionDto = {
   source: "generated",
   parentId: null,
   model: "claude-haiku-5-5",
+  photoUsed: false,
   createdAt: "2026-11-10T09:30:00.000Z",
 };
 
