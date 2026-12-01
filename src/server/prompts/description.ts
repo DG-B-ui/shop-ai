@@ -93,19 +93,58 @@ Fields:
 - bullets: between 3 and 6 short benefits or features, plain text, each with different information.
 - metaDescription: SEO meta description, at most 160 characters, plain text, without calls to action such as "order now".`;
 
+// Task 5: appended only when the product photo is sent, so a generation
+// without a photo uses exactly the Prompt v2 text. Mirrored like the rest: the
+// CSV data stays the source of truth, the photo only adds what is clearly
+// visible, and (as with rule 2 about the data) the text never talks about
+// the photo itself.
+export const DESCRIPTION_PHOTO_RULES = `Fotografie:
+- Din fotografie folosești doar ce se vede clar pe produsul însuși: culoarea, forma, finisajul (mat, lucios, texturat) și părțile vizibile. Dacă nu ești sigur, lasă detaliul deoparte.
+- Dacă fotografia și datele nu se potrivesc, datele au prioritate: urmează datele și nu pomeni detaliul din fotografie.
+- Nu deduce din fotografie marca, materialul sau compoziția, dimensiunile, capacitatea, greutatea, ingredientele, certificările sau originea. Poți descrie finisajul, dar numești un material doar dacă apare în date. Nu copia textul de pe etichetă sau ambalaj.
+- Ignoră fundalul, obiectele din jur, persoanele și decorul: nu fac parte din produs.
+- Nu vorbi despre fotografie: fără „în imagine se vede”, „după cum se vede în fotografie”, „fotografia arată” sau „în poză”. Scrie direct despre produs.`;
+
+export const DESCRIPTION_PHOTO_RULES_EN = `Photo:
+- From the photo, use only what is clearly visible on the product itself: color, shape, finish (matte, glossy, textured) and visible parts. If you're not sure, leave the detail out.
+- If the photo and the data disagree, the data wins: follow the data and don't mention the detail from the photo.
+- Don't infer from the photo the brand, material or composition, dimensions, capacity, weight, ingredients, certifications or origin. You may describe the finish, but name a material only if it is in the data. Don't copy text from labels or packaging.
+- Ignore the background, surrounding objects, people and staging: they are not part of the product.
+- Don't talk about the photo: no "in the image you can see", "as shown in the photo", "the image shows" or "pictured". Write directly about the product.`;
+
 // One prompt per language; the Record makes a missing language a type error.
 const SYSTEM_PROMPTS: Record<DescriptionLanguage, string> = {
   ro: DESCRIPTION_SYSTEM_PROMPT,
   en: DESCRIPTION_SYSTEM_PROMPT_EN,
 };
 
-export function descriptionSystemPrompt(language: DescriptionLanguage): string {
-  return SYSTEM_PROMPTS[language];
+const PHOTO_RULES: Record<DescriptionLanguage, string> = {
+  ro: DESCRIPTION_PHOTO_RULES,
+  en: DESCRIPTION_PHOTO_RULES_EN,
+};
+
+export interface DescriptionPromptOptions {
+  /** The product photo is sent with the prompt (task 5). */
+  photo?: boolean;
+}
+
+export function descriptionSystemPrompt(
+  language: DescriptionLanguage,
+  { photo = false }: DescriptionPromptOptions = {},
+): string {
+  return photo ? `${SYSTEM_PROMPTS[language]}
+
+${PHOTO_RULES[language]}` : SYSTEM_PROMPTS[language];
 }
 
 const LEAD_SENTENCES: Record<DescriptionLanguage, string> = {
   ro: "Scrie descrierea pentru produsul de mai jos.",
   en: "Write the description for the product below.",
+};
+
+const PHOTO_SENTENCES: Record<DescriptionLanguage, string> = {
+  ro: "Fotografia produsului este atașată.",
+  en: "The product photo is attached.",
 };
 
 // The SKU and the price are deliberately not sent (task 6b): neither belongs in
@@ -119,6 +158,7 @@ export type DescriptionPromptProduct = Pick<
 export function buildDescriptionPrompt(
   product: DescriptionPromptProduct,
   language: DescriptionLanguage = DEFAULT_DESCRIPTION_LANGUAGE,
+  { photo = false }: DescriptionPromptOptions = {},
 ): string {
   const fields: Array<[tag: string, value: string | null]> = [
     ["name", product.name],
@@ -133,5 +173,6 @@ export function buildDescriptionPrompt(
     .filter(([, value]) => value !== "")
     .map(([tag, value]) => `<${tag}>\n${value}\n</${tag}>`);
 
-  return `${LEAD_SENTENCES[language]}\n\n<product>\n${sections.join("\n")}\n</product>`;
+  const lead = photo ? `${LEAD_SENTENCES[language]} ${PHOTO_SENTENCES[language]}` : LEAD_SENTENCES[language];
+  return `${lead}\n\n<product>\n${sections.join("\n")}\n</product>`;
 }

@@ -273,6 +273,27 @@ export function classifyAiError(
 
 export type Effort = "low" | "medium" | "high" | "xhigh" | "max";
 
+// An image sent along with the prompt (task 5), already base64-encoded.
+export interface AiImage {
+  mediaType: "image/jpeg" | "image/png" | "image/gif" | "image/webp";
+  base64: string;
+}
+
+// The first user message: the prompt alone, or the images before it, as the
+// vision guide recommends (images first, then the text).
+function userContent(prompt: string, images: AiImage[]): Anthropic.MessageParam["content"] {
+  if (images.length === 0) return prompt;
+  return [
+    ...images.map(
+      (image): Anthropic.ImageBlockParam => ({
+        type: "image",
+        source: { type: "base64", media_type: image.mediaType, data: image.base64 },
+      }),
+    ),
+    { type: "text", text: prompt },
+  ];
+}
+
 export interface StreamObjectOptions extends GenerateTextOptions {
   signal?: AbortSignal;
   // output_config.effort; the model's default when omitted.
@@ -280,6 +301,8 @@ export interface StreamObjectOptions extends GenerateTextOptions {
   // Sent only when given; "disabled" is rejected by some models (Sonnet 5.5,
   // Opus 5.5), so production code leaves it unset.
   thinking?: "adaptive" | "disabled";
+  // Sent before the prompt in the first user message, and again in the retry.
+  images?: AiImage[];
 }
 
 export type StreamObjectEvent<T> =
@@ -325,7 +348,7 @@ export async function* streamObject<T>(
     },
     ...(options.thinking !== undefined && { thinking: { type: options.thinking } }),
   };
-  const messages: Anthropic.MessageParam[] = [{ role: "user", content: prompt }];
+  const messages: Anthropic.MessageParam[] = [{ role: "user", content: userContent(prompt, options.images ?? []) }];
 
   const MAX_ATTEMPTS = 2;
   for (let attempt = 1; ; attempt++) {

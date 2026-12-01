@@ -71,6 +71,13 @@
       "when": 1796032397525,
       "tag": "0009_shopify_identity",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796113772515,
+      "tag": "0010_photo_input",
+      "breakpoints": true
     }
   ]
 }

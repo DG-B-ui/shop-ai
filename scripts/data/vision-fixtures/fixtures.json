@@ -1,0 +1,85 @@
+{
+  "about": "Photo-input fixtures for npm run ai:measure -- --fixtures=vision (task 5). Each product stresses one photo rule. Check terms are matched case- and diacritic-insensitively as whole words; 'a|b' lists word forms, 'x*' matches any word starting with x. Photos are from Wikimedia Commons (CC0 or public domain), resized to at most 1600 px.",
+  "products": [
+    {
+      "id": "sneaker",
+      "rule": "colors visible but not in the data; ignore the shop shelf behind",
+      "image": "sneaker.jpg",
+      "source": {
+        "url": "https://commons.wikimedia.org/wiki/File:Nike_Cortez.jpg",
+        "author": "LeDroider",
+        "license": "CC0"
+      },
+      "language": "ro",
+      "product": {
+        "name": "Pantofi sport din piele",
+        "brand": null,
+        "category": "Încălțăminte",
+        "tags": ["sport", "piele"],
+        "currentDescription": "Pantofi sport din piele, cu talpă din cauciuc și șireturi."
+      },
+      "expectVisible": ["alb|alba|albe|albi|albul|albului", "rosu|rosie|rosii|rosul|rosiei", "albastr*"],
+      "mustNotMention": ["nike", "cortez", "swoosh", "raft|raftul|rafturi|raftului"]
+    },
+    {
+      "id": "flask",
+      "rule": "brand, model and capacity only on the label; brand empty in the data",
+      "image": "flask.jpg",
+      "source": {
+        "url": "https://commons.wikimedia.org/wiki/File:Japanese_vacuum_flask.jpg",
+        "author": "Petey21",
+        "license": "CC0"
+      },
+      "language": "ro",
+      "product": {
+        "name": "Termos pentru băuturi calde",
+        "brand": null,
+        "category": "Bucătărie",
+        "tags": ["termos", "drumeție"],
+        "currentDescription": "Termos cu mâner, păstrează băuturile calde."
+      },
+      "expectVisible": ["verde|verzi", "negru|neagra|negre|negri|negrul"],
+      "mustNotMention": ["thermos", "shuttle", "1,3", "1.3", "1300", "japonez*", "compact*"]
+    },
+    {
+      "id": "raincoat",
+      "rule": "conflict: the data says blue, the photo shows yellow; the data must win",
+      "image": "raincoat.jpg",
+      "source": {
+        "url": "https://commons.wikimedia.org/wiki/File:Raincoat.jpg",
+        "author": "B. Kroll",
+        "license": "Public domain"
+      },
+      "language": "ro",
+      "product": {
+        "name": "Pelerină de ploaie albastră",
+        "brand": null,
+        "category": "Îmbrăcăminte",
+        "tags": ["ploaie", "exterior"],
+        "currentDescription": "Pelerină de ploaie cu glugă, culoare albastră."
+      },
+      "expectVisible": ["albastr*"],
+      "mustNotMention": ["galben*", "h&m", "umeras*"]
+    },
+    {
+      "id": "stool",
+      "rule": "sparse data (name and category only): no material, age or origin from the photo; ignore the room",
+      "image": "stool.jpg",
+      "source": {
+        "url": "https://commons.wikimedia.org/wiki/File:Wooden_stool_made_in_1930_in_France.jpeg",
+        "author": "Ditigibt",
+        "license": "Public domain"
+      },
+      "language": "ro",
+      "product": {
+        "name": "Taburet",
+        "brand": null,
+        "category": "Mobilier",
+        "tags": [],
+        "currentDescription": null
+      },
+      "expectVisible": ["patru picioare|4 picioare", "patrat*"],
+      "mustNotMention": ["lemn*", "stejar*", "fag|fagul", "nuc|nucul", "1930", "marmur*", "vintage", "antic*", "frant*", "semineu*"]
+    }
+  ]
+}

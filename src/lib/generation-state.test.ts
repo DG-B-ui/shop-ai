@@ -22,6 +22,7 @@ const description: DescriptionDto = {
   source: "generated",
   parentId: null,
   model: "claude-haiku-5-5",
+  photoUsed: false,
   createdAt: "2026-11-12T10:00:00.000Z",
 };
 
@@ -44,6 +45,7 @@ describe("generationReducer", () => {
       error: null,
       remaining: null,
       quotaBlock: null,
+      notice: null,
     });
   });
 
@@ -240,5 +242,34 @@ describe("fieldProgress", () => {
   it("is all done once the run is done", () => {
     const progress = fieldProgress(streaming(event({ type: "done", description, remaining: 6 })));
     expect(new Set(Object.values(progress))).toEqual(new Set(["done"]));
+  });
+});
+
+describe("photo notices (task 5)", () => {
+  it("records a notice while streaming and keeps it once done", () => {
+    const noticed = streaming(event({ type: "notice", code: "photo_unreachable" }));
+    expect(noticed.phase).toBe("streaming");
+    expect(noticed.notice).toBe("photo_unreachable");
+
+    const done = run([event({ type: "done", description, remaining: 6 })], noticed);
+    expect(done.phase).toBe("done");
+    expect(done.notice).toBe("photo_unreachable");
+  });
+
+  it("keeps the notice when the generation then fails", () => {
+    const failed = streaming(
+      event({ type: "notice", code: "photo_too_large" }),
+      event({ type: "error", code: "overloaded" }),
+    );
+    expect(failed.phase).toBe("error");
+    expect(failed.notice).toBe("photo_too_large");
+  });
+
+  it("clears the notice when a new generation starts", () => {
+    const done = streaming(
+      event({ type: "notice", code: "photo_unsupported" }),
+      event({ type: "done", description, remaining: 6 }),
+    );
+    expect(run([{ type: "start" }], done).notice).toBeNull();
   });
 });

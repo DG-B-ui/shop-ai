@@ -420,6 +420,46 @@ describe("streamObject", () => {
     expect(params.thinking).toEqual({ type: "disabled" });
   });
 
+  describe("with images", () => {
+    const image = { mediaType: "image/jpeg" as const, base64: "/9j/4AAQSkZJRg==" };
+    const imageBlock = {
+      type: "image",
+      source: { type: "base64", media_type: "image/jpeg", data: "/9j/4AAQSkZJRg==" },
+    };
+
+    it("sends each image as a base64 block before the text, in one user message", async () => {
+      mockStream({ chunks: [valid] });
+
+      await collect(streamObject("Scrie JSON", schema, { images: [image] }));
+
+      expect(stream.mock.calls[0][0].messages).toEqual([
+        { role: "user", content: [imageBlock, { type: "text", text: "Scrie JSON" }] },
+      ]);
+    });
+
+    it("sends the image again in the validation retry", async () => {
+      mockStream({ chunks: [tooLong] });
+      mockStream({ chunks: [valid] });
+
+      await collect(streamObject("Scrie JSON", schema, { images: [image] }));
+
+      const retry = stream.mock.calls[1][0];
+      expect(retry.messages[0]).toEqual({
+        role: "user",
+        content: [imageBlock, { type: "text", text: "Scrie JSON" }],
+      });
+      expect(retry.messages).toHaveLength(3);
+    });
+
+    it("keeps the plain string content when there are no images", async () => {
+      mockStream({ chunks: [valid] });
+
+      await collect(streamObject("Scrie JSON", schema, { images: [] }));
+
+      expect(stream.mock.calls[0][0].messages).toEqual([{ role: "user", content: "Scrie JSON" }]);
+    });
+  });
+
   it("retries once with the previous output and the errors, streaming again", async () => {
     mockStream({ chunks: chunked(tooLong), inputTokens: 100, outputTokens: 50, thinkingTokens: 10 });
     mockStream({ chunks: chunked(valid), inputTokens: 180, outputTokens: 40, thinkingTokens: 5 });

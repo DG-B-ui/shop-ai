@@ -29,6 +29,7 @@ const description: DescriptionDto = {
   source: "generated",
   parentId: null,
   model: "claude-haiku-5-5",
+  photoUsed: false,
   createdAt: "2026-11-12T10:00:00.000Z",
 };
 
@@ -238,5 +239,37 @@ describe("runGeneration", () => {
   it("a 200 without a body → network", async () => {
     const { actions } = await start(async () => new Response(null, { status: 200 }));
     expect(actions).toEqual([{ type: "failed", code: "network" }]);
+  });
+});
+
+describe("runGeneration with the photo option (task 5)", () => {
+  async function runWith(usePhoto: boolean | undefined) {
+    const fetchFn = vi.fn(async () => streamResponse([sse([started, done])]));
+    await runGeneration({
+      productId,
+      signal: new AbortController().signal,
+      fetch: fetchFn as unknown as typeof fetch,
+      dispatch: () => {},
+      ...(usePhoto !== undefined && { usePhoto }),
+    });
+    const [, init] = fetchFn.mock.calls[0] as unknown as [string, RequestInit];
+    return init;
+  }
+
+  it.each([true, false])("sends usePhoto=%s as a JSON body", async (usePhoto) => {
+    const init = await runWith(usePhoto);
+    expect(new Headers(init.headers).get("Content-Type")).toBe("application/json");
+    expect(JSON.parse(init.body as string)).toEqual({ usePhoto });
+  });
+
+  it("sends usePhoto=false when not given", async () => {
+    const init = await runWith(undefined);
+    expect(JSON.parse(init.body as string)).toEqual({ usePhoto: false });
+  });
+
+  it("dispatches a photo notice like any other event", async () => {
+    const notice: GenerationEvent = { type: "notice", code: "photo_unreachable" };
+    const { state } = await start(async () => streamResponse([sse([started, notice, titleDelta, done])]));
+    expect(state).toMatchObject({ phase: "done", notice: "photo_unreachable" });
   });
 });

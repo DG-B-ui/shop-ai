@@ -22,6 +22,11 @@ export const GENERATION_ERROR_CODES = [
 ] as const;
 export type GenerationErrorCode = (typeof GENERATION_ERROR_CODES)[number];
 
+// Why the product photo was not used (task 5). Not errors: the generation
+// continues from the text alone, and the owner is told why.
+export const PHOTO_NOTICE_CODES = ["photo_unreachable", "photo_unsupported", "photo_too_large"] as const;
+export type PhotoNoticeCode = (typeof PHOTO_NOTICE_CODES)[number];
+
 // The saved description as the client receives it.
 export const descriptionDtoSchema = z.object({
   id: z.uuid(),
@@ -39,6 +44,8 @@ export const descriptionDtoSchema = z.object({
   parentId: z.uuid().nullable(),
   /** Null for edited versions. */
   model: z.string().nullable(),
+  /** The product photo was sent to Claude (task 5); false for edits. */
+  photoUsed: z.boolean(),
   createdAt: z.iso.datetime(),
 });
 export type DescriptionDto = z.infer<typeof descriptionDtoSchema>;
@@ -49,6 +56,7 @@ export const generationEventSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("started"), remaining }),
   z.object({ type: z.literal("delta"), deltas: z.array(fieldDeltaSchema) }),
   z.object({ type: z.literal("retrying") }),
+  z.object({ type: z.literal("notice"), code: z.enum(PHOTO_NOTICE_CODES) }),
   z.object({ type: z.literal("done"), description: descriptionDtoSchema, remaining }),
   z.object({ type: z.literal("error"), code: z.enum(GENERATION_ERROR_CODES) }),
 ]);

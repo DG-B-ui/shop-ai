@@ -19,6 +19,7 @@ import {
 } from "../prompts/description";
 import { chunked, fakeMessageStream, type FakeStreamOptions } from "./__fixtures__/anthropic-stream";
 import { AiOutputError } from "./ai";
+import { ImageFetchError } from "./image-fetch";
 import {
   generateDescription,
   ProductNotFoundError,
@@ -29,6 +30,13 @@ import { QuotaExceededError } from "./generation-quota";
 // The real SDK is never called: the default export is replaced with a fake
 // client that streams canned responses; the SDK's error classes stay real.
 const { stream } = vi.hoisted(() => ({ stream: vi.fn() }));
+
+// The photo is never fetched: loadProductPhoto is replaced, photoNoticeCode stays real.
+const { loadProductPhoto } = vi.hoisted(() => ({ loadProductPhoto: vi.fn() }));
+vi.mock("./product-photo", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("./product-photo")>()),
+  loadProductPhoto,
+}));
 
 vi.mock("@anthropic-ai/sdk", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@anthropic-ai/sdk")>()),
@@ -522,6 +530,7 @@ describe("startDescriptionGeneration", () => {
         source: "generated",
         parentId: null,
         model: MODEL,
+        photoUsed: false,
         createdAt: saved.createdAt.toISOString(),
       },
     });
@@ -607,5 +616,224 @@ describe("startDescriptionGeneration", () => {
       startDescriptionGeneration({ userId: USER_ID, shopId: shop.id, productId: product.id }),
     ).rejects.toMatchObject({ scope: "global" });
     expect(stream).not.toHaveBeenCalled();
+  });
+});
+
+// Task 5: the product photo as an optional input.
+describe("photo input", () => {
+  let shop: ShopRow;
+  const IMAGE_URL = "https://cdn.shopify.com/s/files/1/cana-albastra.jpg";
+  const PHOTO = {
+    url: IMAGE_URL,
+    mediaType: "image/jpeg" as const,
+    base64: "/9j/4AAQSkZJRgABAQ==",
+    width: 1024,
+    height: 768,
+    bytes: 81234,
+    tokens: 37 * 28,
+  };
+
+  beforeEach(async () => {
+    stream.mockReset();
+    loadProductPhoto.mockReset();
+    vi.stubEnv("ANTHROPIC_API_KEY", "test-key");
+    await createUser(USER_ID);
+    shop = await createShop();
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  async function productWithImage(imageUrl: string | null) {
+    const product = await createProduct(shop.id);
+    await db.update(products).set({ imageUrl }).where(eq(products.id, product.id));
+    return product;
+  }
+
+  async function run(productId: string, input: { usePhoto?: boolean; signal?: AbortSignal } = {}) {
+    const generation = await startDescriptionGeneration({ userId: USER_ID, shopId: shop.id, productId, ...input });
+    const events: GenerationEvent[] = [];
+    for await (const event of generation.events) events.push(event);
+    return events;
+  }
+
+  const firstCall = (call = 0) => stream.mock.calls[call][0];
+  const userContent = (call = 0) => firstCall(call).messages[0].content;
+
+  it("sends the photo before the text, with the photo rules, and records it on the attempt and the version", async () => {
+    const product = await productWithImage(IMAGE_URL);
+    loadProductPhoto.mockResolvedValueOnce({ ok: true, photo: PHOTO });
+    mockMessage(validOutput());
+
+    const events = await run(product.id, { usePhoto: true });
+
+    expect(loadProductPhoto).toHaveBeenCalledTimes(1);
+    expect(loadProductPhoto.mock.calls[0][0]).toBe(IMAGE_URL);
+    expect(events.some((event) => event.type === "notice")).toBe(false);
+    const content = userContent();
+    expect(content[0]).toEqual({
+      type: "image",
+      source: { type: "base64", media_type: "image/jpeg", data: PHOTO.base64 },
+    });
+    expect(content[1]).toMatchObject({ type: "text" });
+    expect(content[1].text).toMatch(/Fotografia produsului este atașată/);
+    expect(firstCall().system.startsWith(DESCRIPTION_SYSTEM_PROMPT)).toBe(true);
+    expect(firstCall().system).toMatch(/\nFotografie:\n/);
+
+    expect(events.at(-1)).toMatchObject({ type: "done", description: { photoUsed: true } });
+    const [saved] = await descriptionsOf(product.id);
+    expect(saved.photoUsed).toBe(true);
+    const [attempt] = await attempts();
+    expect(attempt).toMatchObject({
+      status: "succeeded",
+      descriptionId: saved.id,
+      photoStatus: "used",
+      photoUrl: IMAGE_URL,
+      photoError: null,
+      photoWidth: 1024,
+      photoHeight: 768,
+      photoBytes: 81234,
+      photoTokens: 37 * 28,
+    });
+  });
+
+  it("continues text-only with a notice when the photo can't be loaded, in one attempt", async () => {
+    const product = await productWithImage(IMAGE_URL);
+    loadProductPhoto.mockResolvedValueOnce({ ok: false, reason: "timeout" });
+    mockMessage(validOutput());
+
+    const events = await run(product.id, { usePhoto: true });
+
+    expect(events[1]).toEqual({ type: "notice", code: "photo_unreachable" });
+    expect(typeof userContent()).toBe("string");
+    expect(firstCall().system).toBe(DESCRIPTION_SYSTEM_PROMPT);
+    expect(events.at(-1)).toMatchObject({ type: "done", description: { photoUsed: false } });
+
+    const [saved] = await descriptionsOf(product.id);
+    expect(saved.photoUsed).toBe(false);
+    const rows = await attempts();
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({
+      status: "succeeded",
+      photoStatus: "failed",
+      photoUrl: IMAGE_URL,
+      photoError: "timeout",
+      photoWidth: null,
+      photoTokens: null,
+    });
+  });
+
+  it.each([
+    ["unsupported_type", "photo_unsupported"],
+    ["too_many_pixels", "photo_too_large"],
+  ] as const)("shows the %s failure as the notice %s", async (reason, code) => {
+    const product = await productWithImage(IMAGE_URL);
+    loadProductPhoto.mockResolvedValueOnce({ ok: false, reason });
+    mockMessage(validOutput());
+
+    const events = await run(product.id, { usePhoto: true });
+
+    expect(events.find((event) => event.type === "notice")).toEqual({ type: "notice", code });
+    expect(events.at(-1)).toMatchObject({ type: "done" });
+  });
+
+  it("doesn't load anything when the product has no image", async () => {
+    const product = await productWithImage(null);
+    mockMessage(validOutput());
+
+    const events = await run(product.id, { usePhoto: true });
+
+    expect(loadProductPhoto).not.toHaveBeenCalled();
+    expect(events.some((event) => event.type === "notice")).toBe(false);
+    expect(typeof userContent()).toBe("string");
+    const [attempt] = await attempts();
+    expect(attempt).toMatchObject({ status: "succeeded", photoStatus: "off", photoUrl: null });
+  });
+
+  it("doesn't load the photo when the owner didn't ask for it", async () => {
+    const product = await productWithImage(IMAGE_URL);
+    mockMessage(validOutput());
+    await run(product.id, { usePhoto: false });
+    mockMessage(validOutput());
+    await run(product.id);
+
+    expect(loadProductPhoto).not.toHaveBeenCalled();
+    expect(firstCall(0).system).toBe(DESCRIPTION_SYSTEM_PROMPT);
+    expect(firstCall(1).system).toBe(DESCRIPTION_SYSTEM_PROMPT);
+    const rows = await attempts();
+    expect(rows.map((row) => row.photoStatus)).toEqual(["off", "off"]);
+    expect((await descriptionsOf(product.id)).map((row) => row.photoUsed)).toEqual([false, false]);
+  });
+
+  // Until Task 7.5 the demo shop's images are random picsum photos.
+  it("treats a picsum placeholder as no image, even when asked to use the photo", async () => {
+    const product = await productWithImage("https://picsum.photos/seed/cana-albastra/800/800");
+    mockMessage(validOutput());
+
+    const events = await run(product.id, { usePhoto: true });
+
+    expect(loadProductPhoto).not.toHaveBeenCalled();
+    expect(events.some((event) => event.type === "notice")).toBe(false);
+    expect(typeof userContent()).toBe("string");
+    const [attempt] = await attempts();
+    expect(attempt).toMatchObject({ status: "succeeded", photoStatus: "off", photoUrl: null });
+  });
+
+  it("keeps the photo record on an attempt that fails after the photo was sent", async () => {
+    const product = await productWithImage(IMAGE_URL);
+    loadProductPhoto.mockResolvedValueOnce({ ok: true, photo: PHOTO });
+    mockStream({
+      error: new RateLimitError(
+        429,
+        { type: "error", error: { type: "rate_limit_error", message: "Too many requests" } },
+        undefined,
+        new Headers(),
+      ),
+    });
+
+    const events = await run(product.id, { usePhoto: true });
+
+    expect(events.at(-1)).toEqual({ type: "error", code: "rate_limited" });
+    const [attempt] = await attempts();
+    expect(attempt).toMatchObject({
+      status: "failed",
+      errorCode: "rate_limited",
+      photoStatus: "used",
+      photoUrl: IMAGE_URL,
+      photoTokens: 37 * 28,
+    });
+  });
+
+  it("records a cancel during the photo load as a cancelled attempt, without calling Claude", async () => {
+    const product = await productWithImage(IMAGE_URL);
+    const controller = new AbortController();
+    loadProductPhoto.mockImplementationOnce(async () => {
+      controller.abort();
+      throw new ImageFetchError("cancelled", "The fetch was cancelled");
+    });
+
+    const events = await run(product.id, { usePhoto: true, signal: controller.signal });
+
+    expect(events.map((event) => event.type)).toEqual(["started"]);
+    expect(stream).not.toHaveBeenCalled();
+    expect(await descriptionsOf(product.id)).toHaveLength(0);
+    const [attempt] = await attempts();
+    expect(attempt).toMatchObject({ status: "cancelled", errorCode: "cancelled", apiCalls: 0, photoStatus: "off" });
+  });
+
+  it("passes the photo flag through the non-streaming door too", async () => {
+    const product = await productWithImage(IMAGE_URL);
+    loadProductPhoto.mockResolvedValueOnce({ ok: true, photo: PHOTO });
+    mockMessage(validOutput());
+
+    const saved = await generateDescription({
+      userId: USER_ID,
+      shopId: shop.id,
+      productId: product.id,
+      usePhoto: true,
+    });
+
+    expect(saved.photoUsed).toBe(true);
   });
 });

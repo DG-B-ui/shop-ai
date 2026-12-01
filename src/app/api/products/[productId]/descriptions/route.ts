@@ -7,7 +7,7 @@ export async function POST(
   request: Request,
   ctx: RouteContext<"/api/products/[productId]/descriptions">,
 ) {
-  const req = await readDescriptionRequest(ctx.params);
+  const req = await readDescriptionRequest(request, ctx.params);
   if (req instanceof Response) return req;
 
   try {
@@ -15,6 +15,7 @@ export async function POST(
       userId: req.userId,
       shopId: req.shopId,
       productId: req.productId,
+      usePhoto: req.usePhoto,
       signal: request.signal,
     });
     return Response.json(description, { status: 201 });

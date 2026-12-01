@@ -317,3 +317,51 @@ describe("product_descriptions versions (review)", () => {
     ).toHaveLength(0);
   });
 });
+
+// Task 5, migration 0010: additive, so code deployed before it keeps inserting.
+describe("photo input columns", () => {
+  it("default an attempt inserted without them to photo off, with no details", async () => {
+    const rows = await db.execute<Record<string, unknown>>(
+      sql`insert into generation_attempts (model) values ('claude-haiku-5-5')
+          returning photo_status, photo_url, photo_error, photo_width, photo_height, photo_bytes, photo_tokens`,
+    );
+    expect([...rows][0]).toEqual({
+      photo_status: "off",
+      photo_url: null,
+      photo_error: null,
+      photo_width: null,
+      photo_height: null,
+      photo_bytes: null,
+      photo_tokens: null,
+    });
+  });
+
+  it("reject a photo status outside the enum", async () => {
+    await expectPgError(
+      db.execute(sql`insert into generation_attempts (model, photo_status) values ('m', 'maybe')`),
+      INVALID_TEXT_REPRESENTATION,
+    );
+  });
+
+  it("default a description inserted without photo_used to false", async () => {
+    const shop = await createShop();
+    const product = await createProduct(shop.id);
+    const rows = await db.execute<{ photo_used: boolean }>(
+      sql`insert into product_descriptions
+            (product_id, version, title, short_description, long_description, bullets, meta_description, language, model, input_tokens, output_tokens)
+          values (${product.id}, 1, 't', 's', '<p>l</p>', array['a','b','c'], 'm', 'ro', 'claude-haiku-5-5', 1, 1)
+          returning photo_used`,
+    );
+    expect([...rows][0]).toEqual({ photo_used: false });
+  });
+
+  it("store photo_used on a generated version", async () => {
+    const shop = await createShop();
+    const product = await createProduct(shop.id);
+    const [row] = await db
+      .insert(productDescriptions)
+      .values({ ...descriptionValues(product.id, 1), photoUsed: true })
+      .returning();
+    expect(row.photoUsed).toBe(true);
+  });
+});

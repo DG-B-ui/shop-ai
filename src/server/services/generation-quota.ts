@@ -154,6 +154,17 @@ export async function reserveGenerationAttempt({
   });
 }
 
+// The product photo of an attempt (task 5); see generation_attempts.
+export interface AttemptPhoto {
+  status: "off" | "used" | "failed";
+  url?: string | null;
+  error?: string | null;
+  width?: number | null;
+  height?: number | null;
+  bytes?: number | null;
+  tokens?: number | null;
+}
+
 export interface AttemptOutcome {
   status: "succeeded" | "failed" | "cancelled";
   model?: string;
@@ -162,6 +173,8 @@ export interface AttemptOutcome {
   stopReason?: string | null;
   errorCode?: AiErrorCode | "internal" | null;
   descriptionId?: string | null;
+  /** Left as it is (off) when not given. */
+  photo?: AttemptPhoto;
 }
 
 type Updater = Pick<typeof db, "update">;
@@ -185,6 +198,15 @@ export async function finishGenerationAttempt(
       stopReason: outcome.stopReason ?? null,
       errorCode: outcome.errorCode ?? null,
       descriptionId: outcome.descriptionId ?? null,
+      ...(outcome.photo && {
+        photoStatus: outcome.photo.status,
+        photoUrl: outcome.photo.url ?? null,
+        photoError: outcome.photo.error ?? null,
+        photoWidth: outcome.photo.width ?? null,
+        photoHeight: outcome.photo.height ?? null,
+        photoBytes: outcome.photo.bytes ?? null,
+        photoTokens: outcome.photo.tokens ?? null,
+      }),
       finishedAt: new Date(),
     })
     .where(eq(generationAttempts.id, attemptId));

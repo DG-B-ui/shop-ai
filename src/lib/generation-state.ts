@@ -8,6 +8,7 @@ import {
   GENERATION_ERROR_CODES,
   type DescriptionDto,
   type GenerationEvent,
+  type PhotoNoticeCode,
 } from "./generation-events";
 
 // The state of one description generation on the product page: idle →
@@ -49,6 +50,8 @@ export interface GenerationState {
   remaining: number | null;
   /** Set when the server refused to start because a daily limit is reached. */
   quotaBlock: QuotaBlock | null;
+  /** Why the product photo was not used; kept until the next start. */
+  notice: PhotoNoticeCode | null;
 }
 
 export type GenerationAction =
@@ -66,6 +69,7 @@ export const INITIAL_GENERATION_STATE: GenerationState = {
   error: null,
   remaining: null,
   quotaBlock: null,
+  notice: null,
 };
 
 export function isRunning(state: Pick<GenerationState, "phase">): boolean {
@@ -86,6 +90,8 @@ function applyEvent(state: GenerationState, event: GenerationEvent): GenerationS
     }
     case "retrying":
       return { ...state, phase: "retrying", partial: {}, activeField: null };
+    case "notice":
+      return { ...state, notice: event.code };
     case "done":
       return {
         ...state,

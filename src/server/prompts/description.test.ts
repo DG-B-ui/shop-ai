@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { ALLOWED_DESCRIPTION_TAGS } from "@/lib/description-html";
 import {
@@ -217,6 +219,67 @@ describe("Prompt v2 rules", () => {
   it("uses no measured or holdout product as an example", () => {
     for (const prompt of [RO, EN]) {
       expect(prompt).not.toMatch(/gălbenele|papagal|bambus|eucalipt|câini|pisici|calendula|parrot|bamboo|eucalyptus|dog bed|cat food/i);
+    }
+  });
+});
+
+// Task 5: rules for the product photo, appended only when a photo is sent.
+describe("photo rules", () => {
+  const RO = descriptionSystemPrompt("ro", { photo: true });
+  const EN = descriptionSystemPrompt("en", { photo: true });
+  const HEADING = /^([^\s-][^\n]*):$/gm;
+  const lastSection = (prompt: string) => prompt.split(HEADING).at(-1) ?? "";
+  const rules = (section: string) => section.split("\n").filter((line) => line.startsWith("- "));
+
+  it("leaves both prompts unchanged without a photo", () => {
+    expect(descriptionSystemPrompt("ro", { photo: false })).toBe(DESCRIPTION_SYSTEM_PROMPT);
+    expect(descriptionSystemPrompt("en", { photo: false })).toBe(DESCRIPTION_SYSTEM_PROMPT_EN);
+    expect(descriptionSystemPrompt("ro")).not.toMatch(/Fotografie:/);
+    expect(descriptionSystemPrompt("en")).not.toMatch(/^Photo:$/m);
+  });
+
+  it("appends a mirrored photo section after the existing ones", () => {
+    expect(RO.startsWith(DESCRIPTION_SYSTEM_PROMPT)).toBe(true);
+    expect(EN.startsWith(DESCRIPTION_SYSTEM_PROMPT_EN)).toBe(true);
+    expect([...RO.matchAll(HEADING)].at(-1)?.[1]).toBe("Fotografie");
+    expect([...EN.matchAll(HEADING)].at(-1)?.[1]).toBe("Photo");
+    expect(rules(lastSection(RO)).length).toBeGreaterThanOrEqual(5);
+    expect(rules(lastSection(RO))).toHaveLength(rules(lastSection(EN)).length);
+  });
+
+  it.each([
+    ["only what is clearly visible", /doar ce se vede clar/i, /only what is clearly visible/i],
+    ["the data wins", /datele au prioritate/i, /the data wins/i],
+    ["never inferred from the photo", /marca[\s\S]*materialul[\s\S]*dimensiunile[\s\S]*ingredientele/i, /brand[\s\S]*material[\s\S]*dimensions[\s\S]*ingredients/i],
+    ["no copied label text", /textul de pe etichetă sau ambalaj/i, /text from labels or packaging/i],
+    ["ignore background and staging", /fundalul/i, /background/i],
+    ["no talk about the photo", /„în imagine se vede”[\s\S]*„după cum se vede în fotografie”/, /"as shown in the photo"[\s\S]*"the image shows"/],
+  ])("states the rule %s in Romanian and English", (_label, ro, en) => {
+    expect(lastSection(RO)).toMatch(ro);
+    expect(lastSection(EN)).toMatch(en);
+  });
+
+  it("uses only comma-below diacritics in the Romanian photo rules", () => {
+    expect(RO).not.toMatch(/[şţŞŢ]/);
+  });
+
+  it("says in the user message that the photo is attached, only when it is", () => {
+    expect(buildDescriptionPrompt(product(), "ro", { photo: true })).toMatch(
+      /^Scrie descrierea pentru produsul de mai jos\. Fotografia produsului este atașată\./,
+    );
+    expect(buildDescriptionPrompt(product(), "en", { photo: true })).toMatch(
+      /^Write the description for the product below\. The product photo is attached\./,
+    );
+    expect(buildDescriptionPrompt(product(), "ro", { photo: false })).toBe(buildDescriptionPrompt(product(), "ro"));
+  });
+
+  it("uses no vision fixture product as an example", () => {
+    const fixtures = JSON.parse(
+      readFileSync(path.resolve("scripts/data/vision-fixtures/fixtures.json"), "utf8"),
+    ) as { products: Array<{ product: { name: string } }> };
+    expect(fixtures.products.length).toBeGreaterThanOrEqual(3);
+    for (const { product: fixture } of fixtures.products) {
+      for (const prompt of [RO, EN]) expect(prompt).not.toContain(fixture.name);
     }
   });
 });
