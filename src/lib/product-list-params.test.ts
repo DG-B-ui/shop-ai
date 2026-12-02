@@ -1,11 +1,14 @@
 import { describe, expect, it } from "vitest";
 import {
+  DASHBOARD_ROUTES,
   DEFAULT_PRODUCT_LIST_PARAMS,
+  DEMO_ROUTES,
   MAX_QUERY_LENGTH,
   parseProductListParams,
   parseVersionParam,
   productDetailHref,
   productListHref,
+  productListPageHref,
   productListQuery,
 } from "./product-list-params";
 
@@ -121,14 +124,14 @@ describe("productDetailHref / productListHref", () => {
   const id = "3f2b8c1e-5a4d-4e6f-9b7a-1c2d3e4f5a6b";
 
   it("links to the product with the list's search, filter, page and sort", () => {
-    expect(productDetailHref(id, { q: "săpun", status: "draft", page: 3, sort: "name" })).toEqual({
+    expect(productDetailHref(DASHBOARD_ROUTES, id, { q: "săpun", status: "draft", page: 3, sort: "name" })).toEqual({
       pathname: `/dashboard/products/${id}`,
       query: { q: "săpun", status: "draft", page: "3", sort: "name" },
     });
   });
 
   it("leaves default values out, so an unfiltered list links to the plain product URL", () => {
-    expect(productDetailHref(id, DEFAULT_PRODUCT_LIST_PARAMS)).toEqual({
+    expect(productDetailHref(DASHBOARD_ROUTES, id, DEFAULT_PRODUCT_LIST_PARAMS)).toEqual({
       pathname: `/dashboard/products/${id}`,
       query: {},
     });
@@ -136,8 +139,8 @@ describe("productDetailHref / productListHref", () => {
 
   it("the back link restores the list the user came from", () => {
     const fromList = { q: "cana", status: "approved", page: 2, sort: "price-asc" } as const;
-    const detailQuery = productDetailHref(id, fromList).query;
-    expect(productListHref(parseProductListParams(detailQuery))).toEqual({
+    const detailQuery = productDetailHref(DASHBOARD_ROUTES, id, fromList).query;
+    expect(productListHref(DASHBOARD_ROUTES, parseProductListParams(detailQuery))).toEqual({
       pathname: "/dashboard/products",
       query: { q: "cana", status: "approved", page: "2", sort: "price-asc" },
     });
@@ -145,12 +148,12 @@ describe("productDetailHref / productListHref", () => {
 
   it("the back link drops junk params and keeps the valid ones", () => {
     expect(
-      productListHref(parseProductListParams({ status: "deleted", page: "-4", sort: "name", utm: "x" })),
+      productListHref(DASHBOARD_ROUTES, parseProductListParams({ status: "deleted", page: "-4", sort: "name", utm: "x" })),
     ).toEqual({ pathname: "/dashboard/products", query: { sort: "name" } });
   });
 
   it("the back link is the plain list without params", () => {
-    expect(productListHref(parseProductListParams({}))).toEqual({ pathname: "/dashboard/products", query: {} });
+    expect(productListHref(DASHBOARD_ROUTES, parseProductListParams({}))).toEqual({ pathname: "/dashboard/products", query: {} });
   });
 });
 
@@ -158,14 +161,14 @@ describe("product page versions (?v=)", () => {
   const id = "3f2b8c1e-5a4d-4e6f-9b7a-1c2d3e4f5a6b";
 
   it("links to one version, keeping the list state", () => {
-    expect(productDetailHref(id, { q: "cana", status: "approved", page: 2, sort: "name" }, 3)).toEqual({
+    expect(productDetailHref(DASHBOARD_ROUTES, id, { q: "cana", status: "approved", page: 2, sort: "name" }, 3)).toEqual({
       pathname: `/dashboard/products/${id}`,
       query: { q: "cana", status: "approved", page: "2", sort: "name", v: "3" },
     });
   });
 
   it("links to the latest version without v", () => {
-    expect(productDetailHref(id, DEFAULT_PRODUCT_LIST_PARAMS, null).query).toEqual({});
+    expect(productDetailHref(DASHBOARD_ROUTES, id, DEFAULT_PRODUCT_LIST_PARAMS, null).query).toEqual({});
   });
 
   it.each([
@@ -183,5 +186,48 @@ describe("product page versions (?v=)", () => {
 
   it("is ignored by the list params", () => {
     expect(parseProductListParams({ v: "3", status: "draft" })).toEqual({ ...DEFAULT_PRODUCT_LIST_PARAMS, status: "draft" });
+  });
+});
+
+describe("route bases: dashboard and demo", () => {
+  const id = "3f2b8c1e-5a4d-4e6f-9b7a-1c2d3e4f5a6b";
+  const params = { q: "cană", status: "approved", page: 2, sort: "name" } as const;
+
+  it("names the two product list routes", () => {
+    expect(DASHBOARD_ROUTES).toEqual({ products: "/dashboard/products" });
+    expect(DEMO_ROUTES).toEqual({ products: "/demo/products" });
+  });
+
+  it("links a demo product under /demo, keeping the list state and the version", () => {
+    expect(productDetailHref(DEMO_ROUTES, id, params, 2)).toEqual({
+      pathname: `/demo/products/${id}`,
+      query: { q: "cană", status: "approved", page: "2", sort: "name", v: "2" },
+    });
+  });
+
+  it("the demo back link returns to the demo list", () => {
+    expect(productListHref(DEMO_ROUTES, params)).toEqual({
+      pathname: "/demo/products",
+      query: { q: "cană", status: "approved", page: "2", sort: "name" },
+    });
+    expect(productListHref(DEMO_ROUTES, DEFAULT_PRODUCT_LIST_PARAMS)).toEqual({ pathname: "/demo/products", query: {} });
+  });
+
+  it("builds list links with overrides for tabs, search, sort and pages", () => {
+    expect(productListPageHref(DEMO_ROUTES, params, { status: "draft" })).toEqual({
+      pathname: "/demo/products",
+      query: { q: "cană", status: "draft", sort: "name" },
+    });
+    expect(productListPageHref(DASHBOARD_ROUTES, params, { page: 3 })).toEqual({
+      pathname: "/dashboard/products",
+      query: { q: "cană", status: "approved", page: "3", sort: "name" },
+    });
+  });
+
+  it("the dashboard links are unchanged", () => {
+    expect(productDetailHref(DASHBOARD_ROUTES, id, DEFAULT_PRODUCT_LIST_PARAMS)).toEqual({
+      pathname: `/dashboard/products/${id}`,
+      query: {},
+    });
   });
 });

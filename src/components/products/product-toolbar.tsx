@@ -10,9 +10,9 @@ import { useRouter } from "@/i18n/navigation";
 import {
   MAX_QUERY_LENGTH,
   PRODUCT_SORTS,
-  PRODUCTS_PATH,
-  productListQuery,
+  productListPageHref,
   type ProductListParams,
+  type ProductRoutes,
   type ProductSort,
 } from "@/lib/product-list-params";
 import { useProductListTransition } from "./product-list-transition";
@@ -22,7 +22,7 @@ const SEARCH_DEBOUNCE_MS = 300;
 // Search and sort. A plain GET form, so it also works without JavaScript;
 // with it, typing searches after a pause (replacing the history entry, so
 // Back doesn't step through every keystroke) and sorting navigates at once.
-export function ProductToolbar({ params }: { params: ProductListParams }) {
+export function ProductToolbar({ params, routes }: { params: ProductListParams; routes: ProductRoutes }) {
   const t = useTranslations("Products");
   const router = useRouter();
   const { start } = useProductListTransition();
@@ -45,7 +45,7 @@ export function ProductToolbar({ params }: { params: ProductListParams }) {
     const q = raw.trim() || undefined;
     if ((q ?? "") === sent) return;
     setSent(q ?? "");
-    const href = { pathname: PRODUCTS_PATH, query: productListQuery(params, { q }) };
+    const href = productListPageHref(routes, params, { q });
     start(() => (history === "push" ? router.push(href) : router.replace(href)));
   };
 
@@ -62,9 +62,7 @@ export function ProductToolbar({ params }: { params: ProductListParams }) {
   };
 
   const onSort = (sort: ProductSort) => {
-    start(() =>
-      router.push({ pathname: PRODUCTS_PATH, query: productListQuery(params, { sort }) }),
-    );
+    start(() => router.push(productListPageHref(routes, params, { sort })));
   };
 
   return (

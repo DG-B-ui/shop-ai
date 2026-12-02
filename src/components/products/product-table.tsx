@@ -8,7 +8,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Link } from "@/i18n/navigation";
-import { productDetailHref, type ProductListParams } from "@/lib/product-list-params";
+import { productDetailHref, type ProductListParams, type ProductRoutes } from "@/lib/product-list-params";
 import type { ProductListRow } from "@/server/services/products";
 import { DescriptionStatusBadge } from "./description-status-badge";
 import { ProductStatusBadges } from "./new-draft-badge";
@@ -19,7 +19,15 @@ import { useProductFormat } from "./use-product-format";
 // stretched over the whole row, so the row is one tab stop.
 // `params` is the list state the rows are shown with; product links carry it
 // so the product page can link back to the same list.
-export function ProductTable({ rows, params }: { rows: ProductListRow[]; params: ProductListParams }) {
+export function ProductTable({
+  rows,
+  params,
+  routes,
+}: {
+  rows: ProductListRow[];
+  params: ProductListParams;
+  routes: ProductRoutes;
+}) {
   const t = useTranslations("Products");
   const format = useProductFormat();
   return (
@@ -45,7 +53,7 @@ export function ProductTable({ rows, params }: { rows: ProductListRow[]; params:
               </TableCell>
               <TableCell className="max-w-80 whitespace-normal">
                 <Link
-                  href={productDetailHref(row.id, params)}
+                  href={productDetailHref(routes, row.id, params)}
                   className="font-medium outline-none after:absolute after:inset-0 focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-inset"
                 >
                   {row.name}
