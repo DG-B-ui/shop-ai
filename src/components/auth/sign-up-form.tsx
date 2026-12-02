@@ -22,11 +22,16 @@ export function SignUpForm() {
     setPending(true);
     setError(null);
 
-    const { error } = await authClient.signUp.email({
+    // inviteCode is checked and used up on the server (src/server/auth.ts).
+    // The client's type doesn't list extra body fields, but sends them; a
+    // variable (not an object literal) passes without a cast.
+    const body = {
       name: String(form.get("name")),
       email: String(form.get("email")),
       password: String(form.get("password")),
-    });
+      inviteCode: String(form.get("inviteCode")),
+    };
+    const { error } = await authClient.signUp.email(body);
 
     if (error) {
       setError(tErrors(authErrorKey(error.code)));
@@ -46,6 +51,14 @@ export function SignUpForm() {
         type="password"
         autoComplete="new-password"
         minLength={8}
+      />
+      <AuthField
+        label={tFields("inviteCode")}
+        name="inviteCode"
+        autoComplete="off"
+        autoCapitalize="characters"
+        spellCheck={false}
+        maxLength={64}
       />
       {error && <AuthError message={error} />}
       <AuthSubmit label={t("submit")} pending={pending} />

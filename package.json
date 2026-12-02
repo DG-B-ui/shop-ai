@@ -19,7 +19,8 @@
     "db:studio": "drizzle-kit studio",
     "db:seed": "tsx scripts/seed.ts",
     "db:seed:descriptions": "tsx scripts/seed-descriptions.ts",
-    "ai:measure": "tsx scripts/measure-generation.ts"
+    "ai:measure": "tsx scripts/measure-generation.ts",
+    "invite:create": "tsx scripts/create-invite.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.137.0",

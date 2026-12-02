@@ -1,8 +1,9 @@
 import { eq } from "drizzle-orm";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { auth } from "./auth";
 import { db } from "./db/index";
-import { shops, user } from "./db/schema";
+import { inviteCodeRedemptions, inviteCodes, shops, user } from "./db/schema";
+import { createInviteCode } from "./services/invite-codes";
 
 const credentials = {
   name: "Ana Pop",
@@ -10,8 +11,21 @@ const credentials = {
   password: "parola-sigura",
 };
 
-function signUp(body = credentials) {
-  return auth.api.signUpEmail({ body });
+// Sign-up is invite-only: every test gets a code with uses to spare, and
+// signUp() sends it unless the body says otherwise.
+const TEST_INVITE_CODE = "TESTINVITE";
+
+beforeEach(async () => {
+  await createInviteCode({ code: TEST_INVITE_CODE, maxUses: 100 });
+});
+
+function signUp(body: typeof credentials & { inviteCode?: unknown } = credentials) {
+  return auth.api.signUpEmail({ body: { inviteCode: TEST_INVITE_CODE, ...body } });
+}
+
+async function usesOf(code: string): Promise<number> {
+  const [row] = await db.select({ uses: inviteCodes.uses }).from(inviteCodes).where(eq(inviteCodes.code, code));
+  return row.uses;
 }
 
 describe("sign-up", () => {
@@ -37,6 +51,78 @@ describe("sign-up", () => {
     });
     expect(await db.select().from(user)).toHaveLength(1);
     expect(await db.select().from(shops)).toHaveLength(1);
+  });
+});
+
+describe("sign-up invite code", () => {
+  it("rejects a sign-up without a code and creates no user or shop", async () => {
+    await expect(signUp({ ...credentials, inviteCode: undefined })).rejects.toMatchObject({
+      statusCode: 400,
+      body: { code: "INVITE_CODE_REQUIRED" },
+    });
+    expect(await db.select().from(user)).toHaveLength(0);
+    expect(await db.select().from(shops)).toHaveLength(0);
+  });
+
+  it("rejects a blank code as missing", async () => {
+    await expect(signUp({ ...credentials, inviteCode: "   " })).rejects.toMatchObject({
+      body: { code: "INVITE_CODE_REQUIRED" },
+    });
+  });
+
+  it("rejects an unknown code and creates no user or shop", async () => {
+    await expect(signUp({ ...credentials, inviteCode: "NOSUCHCODE" })).rejects.toMatchObject({
+      statusCode: 400,
+      body: { code: "INVITE_CODE_INVALID" },
+    });
+    expect(await db.select().from(user)).toHaveLength(0);
+    expect(await db.select().from(shops)).toHaveLength(0);
+  });
+
+  it("uses the code and records which account used it", async () => {
+    const { invite } = await createInviteCode({ code: "ANA2026" });
+
+    const { user: created } = await signUp({ ...credentials, inviteCode: "ana-2026" });
+
+    expect(await usesOf("ANA2026")).toBe(1);
+    expect(await db.select().from(inviteCodeRedemptions)).toEqual([
+      expect.objectContaining({ inviteCodeId: invite.id, userId: created.id }),
+    ]);
+    expect(await db.select().from(shops)).toEqual([expect.objectContaining({ ownerId: created.id })]);
+  });
+
+  it("rejects a used-up code for the next account", async () => {
+    await createInviteCode({ code: "ANA2026", maxUses: 1 });
+    await signUp({ ...credentials, inviteCode: "ANA2026" });
+
+    await expect(
+      signUp({ ...credentials, email: "mihai@example.com", inviteCode: "ANA2026" }),
+    ).rejects.toMatchObject({ body: { code: "INVITE_CODE_INVALID" } });
+    expect(await db.select().from(user)).toHaveLength(1);
+  });
+
+  it("rejects an expired code", async () => {
+    await createInviteCode({ code: "ANA2026", expiresAt: new Date(Date.now() - 1000) });
+
+    await expect(signUp({ ...credentials, inviteCode: "ANA2026" })).rejects.toMatchObject({
+      body: { code: "INVITE_CODE_INVALID" },
+    });
+  });
+
+  it("does not use up a code when the email is already taken", async () => {
+    await signUp();
+    await createInviteCode({ code: "ANA2026", maxUses: 1 });
+
+    await expect(signUp({ ...credentials, inviteCode: "ANA2026" })).rejects.toMatchObject({
+      body: { code: "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL" },
+    });
+    expect(await usesOf("ANA2026")).toBe(0);
+  });
+
+  it("does not store the code on the user", async () => {
+    const { user: created } = await signUp();
+
+    expect(Object.keys(created)).not.toContain("inviteCode");
   });
 });
 

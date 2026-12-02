@@ -19,6 +19,14 @@ describe("authErrorKey", () => {
     expect(authErrorKey("PASSWORD_TOO_SHORT")).toBe("passwordTooShort");
   });
 
+  it("maps INVITE_CODE_REQUIRED to inviteRequired", () => {
+    expect(authErrorKey("INVITE_CODE_REQUIRED")).toBe("inviteRequired");
+  });
+
+  it("maps INVITE_CODE_INVALID to inviteInvalid", () => {
+    expect(authErrorKey("INVITE_CODE_INVALID")).toBe("inviteInvalid");
+  });
+
   it("returns generic for an unknown code", () => {
     expect(authErrorKey("SOMETHING_ELSE")).toBe("generic");
   });
@@ -39,6 +47,8 @@ describe("authErrorKey", () => {
       "USER_ALREADY_EXISTS",
       "INVALID_EMAIL_OR_PASSWORD",
       "PASSWORD_TOO_SHORT",
+      "INVITE_CODE_REQUIRED",
+      "INVITE_CODE_INVALID",
       undefined,
     ];
     for (const code of codes) {

@@ -31,18 +31,22 @@
     "title": "Create account",
     "submit": "Create account",
     "haveAccount": "Already have an account?",
-    "signInLink": "Sign in"
+    "signInLink": "Sign in",
+    "inviteOnly": "Accounts are invite-only while the app is in testing. To get a code, message me on <link>LinkedIn</link>."
   },
   "AuthFields": {
     "name": "Name",
     "email": "Email",
-    "password": "Password"
+    "password": "Password",
+    "inviteCode": "Invite code"
   },
   "AuthErrors": {
     "userExists": "An account with this email already exists.",
     "invalidCredentials": "Wrong email or password.",
     "passwordTooShort": "The password must be at least 8 characters long.",
-    "generic": "Something went wrong. Please try again."
+    "generic": "Something went wrong. Please try again.",
+    "inviteRequired": "Enter your invite code.",
+    "inviteInvalid": "This invite code is not valid or has expired. Ask for a new one."
   },
   "Dashboard": {
     "title": "Dashboard",

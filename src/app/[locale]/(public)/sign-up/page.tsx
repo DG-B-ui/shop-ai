@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { AuthCard } from "@/components/auth/auth-card";
 import { SignUpForm } from "@/components/auth/sign-up-form";
 import { Link } from "@/i18n/navigation";
+import { ACCESS_REQUEST_URL } from "@/lib/contact";
 import { cn, focusRing } from "@/lib/utils";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -28,7 +29,23 @@ export default function SignUpPage() {
         </p>
       }
     >
-      <SignUpForm />
+      <div className="flex flex-col gap-6">
+        <p className="text-sm text-muted-foreground">
+          {t.rich("inviteOnly", {
+            link: (chunks) => (
+              <a
+                href={ACCESS_REQUEST_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={cn("rounded-sm font-medium text-primary underline underline-offset-4 hover:text-primary-hover", focusRing)}
+              >
+                {chunks}
+              </a>
+            ),
+          })}
+        </p>
+        <SignUpForm />
+      </div>
     </AuthCard>
   );
 }

@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { fillInviteCode } from "./helpers/invite";
 
 // Runs against the local dev database (shop_ai); each run leaves one user behind.
 // A new account has nothing approved: the export page says so, the download
@@ -10,6 +11,7 @@ test("a new shop's export page explains there is nothing to export yet", async (
   await page.getByLabel("Nume").fill("Utilizator E2E");
   await page.getByLabel("Email").fill(`e2e-export-${Date.now()}@example.com`);
   await page.getByLabel("Parolă").fill("parola-e2e-123");
+  await fillInviteCode(page);
   await page.getByRole("button", { name: "Creează cont" }).click();
   await expect(page).toHaveURL("/ro/dashboard");
 

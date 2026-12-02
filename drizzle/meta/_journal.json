@@ -78,6 +78,13 @@
       "when": 1796113772515,
       "tag": "0010_photo_input",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796200826749,
+      "tag": "0011_invite_codes",
+      "breakpoints": true
     }
   ]
 }
