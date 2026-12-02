@@ -1,5 +1,6 @@
 import { execSync } from "node:child_process";
 import type { FullConfig } from "@playwright/test";
+import { FAKE_ANTHROPIC_URL } from "./helpers/fake-anthropic";
 import { E2E_INVITE_CODE } from "./helpers/invite";
 import { warmUp } from "./warm-up";
 
@@ -17,5 +18,8 @@ export default async function globalSetup(config: FullConfig) {
 
   const baseURL = config.projects[0]?.use.baseURL;
   if (!baseURL) throw new Error("playwright.config.ts has no baseURL");
+  // Generation must reach the fake Anthropic server, never the real API.
+  const health = await fetch(`${FAKE_ANTHROPIC_URL}/__health`).catch(() => null);
+  if (!health?.ok) throw new Error(`The fake Anthropic server is not answering at ${FAKE_ANTHROPIC_URL}`);
   await warmUp(baseURL);
 }

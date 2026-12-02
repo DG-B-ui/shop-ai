@@ -1,4 +1,5 @@
 import { chromium } from "@playwright/test";
+import { testProducts, uploadCsv, versionLink } from "./helpers/flows";
 import { E2E_INVITE_CODE } from "./helpers/invite";
 
 // `next dev` compiles each route (and its client chunks) on the first request.
@@ -21,6 +22,12 @@ export async function warmUp(baseURL: string): Promise<void> {
     const page = await browser.newPage({ baseURL });
     page.setDefaultTimeout(STEP_TIMEOUT);
     page.setDefaultNavigationTimeout(STEP_TIMEOUT);
+
+    // The public demo shop: list and a product page.
+    await page.goto("/ro/demo/products");
+    await page.getByRole("table").getByRole("link").first().click();
+    await page.waitForURL(/\/ro\/demo\/products\/[0-9a-f-]{36}/);
+    await page.getByRole("link", { name: "Înapoi la produse" }).waitFor();
 
     // Public pages and the auth route (sign-up, then sign-in after sign-out).
     await page.goto("/en/sign-up");
@@ -46,6 +53,18 @@ export async function warmUp(baseURL: string): Promise<void> {
       page.waitForResponse((response) => response.request().method() === "POST" && response.url().includes("/ro/dashboard")),
       page.getByRole("button", { name: "Salvează" }).click(),
     ]);
+
+    // Import (page + Server Actions), the product page and one generation
+    // through the stream route (the fake Anthropic server).
+    const products = testProducts(`warmup${Date.now().toString(36)}`).slice(0, 1);
+    await uploadCsv(page, products, STEP_TIMEOUT);
+    await page.getByRole("button", { name: "Importă 1 produs" }).click();
+    await page.getByRole("heading", { name: "Import finalizat" }).waitFor();
+    await page.goto("/ro/dashboard/products");
+    await page.getByRole("table").getByRole("link", { name: products[0].name }).click();
+    await page.getByRole("button", { name: "Generează descrierea" }).click();
+    await versionLink(page, 1).waitFor();
+    await page.goto("/ro/dashboard");
 
     await page.getByRole("button", { name: "Ieși din cont" }).click();
     await page.waitForURL("**/ro/sign-in");
