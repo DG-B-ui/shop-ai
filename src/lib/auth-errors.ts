@@ -10,6 +10,9 @@ const KEYS: Record<string, AuthErrorKey> = {
   USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL: "userExists",
   INVALID_EMAIL_OR_PASSWORD: "invalidCredentials",
   PASSWORD_TOO_SHORT: "passwordTooShort",
+  // Invite-only sign-up (src/server/auth.ts).
+  INVITE_CODE_REQUIRED: "inviteRequired",
+  INVITE_CODE_INVALID: "inviteInvalid",
 };
 
 export function authErrorKey(code: string | undefined): AuthErrorKey {

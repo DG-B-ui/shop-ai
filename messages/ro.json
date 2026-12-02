@@ -31,18 +31,22 @@
     "title": "Creează cont",
     "submit": "Creează cont",
     "haveAccount": "Ai deja cont?",
-    "signInLink": "Intră în cont"
+    "signInLink": "Intră în cont",
+    "inviteOnly": "Conturile se creează doar cu invitație, cât timp aplicația este în testare. Pentru un cod, scrie-mi pe <link>LinkedIn</link>."
   },
   "AuthFields": {
     "name": "Nume",
     "email": "Email",
-    "password": "Parolă"
+    "password": "Parolă",
+    "inviteCode": "Cod de invitație"
   },
   "AuthErrors": {
     "userExists": "Există deja un cont cu acest email.",
     "invalidCredentials": "Email sau parolă greșită.",
     "passwordTooShort": "Parola trebuie să aibă cel puțin 8 caractere.",
-    "generic": "A apărut o eroare. Încearcă din nou."
+    "generic": "A apărut o eroare. Încearcă din nou.",
+    "inviteRequired": "Introdu codul de invitație.",
+    "inviteInvalid": "Codul de invitație nu este valid sau a expirat. Cere un cod nou."
   },
   "Dashboard": {
     "title": "Panou de control",
