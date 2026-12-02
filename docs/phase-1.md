@@ -221,7 +221,14 @@
     without). Check flags: bulletsRepeated 26, nameRepeated 8, addressForm
     6, categoryInTitle 6, sourceMention 2 (heuristics, not read by eye yet).
     Matches the generation_attempts rows.
-- [ ] 9. UI fixes from the Task 8 checks:
+- [ ] 9. UI polish:
+  - Micro-interactions, streaming feel, toasts, and clear onboarding
+    (upload CSV → pick a product → generate → approve).
+  - A real landing page instead of the bare home: the problem, the 3 steps,
+    a screenshot or a before/after example.
+  - A drag-and-drop zone for the CSV upload.
+  - A compact RO/EN control in the mobile public header.
+  - The import preview as stacked cards on mobile (reuse `ListCard`).
   - At 375 px the "Descriere generată" toast covers the Aprobă / Editează
     buttons while it is shown.
   - The product page's tab title is "Produse"; it should be the product
@@ -253,6 +260,9 @@
   instead of returning to the editor or the menu.
 
 ## Later (not Phase 1)
+- Acceptance flags to read: addressForm 6/50 and categoryInTitle 6/50
+  (both 0 in Prompt v2, n=12), nameRepeated 8/50, sourceMention 2/50. Read
+  the flagged outputs before touching the prompt.
 - Not-found pages return HTTP 200: with streaming, the status is sent
   before `notFound()` runs (seen on /dashboard/products/<id of another
   shop>), so the not-found UI comes with a 200.
