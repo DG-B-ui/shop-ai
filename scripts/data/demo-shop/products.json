@@ -1,0 +1,489 @@
+{
+  "about": "The public read-only demo shop (task 7.5). Seeded with npm run db:seed:demo. demoState says which description versions scripts/generate-demo-descriptions.ts creates (descriptions.json holds the result). Photos: Wikimedia Commons, CC0 or public domain only, resized with npm run demo:photos into public/demo/products/.",
+  "shop": {
+    "name": "Casa Livezii",
+    "descriptionLanguage": "ro"
+  },
+  "products": [
+    {
+      "handle": "cana-ceramica-rata",
+      "name": "Cană din ceramică pictată cu rățușcă, 350 ml",
+      "brand": "Atelier Lut",
+      "category": "Bucătărie",
+      "tags": [
+        "cană",
+        "ceramică",
+        "pictat manual"
+      ],
+      "sku": "CL-BUC-001",
+      "price": "59.00",
+      "currentDescription": "Cană din ceramică, albastru deschis, pictată manual cu o rățușcă galbenă pe valuri albastre. Capacitate 350 ml, înălțime 11 cm. Smălțuită pe interior. Se poate spăla în mașina de spălat vase; nu se folosește în cuptorul cu microunde.",
+      "shopifyHandle": "cana-ceramica-ratusca-350ml",
+      "shopifyTitle": "Cană din ceramică pictată cu rățușcă, 350 ml",
+      "demoState": "approved",
+      "versions": 1,
+      "image": {
+        "file": "cana-ceramica-rata.jpg",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Entenbecher.jpg",
+        "author": "Tetzemann",
+        "license": "CC0"
+      }
+    },
+    {
+      "handle": "tocator-lemn-fag",
+      "name": "Tocător din lemn cu mâner",
+      "brand": "Casa Livezii",
+      "category": "Bucătărie",
+      "tags": [
+        "tocător",
+        "lemn",
+        "bucătărie"
+      ],
+      "sku": "CL-BUC-002",
+      "price": "89.00",
+      "currentDescription": "Tocător dreptunghiular din lemn masiv, cu mâner rotund dintr-o singură bucată. Dimensiuni 38 × 25 cm, grosime 2 cm. Finisat cu ulei alimentar. Se spală de mână, nu în mașina de spălat vase; se unge din când în când cu ulei.",
+      "shopifyHandle": "tocator-lemn-cu-maner",
+      "shopifyTitle": "Tocător din lemn cu mâner",
+      "demoState": "draft",
+      "versions": 3,
+      "image": {
+        "file": "tocator-lemn-fag.jpg",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Wooden_cutting_board_2017.jpg",
+        "author": "Fructibus",
+        "license": "CC0"
+      }
+    },
+    {
+      "handle": "ceainic-ceramica",
+      "name": "Ceainic din porțelan alb, 600 ml",
+      "brand": "Atelier Lut",
+      "category": "Bucătărie",
+      "tags": [
+        "ceainic",
+        "porțelan",
+        "ceai"
+      ],
+      "sku": "CL-BUC-003",
+      "price": "145.00",
+      "currentDescription": "Ceainic din porțelan alb, glazurat, cu capac și mâner lateral. Capacitate 600 ml, potrivit pentru 2–3 căni de ceai. Se poate spăla în mașina de spălat vase.",
+      "shopifyHandle": "ceainic-portelan-alb-600ml",
+      "shopifyTitle": "Ceainic din porțelan alb, 600 ml",
+      "demoState": "approvedNewDraft",
+      "versions": 2,
+      "image": {
+        "file": "ceainic-ceramica.jpg",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Tea-teapot-cup-ceramic-kettle-drink-617935-pxhere.jpg",
+        "author": "alquibar",
+        "license": "CC0"
+      }
+    },
+    {
+      "handle": "lingura-lemn",
+      "name": "Lingură de lemn pentru gătit, 32 cm",
+      "brand": "Casa Livezii",
+      "category": "Bucătărie",
+      "tags": [
+        "lingură",
+        "lemn",
+        "ustensile"
+      ],
+      "sku": "CL-BUC-004",
+      "price": "25.00",
+      "currentDescription": "Lingură de lemn sculptată dintr-o singură bucată, cu coadă lungă și căuș adânc. Lungime 32 cm. Nu zgârie vasele antiaderente. Se spală de mână.",
+      "shopifyHandle": "lingura-lemn-gatit-32cm",
+      "shopifyTitle": "Lingură de lemn pentru gătit, 32 cm",
+      "demoState": "none",
+      "versions": 0,
+      "image": {
+        "file": "lingura-lemn.jpg",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Doi_(wooden_spoon).JPG",
+        "author": "Miansari66",
+        "license": "CC0"
+      }
+    },
+    {
+      "handle": "miere-salcam",
+      "name": "Miere de salcâm, 500 g",
+      "brand": "Stupina Poiana",
+      "category": "Cămară",
+      "tags": [
+        "miere",
+        "salcâm",
+        "apicol"
+      ],
+      "sku": "CL-CAM-001",
+      "price": "48.00",
+      "currentDescription": "Miere de salcâm extrasă la rece, de la o stupină din Dealurile Buzăului. Borcan de sticlă de 500 g cu capac metalic. Culoare deschisă, gust delicat; cristalizează foarte lent. Se păstrează la temperatura camerei, ferită de soare.",
+      "shopifyHandle": "miere-salcam-500g",
+      "shopifyTitle": "Miere de salcâm, 500 g",
+      "demoState": "approved",
+      "versions": 1,
+      "image": {
+        "file": "miere-salcam.jpg",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Small_Honey_Jar_with_Honeycomb.jpg",
+        "author": "Alabama Extension",
+        "license": "CC0"
+      }
+    },
+    {
+      "handle": "dulceata-caise",
+      "name": "Dulceață de caise, 350 g",
+      "brand": "Casa Livezii",
+      "category": "Cămară",
+      "tags": [
+        "dulceață",
+        "caise",
+        "de casă"
+      ],
+      "sku": "CL-CAM-002",
+      "price": "22.00",
+      "currentDescription": "Dulceață de caise făcută în casă, din caise, zahăr și zeamă de lămâie, fără conservanți. Borcan de 350 g cu capac roșu. După deschidere se păstrează la frigider și se consumă în 3 săptămâni.",
+      "shopifyHandle": "dulceata-caise-350g",
+      "shopifyTitle": "Dulceață de caise, 350 g",
+      "demoState": "approved",
+      "versions": 2,
+      "image": {
+        "file": "dulceata-caise.jpg",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:H%C3%A1zi_k%C3%A9sz%C3%ADt%C3%A9s%C5%B1_s%C3%A1rgabarack_lekv%C3%A1r.JPG",
+        "author": "Ilj",
+        "license": "CC0"
+      }
+    },
+    {
+      "handle": "ciuperci-shiitake-uscate",
+      "name": "Ciuperci shiitake uscate, 50 g",
+      "brand": "Casa Livezii",
+      "category": "Cămară",
+      "tags": [
+        "ciuperci",
+        "shiitake",
+        "uscate"
+      ],
+      "sku": "CL-CAM-003",
+      "price": "34.00",
+      "currentDescription": "Ciuperci shiitake întregi, uscate, ambalate în pungă reînchidibilă de 50 g. Se hidratează 30 de minute în apă caldă înainte de gătit; apa rămasă se poate folosi la supe și sosuri. A se păstra într-un loc uscat.",
+      "shopifyHandle": "ciuperci-shiitake-uscate-50g",
+      "shopifyTitle": "Ciuperci shiitake uscate, 50 g",
+      "demoState": "draft",
+      "versions": 1,
+      "image": {
+        "file": "ciuperci-shiitake-uscate.jpg",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Dried_shiitake_mushrooms_(20240907).jpg",
+        "author": "Fumikas Sagisavas",
+        "license": "CC0"
+      }
+    },
+    {
+      "handle": "ulei-masline-extravirgin",
+      "name": "Ulei de măsline extravirgin, 500 ml",
+      "brand": "Casa Livezii",
+      "category": "Cămară",
+      "tags": [
+        "ulei",
+        "măsline",
+        "presat la rece"
+      ],
+      "sku": "CL-CAM-004",
+      "price": "65.00",
+      "currentDescription": "Ulei de măsline extravirgin, presat la rece, din Grecia. Sticlă de 500 ml cu dop de plută. Potrivit pentru salate și gătit la temperaturi moderate. A se păstra la întuneric, la temperatura camerei.",
+      "shopifyHandle": "ulei-masline-extravirgin-500ml",
+      "shopifyTitle": "Ulei de măsline extravirgin, 500 ml",
+      "demoState": "approved",
+      "versions": 1,
+      "image": {
+        "file": "ulei-masline-extravirgin.jpg",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bottle_of_olive_oil.jpg",
+        "author": "margenauer (Pixabay)",
+        "license": "CC0"
+      }
+    },
+    {
+      "handle": "sapun-ulei-masline",
+      "name": "Săpun natural cu ulei de măsline, 100 g",
+      "brand": "Săpunăria Mică",
+      "category": "Cosmetice naturale",
+      "tags": [
+        "săpun",
+        "ulei de măsline",
+        "fără parfum"
+      ],
+      "sku": "CL-COS-001",
+      "price": "19.00",
+      "currentDescription": "Săpun solid alb, făcut prin procedeul la rece, cu ulei de măsline, ulei de cocos și unt de shea. Fără parfum și fără coloranți. Calup de 100 g. Se păstrează pe o săpunieră care se scurge, ca să țină mai mult.",
+      "shopifyHandle": "sapun-natural-ulei-masline-100g",
+      "shopifyTitle": "Săpun natural cu ulei de măsline, 100 g",
+      "demoState": "approved",
+      "versions": 1,
+      "image": {
+        "file": "sapun-ulei-masline.jpg",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Soap_in_blue_dish.JPG",
+        "author": "TheLewisRepublic",
+        "license": "Public domain"
+      }
+    },
+    {
+      "handle": "burete-lufa",
+      "name": "Burete natural din lufa",
+      "brand": "Casa Livezii",
+      "category": "Cosmetice naturale",
+      "tags": [
+        "lufa",
+        "burete",
+        "exfoliere"
+      ],
+      "sku": "CL-COS-002",
+      "price": "15.00",
+      "currentDescription": "Burete din fructul uscat al plantei lufa, întreg, cu fibrele naturale. Lungime aproximativ 25 cm; se poate tăia în bucăți. Se înmoaie în apă caldă înainte de prima folosire. Se usucă după fiecare utilizare.",
+      "shopifyHandle": "burete-natural-lufa",
+      "shopifyTitle": "Burete natural din lufa",
+      "demoState": "edited",
+      "versions": 2,
+      "image": {
+        "file": "burete-lufa.jpg",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Loofah_sponge_(2).jpg",
+        "author": "Fumikas Sagisavas",
+        "license": "CC0"
+      }
+    },
+    {
+      "handle": "lavanda-uscata",
+      "name": "Flori de lavandă uscate, 100 g",
+      "brand": "Casa Livezii",
+      "category": "Cosmetice naturale",
+      "tags": [
+        "lavandă",
+        "flori uscate",
+        "săculeți"
+      ],
+      "sku": "CL-COS-003",
+      "price": "27.00",
+      "currentDescription": "Flori de lavandă uscate, curățate de tulpini, din cultură proprie de lângă Sibiu. Pungă de hârtie de 100 g. Se folosesc pentru săculeți parfumați în dulap sau în apa de baie.",
+      "shopifyHandle": "flori-lavanda-uscate-100g",
+      "shopifyTitle": "Flori de lavandă uscate, 100 g",
+      "demoState": "draft",
+      "versions": 2,
+      "image": {
+        "file": "lavanda-uscata.jpg",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Lavender_Buds.jpg",
+        "author": "Misterneedlemouse",
+        "license": "CC0"
+      }
+    },
+    {
+      "handle": "ulei-esential-pin",
+      "name": "Ulei esențial de pin, 10 ml",
+      "brand": "Săpunăria Mică",
+      "category": "Cosmetice naturale",
+      "tags": [
+        "ulei esențial",
+        "pin",
+        "aromaterapie"
+      ],
+      "sku": "CL-COS-004",
+      "price": "38.00",
+      "currentDescription": "Ulei esențial de pin, distilat cu abur din ace de pin. Flacon de sticlă de 10 ml cu capac înfiletat. Pentru difuzoare de aromă; nu se aplică pe piele nediluat. A se păstra departe de îndemâna copiilor.",
+      "shopifyHandle": "ulei-esential-pin-10ml",
+      "shopifyTitle": "Ulei esențial de pin, 10 ml",
+      "demoState": "none",
+      "versions": 0,
+      "image": {
+        "file": "ulei-esential-pin.jpg",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:PineEssentialOil.png",
+        "author": "Itineranttrader",
+        "license": "Public domain"
+      }
+    },
+    {
+      "handle": "lumanare-ceara-soia",
+      "name": "Lumânare albă din ceară de soia, 8 cm",
+      "brand": "Casa Livezii",
+      "category": "Casă și decor",
+      "tags": [
+        "lumânare",
+        "ceară de soia",
+        "decor"
+      ],
+      "sku": "CL-CAS-001",
+      "price": "42.00",
+      "currentDescription": "Lumânare cilindrică albă din ceară de soia, fără parfum, cu fitil de bumbac. Diametru 8 cm, înălțime 9 cm. Timp de ardere aproximativ 40 de ore. Se aprinde pe o suprafață rezistentă la căldură și nu se lasă nesupravegheată.",
+      "shopifyHandle": "lumanare-alba-ceara-soia-8cm",
+      "shopifyTitle": "Lumânare albă din ceară de soia, 8 cm",
+      "demoState": "draft",
+      "versions": 1,
+      "image": {
+        "file": "lumanare-ceara-soia.jpg",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Burn_candle.jpg",
+        "author": "Yanachka",
+        "license": "Public domain"
+      }
+    },
+    {
+      "handle": "cos-impletit-manere",
+      "name": "Coș de cumpărături împletit cu mânere",
+      "brand": "Casa Livezii",
+      "category": "Casă și decor",
+      "tags": [
+        "coș",
+        "împletit",
+        "cumpărături"
+      ],
+      "sku": "CL-CAS-002",
+      "price": "75.00",
+      "currentDescription": "Coș de cumpărături împletit manual din frunze de palmier uscate, în formă de sacoșă dreptunghiulară. Două mânere din chingă textilă roșu închis, prinse cu nituri metalice. Dimensiuni 32 × 30 × 12 cm. Se curăță cu o cârpă uscată.",
+      "shopifyHandle": "cos-cumparaturi-impletit-manere",
+      "shopifyTitle": "Coș de cumpărături împletit cu mânere",
+      "demoState": "edited",
+      "versions": 2,
+      "image": {
+        "file": "cos-impletit-manere.jpg",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Woven_Basket_01.jpg",
+        "author": "PagesAndPathsPH",
+        "license": "CC0"
+      }
+    },
+    {
+      "handle": "vaza-podea-ceramica",
+      "name": "Vază de podea din ceramică pictată, 60 cm",
+      "brand": "Atelier Lut",
+      "category": "Casă și decor",
+      "tags": [
+        "vază",
+        "ceramică",
+        "lucrat manual"
+      ],
+      "sku": "CL-CAS-003",
+      "price": "320.00",
+      "currentDescription": "Vază înaltă de podea din lut ars, de culoare cărămizie, decorată manual cu motive florale albe. Înălțime 60 cm, gură de 18 cm. Interiorul nu este glazurat: potrivită pentru flori uscate sau crengi decorative, nu pentru apă.",
+      "shopifyHandle": "vaza-podea-ceramica-pictata-60cm",
+      "shopifyTitle": "Vază de podea din ceramică pictată, 60 cm",
+      "demoState": "approved",
+      "versions": 1,
+      "image": {
+        "file": "vaza-podea-ceramica.jpg",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ceramic_floor_vase_from_Maragogipe,_State_of_Bahia,_Brazil.JPG",
+        "author": "Wmpearl",
+        "license": "CC0"
+      }
+    },
+    {
+      "handle": "cos-paine-stergar",
+      "name": "Coș pentru pâine cu ștergar",
+      "brand": "Casa Livezii",
+      "category": "Casă și decor",
+      "tags": [
+        "coș",
+        "pâine",
+        "răchită"
+      ],
+      "sku": "CL-CAS-004",
+      "price": "69.00",
+      "currentDescription": "Coș oval din răchită împletită manual, cu ștergar alb din bumbac care se scoate și se spală la 40 °C. Dimensiuni 30 × 22 × 10 cm. Potrivit pentru pâine, chifle sau fructe.",
+      "shopifyHandle": "cos-paine-stergar",
+      "shopifyTitle": "Coș pentru pâine cu ștergar",
+      "demoState": "approved",
+      "versions": 1,
+      "image": {
+        "file": "cos-paine-stergar.jpg",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Basket_of_rolls.jpg",
+        "author": "Daniel Sone",
+        "license": "Public domain"
+      }
+    },
+    {
+      "handle": "palarie-paie",
+      "name": "Pălărie de vară din paie",
+      "brand": "Casa Livezii",
+      "category": "Accesorii",
+      "tags": [
+        "pălărie",
+        "paie",
+        "vară"
+      ],
+      "sku": "CL-ACC-001",
+      "price": "69.00",
+      "currentDescription": "Pălărie de vară cu boruri largi, împletită din paie de hârtie, în culoare naturală. Bandă textilă cu model în zigzag alb-negru. Circumferință interioară 57 cm. Se păstrează pe o suprafață plană, ca să nu se deformeze borurile.",
+      "shopifyHandle": "palarie-vara-paie",
+      "shopifyTitle": "Pălărie de vară din paie",
+      "demoState": "draft",
+      "versions": 1,
+      "image": {
+        "file": "palarie-paie.jpg",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Jazz_straw_hat.jpg",
+        "author": "Fumikas Sagisavas",
+        "license": "CC0"
+      }
+    },
+    {
+      "handle": "curea-piele",
+      "name": "Curea neagră din piele naturală",
+      "brand": "Casa Livezii",
+      "category": "Accesorii",
+      "tags": [
+        "curea",
+        "piele",
+        "bărbați"
+      ],
+      "sku": "CL-ACC-002",
+      "price": "99.00",
+      "currentDescription": "Curea din piele naturală neagră, cu cusătură pe margini și cataramă metalică argintie. Lățime 3,5 cm, lungime 115 cm; se poate scurta. Se întreține cu cremă pentru piele.",
+      "shopifyHandle": "curea-neagra-piele-naturala",
+      "shopifyTitle": "Curea neagră din piele naturală",
+      "demoState": "edited",
+      "versions": 2,
+      "image": {
+        "file": "curea-piele.jpg",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Belt-clothing.jpg",
+        "author": "Evan-Amos",
+        "license": "Public domain"
+      }
+    },
+    {
+      "handle": "batista-bumbac",
+      "name": "Set 2 batiste din bumbac",
+      "brand": "Casa Livezii",
+      "category": "Accesorii",
+      "tags": [
+        "batistă",
+        "bumbac",
+        "set"
+      ],
+      "sku": "CL-ACC-003",
+      "price": "24.00",
+      "currentDescription": "Set de două batiste din bumbac 100%, de 30 × 30 cm: una albă cu dungi colorate pe margine, una albă cu imprimeu floral maro și turcoaz și margine festonată. Se spală la 60 °C.",
+      "shopifyHandle": "set-2-batiste-bumbac",
+      "shopifyTitle": "Set 2 batiste din bumbac",
+      "demoState": "draft",
+      "versions": 1,
+      "image": {
+        "file": "batista-bumbac.jpg",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Chustka_do_nosa1.jpg",
+        "author": "Łeba",
+        "license": "Public domain"
+      }
+    },
+    {
+      "handle": "pamatuf-ras",
+      "name": "Pămătuf de ras cu mâner negru",
+      "brand": "Casa Livezii",
+      "category": "Accesorii",
+      "tags": [
+        "pămătuf",
+        "bărbierit",
+        "bărbați"
+      ],
+      "sku": "CL-ACC-004",
+      "price": "55.00",
+      "currentDescription": "Pămătuf de ras cu fire sintetice moi și mâner negru din rășină. Înălțime 11 cm. Se clătește după folosire și se lasă la uscat cu firele în jos.",
+      "shopifyHandle": "pamatuf-ras-maner-negru",
+      "shopifyTitle": "Pămătuf de ras cu mâner negru",
+      "demoState": "none",
+      "versions": 0,
+      "image": {
+        "file": "pamatuf-ras.jpg",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Silvertip_shaving_brush.jpg",
+        "author": "CoffeeAddict",
+        "license": "CC0"
+      }
+    }
+  ]
+}

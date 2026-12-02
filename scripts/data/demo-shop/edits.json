@@ -1,0 +1,47 @@
+{
+  "burete-lufa": {
+    "note": "Version 2 is the owner's edit of version 1: \"lufa\" no longer appears twice in the meta description, and the vague phrases (\"potrivite nevoilor tale\", the last sentence about a care routine) are gone. No facts were added.",
+    "replacements": [
+      {
+        "field": "metaDescription",
+        "from": "Burete natural din lufa Casa Livezii, realizat din fructul uscat al plantei lufa, cu fibre naturale, de aproximativ 25 cm lungime.",
+        "to": "Burete natural Casa Livezii, din fructul uscat al plantei lufa, întreg, cu fibre naturale. Are aproximativ 25 cm și se poate tăia."
+      },
+      {
+        "field": "longDescription",
+        "from": "îl tai în bucăți mai mici, potrivite nevoilor tale.",
+        "to": "îl tai în bucăți mai mici."
+      },
+      {
+        "field": "longDescription",
+        "from": " Este un accesoriu simplu, din materie primă naturală, pe care îl poți integra în rutina ta de îngrijire.",
+        "to": ""
+      }
+    ]
+  },
+  "curea-piele": {
+    "note": "Version 2 is the owner's edit of version 1. It fixes the grammar of the first sentence (\"Curea neagră … are\" → \"Cureaua neagră … are\"), drops the brand from it and removes the generic phrases about the cut and about matching clothes. Once those are gone, the sentence gets its predicate from the size sentence of the third paragraph, which is removed so nothing repeats. No facts were added.",
+    "replacements": [
+      {
+        "field": "longDescription",
+        "from": "<p>Are 3,5 cm lățime și 115 cm lungime. Lungimea se poate scurta, astfel încât să o ajustezi la măsura ta.</p>",
+        "to": ""
+      },
+      {
+        "field": "longDescription",
+        "from": "<p>Curea neagră din piele naturală de la Casa Livezii are o croială simplă, potrivită pentru lucrurile de zi cu zi. Culoarea neagră se asortează ușor cu îmbrăcăminte de diferite stiluri.</p>",
+        "to": "<p>Cureaua neagră din piele naturală are 3,5 cm lățime și 115 cm lungime. Lungimea se poate scurta, astfel încât să o ajustezi la măsura ta.</p>"
+      }
+    ]
+  },
+  "cos-impletit-manere": {
+    "note": "Version 2 is the owner's edit of version 1: \"organizarea prin casă\" is not in the product data, so it is removed. No facts were added.",
+    "replacements": [
+      {
+        "field": "longDescription",
+        "from": ", dar și pentru organizarea prin casă",
+        "to": ""
+      }
+    ]
+  }
+}
