@@ -82,6 +82,23 @@
   fetched) until Task 7.5 gives the demo shop real photos. Description checks
   now match phrases as whole words only, and a photoMention check flags talk
   about the photo.
+- Invite-only sign-up (task 7.5, part A): sign-up needs an invite code,
+  checked and used up on the server in Better Auth's
+  `databaseHooks.user.create.before` (not only in the UI). Codes live in
+  `invite_codes` (code, note, max uses, uses, optional expiry; migration
+  0011, additive) rather than an env var list, so each person can get their
+  own code with its own limits, and `invite_code_redemptions` records which
+  account used which code. Redeeming is one conditional UPDATE, so two
+  sign-ups can't take the last use. Unknown, expired and used-up codes give
+  one error (INVITE_CODE_INVALID), a missing one INVITE_CODE_REQUIRED; both
+  are 400 (Better Auth turns a 403 into a fake success once email
+  verification is on). A taken email is rejected before the hook, so it
+  doesn't cost a use. Codes are 10 characters of Crockford base32, stored
+  normalized in plaintext, typed with or without dashes. Created with
+  `npm run invite:create` (no admin UI); scripts refuse a remote database
+  unless `--allow-remote=<exact host>` is given. Existing accounts and
+  sign-in are unchanged. Email verification is still a TODO (no email
+  provider yet).
 
 ## Tasks
 - [x] 1. Description service (table, ai.ts generateObject, prompt, route, tests)
@@ -148,6 +165,13 @@
   handles"; existing products are updated, none duplicated; variants,
   prices, stock and images are untouched; Titles unchanged; ș/ț intact in
   the description and SEO fields.
+- [ ] 7.5. Demo safeguards, so the app can be shared publicly without
+  strangers spending API credits. Part A (invite-only sign-up) done:
+  `invite_codes` + `invite_code_redemptions`, server-side check in the
+  sign-up hook, invite code field and "how to ask" note on the sign-up
+  page, `npm run invite:create`. Migration 0011 must be applied on Neon
+  before merge. Part B (a public read-only demo shop at /[locale]/demo with
+  real photos and pre-generated descriptions) is a separate PR.
 - [x] 5. Photo input (vision). Done: fetch + resize service, photo rules,
   checkbox (off by default) and notice, attempt/version records, measured on
   4 fixture products with matching photos (scripts/data/vision-fixtures/,
