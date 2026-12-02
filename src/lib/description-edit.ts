@@ -38,7 +38,8 @@ export type EditIssues = Record<string, EditIssueCode>;
 
 // What a review action (save, approve, unapprove) can fail with; the UI
 // translates them (Review.errors).
-export type ReviewErrorCode = "notFound" | "invalid" | "unchanged" | "unavailable";
+// readOnly: the shop is the public demo shop (task 7.5).
+export type ReviewErrorCode = "notFound" | "invalid" | "unchanged" | "readOnly" | "unavailable";
 
 function issueCode(issue: z.core.$ZodIssue): EditIssueCode {
   switch (issue.code) {

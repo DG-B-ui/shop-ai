@@ -28,6 +28,8 @@ export const IMPORT_ERROR_CODES = [
   "noShop",
   "noFile",
   "conflict",
+  // The shop is the public read-only demo shop (task 7.5).
+  "readOnly",
 ] as const;
 
 export const IMPORT_WARNING_CODES = ["noMatchKey", "rowNoMatchKey"] as const;

@@ -19,7 +19,8 @@
   "Home": {
     "intro": "Descrieri de produs în limba română, optimizate SEO, pentru magazinul tău online. Încarci exportul de produse, verifici textele generate și le imporți înapoi în magazin.",
     "signUp": "Creează cont",
-    "signIn": "Intră în cont"
+    "signIn": "Intră în cont",
+    "demoLink": "Vezi magazinul demo"
   },
   "SignIn": {
     "title": "Intră în cont",
@@ -32,7 +33,9 @@
     "submit": "Creează cont",
     "haveAccount": "Ai deja cont?",
     "signInLink": "Intră în cont",
-    "inviteOnly": "Conturile se creează doar cu invitație, cât timp aplicația este în testare. Pentru un cod, scrie-mi pe <link>LinkedIn</link>."
+    "inviteOnly": "Conturile se creează doar cu invitație, cât timp aplicația este în testare. Pentru un cod, scrie-mi pe <link>LinkedIn</link>.",
+    "demoLink": "Vezi magazinul demo",
+    "demoHint": "Fără cont:"
   },
   "AuthFields": {
     "name": "Nume",
@@ -125,7 +128,8 @@
       "duplicateMatch": "Alt rând din fișier actualizează deja acest produs.",
       "noShop": "Contul tău nu are un magazin.",
       "noFile": "Alege un fișier CSV.",
-      "conflict": "Produsele s-au schimbat în timpul importului. Nu s-a salvat nimic; încearcă din nou."
+      "conflict": "Produsele s-au schimbat în timpul importului. Nu s-a salvat nimic; încearcă din nou.",
+      "readOnly": "Magazinul demo poate fi doar vizualizat."
     },
     "warnings": {
       "noMatchKey": "Fișierul nu are coloană de cod (SKU) sau Handle, așa că un nou import va adăuga produsele încă o dată.",
@@ -151,7 +155,9 @@
     "maxTokens": "Descrierea generată a fost prea lungă și s-a oprit la jumătate. Încearcă din nou.",
     "unavailable": "Generarea nu este disponibilă momentan. Încearcă din nou mai târziu.",
     "shopNotFound": "Magazinul nu a fost găsit.",
-    "nothingToExport": "Nu ai încă nimic de exportat: aprobă mai întâi descrierea unui produs importat din exportul tău Shopify."
+    "nothingToExport": "Nu ai încă nimic de exportat: aprobă mai întâi descrierea unui produs importat din exportul tău Shopify.",
+    "demoReadOnly": "Magazinul demo poate fi doar vizualizat.",
+    "demoUnavailable": "Magazinul demo nu este disponibil acum."
   },
   "Common": {
     "close": "Închide",
@@ -336,7 +342,8 @@
       "notFound": "Versiunea sau produsul nu mai există. Reîncarcă pagina.",
       "invalid": "Unele câmpuri nu sunt valide. Corectează-le și salvează din nou.",
       "unchanged": "Nu există modificări de salvat.",
-      "unavailable": "Ceva n-a mers. Încearcă din nou."
+      "unavailable": "Ceva n-a mers. Încearcă din nou.",
+      "readOnly": "Magazinul demo poate fi doar vizualizat."
     },
     "toast": {
       "saved": "Versiunea {version} a fost salvată",
@@ -385,5 +392,23 @@
     "step4": "Pornește importul. Se schimbă doar descrierea și câmpurile SEO.",
     "titleNote": "Exportă imediat după ce imporți un export Shopify proaspăt: fișierul trimite numele fiecărui produs așa cum era în acel export, deci un nume schimbat între timp în Shopify ar fi readus la cel vechi.",
     "spreadsheetNote": "Ca să te uiți în fișier, deschide-l în Google Sheets (recomandarea Shopify) sau, în Excel, cu Data › From Text/CSV și UTF-8, ca ș și ț să apară corect."
+  },
+  "Demo": {
+    "metaTitle": "Magazin demo",
+    "bannerTitle": "Magazin demo, doar pentru vizualizare",
+    "bannerText": "Casa Livezii e un magazin inventat, cu 20 de produse. Descrierile au fost generate dinainte cu shop-ai, așa că aici nu se generează și nu se modifică nimic.",
+    "stepsLabel": "Ce poți încerca",
+    "step1": "Deschide un produs și citește descrierea.",
+    "step2": "Compară versiunile din istoric.",
+    "step3": "Descarcă CSV-ul pentru Shopify.",
+    "cta": "Vrei descrieri pentru produsele tale? Conturile se creează cu invitație: scrie-mi pe <link>LinkedIn</link>.",
+    "navLabel": "Demo",
+    "products": "Produse",
+    "export": "Export",
+    "photoCredit": "Fotografii: <link>Wikimedia Commons</link>, CC0 sau domeniu public.",
+    "unavailableTitle": "Demo-ul nu este disponibil acum",
+    "unavailableText": "Magazinul demo nu a fost încărcat încă. Revino puțin mai târziu.",
+    "noDescriptionTitle": "Fără descriere în demo",
+    "noDescriptionText": "Produsul acesta a rămas fără descriere, ca să vezi și starea de început. Într-un cont, o generezi cu un clic."
   }
 }

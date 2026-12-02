@@ -2,10 +2,11 @@
 // (task 5). Shared by the product page (show the "Use photo" checkbox or not)
 // and the description service (fetch the photo or not), so both always agree.
 
-// The demo seed's images are random picsum.photos placeholders that have
-// nothing to do with the products: describing them would make the text worse,
-// so they count as "no image". Remove this in Task 7.5, when the demo shop
-// gets real product photos.
+// The dev seed's (db:seed) images are random picsum.photos placeholders that
+// have nothing to do with the products: describing them would make the text
+// worse, so they count as "no image". The public demo shop (task 7.5) has real
+// photos, but as local paths ("/demo/products/…"), which are never sent to
+// Claude: the demo is read-only and its descriptions were generated from text.
 const PLACEHOLDER_HOSTS = ["picsum.photos"];
 
 function isPlaceholderHost(hostname: string): boolean {

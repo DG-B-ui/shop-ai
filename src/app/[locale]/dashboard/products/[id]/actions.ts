@@ -17,6 +17,7 @@ import {
   VersionNotFoundError,
 } from "@/server/services/description-review";
 import { ProductNotFoundError } from "@/server/services/descriptions";
+import { DemoShopReadOnlyError } from "@/server/services/shop-errors";
 import { getShopForOwner } from "@/server/services/shops";
 
 // Thin doors to the description review service (src/server/services/
@@ -54,6 +55,7 @@ function failure(error: unknown): Failure {
   if (error instanceof ProductNotFoundError || error instanceof VersionNotFoundError) return NOT_FOUND;
   if (error instanceof DescriptionValidationError) return { ok: false, error: "invalid", fields: error.issues };
   if (error instanceof UnchangedEditError) return { ok: false, error: "unchanged" };
+  if (error instanceof DemoShopReadOnlyError) return { ok: false, error: "readOnly" };
   console.error("Description review action failed", error);
   return { ok: false, error: "unavailable" };
 }

@@ -9,6 +9,7 @@ import { normalizeEditorHtml } from "@/lib/editor-html";
 import { db } from "../db/index";
 import { productDescriptions, products, type ProductDescriptionRow } from "../db/schema";
 import { ProductNotFoundError, toDescriptionDto } from "./descriptions";
+import { assertShopWritable } from "./shops";
 
 // Review of a product's description versions (Task 6): saving an owner's edit
 // as a new version, approving and unapproving versions, and the history.
@@ -126,6 +127,7 @@ async function insertEdit(
   longDescription: string,
 ): Promise<DescriptionDto> {
   return db.transaction(async (tx) => {
+    await assertShopWritable(shopId, tx);
     await lockOwnProduct(tx, shopId, productId);
     const parent = await versionOfProduct(tx, productId, parentId);
     if (comparable(values) === comparable(parent)) {
@@ -172,6 +174,7 @@ export async function approveVersion({
   descriptionId: string;
 }): Promise<ApproveVersionResult> {
   return db.transaction(async (tx) => {
+    await assertShopWritable(shopId, tx);
     await lockOwnProduct(tx, shopId, productId);
     const target = await versionOfProduct(tx, productId, descriptionId);
     if (target.status === "approved") return { approved: toDescriptionDto(target), replacedVersion: null };
@@ -200,6 +203,7 @@ export async function unapproveVersion({
   productId: string;
 }): Promise<{ unapprovedVersion: number | null }> {
   return db.transaction(async (tx) => {
+    await assertShopWritable(shopId, tx);
     await lockOwnProduct(tx, shopId, productId);
     const [unapproved] = await tx
       .update(productDescriptions)

@@ -5,6 +5,7 @@ import {
   startDescriptionGeneration,
 } from "@/server/services/descriptions";
 import { QuotaExceededError } from "@/server/services/generation-quota";
+import { DemoShopReadOnlyError } from "@/server/services/shop-errors";
 import { POST } from "./route";
 
 const { getSession, getShopForOwner, headers } = vi.hoisted(() => ({
@@ -109,6 +110,17 @@ describe("POST /api/products/[productId]/descriptions/stream", () => {
 
     expect(response.status).toBe(404);
     expect(await response.json()).toEqual({ error: "Produsul nu a fost găsit." });
+  });
+
+  it("returns 403 JSON for the read-only demo shop and streams nothing", async () => {
+    headers.mockResolvedValue(new Headers({ cookie: "NEXT_LOCALE=ro" }));
+    vi.mocked(startDescriptionGeneration).mockRejectedValue(new DemoShopReadOnlyError("demo"));
+
+    const response = await post();
+
+    expect(response.status).toBe(403);
+    expect(response.headers.get("content-type")).toMatch(/application\/json/);
+    expect(await response.json()).toEqual({ error: "Magazinul demo poate fi doar vizualizat." });
   });
 
   it("returns 429 JSON with the code and reset time when a limit is reached", async () => {

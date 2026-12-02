@@ -9,6 +9,7 @@ import type { ImportMapping, ProductField } from "@/lib/import-mapping";
 import { db } from "../db/index";
 import { products, shops, type NewProductRow } from "../db/schema";
 import { parseProductCsv, type ParsedCsv } from "./importers/csv";
+import { assertShopWritable } from "./shops";
 import { firstFreeHandle } from "./importers/handle";
 import type { Product, ProductSource } from "./importers/types";
 
@@ -176,6 +177,7 @@ export async function confirmImport({
 async function assertShopExists(tx: Tx, shopId: string): Promise<void> {
   const [shop] = await tx.select({ id: shops.id }).from(shops).where(eq(shops.id, shopId));
   if (!shop) throw new ShopNotFoundError(`Shop ${shopId} not found`);
+  await assertShopWritable(shopId, tx);
 }
 
 // Classifies every parsed row against the shop's products and picks the handle

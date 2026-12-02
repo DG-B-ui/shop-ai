@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { MAX_FILE_BYTES } from "@/lib/import-issues";
+import { DemoShopReadOnlyError } from "@/server/services/shop-errors";
 import { confirmImportAction, previewImportAction } from "./actions";
 
 const { getSession, headers, redirect, getShopForOwner, previewImport, confirmImport, ImportConflictError } =
@@ -130,6 +131,15 @@ describe("confirmImportAction", () => {
       ok: false,
       error: "conflict",
     });
+  });
+
+  it.each([
+    ["previewImportAction", previewImportAction, () => previewImport],
+    ["confirmImportAction", confirmImportAction, () => confirmImport],
+  ] as const)("%s reports the read-only demo shop", async (_name, action, service) => {
+    service().mockRejectedValue(new DemoShopReadOnlyError("demo"));
+
+    expect(await action(form({ mapping: JSON.stringify(["name", "price"]) }))).toEqual({ ok: false, error: "readOnly" });
   });
 
   it("rethrows other errors", async () => {

@@ -5,6 +5,7 @@ import { auth } from "@/server/auth";
 import { AiError, type AiErrorCode } from "@/server/services/ai";
 import { ProductNotFoundError } from "@/server/services/descriptions";
 import { QuotaExceededError } from "@/server/services/generation-quota";
+import { DemoShopReadOnlyError } from "@/server/services/shop-errors";
 import { getShopForOwner } from "@/server/services/shops";
 
 // Shared by the JSON and the streaming description routes: the session, the
@@ -98,6 +99,7 @@ const AI_ERRORS: Record<AiErrorCode, { status: number; key: ApiErrorKey }> = {
 // one of theirs (callers rethrow it).
 export function serviceErrorResponse(t: Translator, error: unknown): Response | null {
   if (error instanceof ProductNotFoundError) return jsonError(404, t("productNotFound"));
+  if (error instanceof DemoShopReadOnlyError) return jsonError(403, t("demoReadOnly"));
   if (error instanceof QuotaExceededError) {
     return jsonError(429, t(error.scope === "user" ? "quotaUser" : "quotaGlobal"), {
       code: error.scope === "user" ? "quota_user" : "quota_global",

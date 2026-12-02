@@ -5,6 +5,7 @@ import {
   ProductNotFoundError,
 } from "@/server/services/descriptions";
 import { QuotaExceededError } from "@/server/services/generation-quota";
+import { DemoShopReadOnlyError } from "@/server/services/shop-errors";
 import { POST } from "./route";
 
 const { getSession, getShopForOwner, headers } = vi.hoisted(() => ({
@@ -83,6 +84,16 @@ describe("POST /api/products/[productId]/descriptions", () => {
 
     expect(response.status).toBe(404);
     expect(await response.json()).toEqual({ error: expect.any(String) });
+  });
+
+  it("returns 403 with a translated message for the read-only demo shop", async () => {
+    headers.mockResolvedValue(new Headers({ cookie: "NEXT_LOCALE=en" }));
+    vi.mocked(generateDescription).mockRejectedValue(new DemoShopReadOnlyError("demo"));
+
+    const response = await post();
+
+    expect(response.status).toBe(403);
+    expect(await response.json()).toEqual({ error: "The demo shop is read-only." });
   });
 
   it.each([
