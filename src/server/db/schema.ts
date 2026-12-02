@@ -225,6 +225,46 @@ export const generationAttempts = pgTable(
   ],
 );
 
+// Sign-up is invite-only (task 7.5): the Better Auth sign-up hook redeems a
+// code (src/server/services/invite-codes.ts). Codes are stored normalized
+// (uppercase, no spaces or dashes) and in plaintext: they only gate sign-up.
+// Revoke a code by setting max_uses = uses.
+export const inviteCodes = pgTable(
+  "invite_codes",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    code: text("code").notNull().unique(),
+    // Who the code is for; free text, never shown to users.
+    note: text("note"),
+    maxUses: integer("max_uses").notNull().default(1),
+    uses: integer("uses").notNull().default(0),
+    // Null = never expires.
+    expiresAt: timestamp("expires_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    check("invite_codes_max_uses_positive", sql`${table.maxUses} > 0`),
+    check("invite_codes_uses_in_range", sql`${table.uses} >= 0 and ${table.uses} <= ${table.maxUses}`),
+  ],
+);
+
+// Which account signed up with which code; one row per user.
+export const inviteCodeRedemptions = pgTable(
+  "invite_code_redemptions",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    inviteCodeId: uuid("invite_code_id")
+      .notNull()
+      .references(() => inviteCodes.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .unique()
+      .references(() => user.id, { onDelete: "cascade" }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index("invite_code_redemptions_invite_code_id_idx").on(table.inviteCodeId)],
+);
+
 export type ShopRow = typeof shops.$inferSelect;
 export type ProductRow = typeof products.$inferSelect;
 export type NewProductRow = typeof products.$inferInsert;
