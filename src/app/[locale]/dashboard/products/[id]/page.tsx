@@ -1,4 +1,3 @@
-import { ArrowLeftIcon } from "lucide-react";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
@@ -7,17 +6,18 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { z } from "zod";
 import { PageHeader } from "@/components/page-header";
+import { BackLink } from "@/components/products/back-to-list";
 import { DescriptionStatusBadge } from "@/components/products/description-status-badge";
 import { ProductStatusBadges } from "@/components/products/new-draft-badge";
 import { ProductDescription } from "@/components/products/product-description";
 import { ProductInfo } from "@/components/products/product-info";
 import { VersionHistory } from "@/components/products/version-history";
 import { CardSkeleton, LoadingState, PageHeaderSkeleton } from "@/components/states/skeletons";
-import { Button } from "@/components/ui/button";
-import { Link, redirect } from "@/i18n/navigation";
+import { redirect } from "@/i18n/navigation";
 import type { DescriptionDto } from "@/lib/generation-events";
 import type { QuotaView } from "@/lib/generation-ui";
 import {
+  DASHBOARD_ROUTES,
   DEFAULT_PRODUCT_LIST_PARAMS,
   parseProductListParams,
   parseVersionParam,
@@ -48,7 +48,7 @@ export default function ProductPage({ params, searchParams }: Props) {
   return (
     <>
       <div>
-        <Suspense fallback={<BackLink href={productListHref(DEFAULT_PRODUCT_LIST_PARAMS)} />}>
+        <Suspense fallback={<BackLink href={productListHref(DASHBOARD_ROUTES, DEFAULT_PRODUCT_LIST_PARAMS)} />}>
           <BackToList searchParams={searchParams} />
         </Suspense>
       </div>
@@ -72,19 +72,7 @@ export default function ProductPage({ params, searchParams }: Props) {
 // Back to the list the product was opened from: the product links carry the
 // list's search, filter, page and sort (productDetailHref).
 async function BackToList({ searchParams }: Pick<Props, "searchParams">) {
-  return <BackLink href={productListHref(parseProductListParams(await searchParams))} />;
-}
-
-function BackLink({ href }: { href: ReturnType<typeof productListHref> }) {
-  const t = useTranslations("Products");
-  return (
-    <Button asChild variant="ghost" size="sm" className="-ml-2">
-      <Link href={href}>
-        <ArrowLeftIcon aria-hidden="true" />
-        {t("backToList")}
-      </Link>
-    </Button>
-  );
+  return <BackLink href={productListHref(DASHBOARD_ROUTES, parseProductListParams(await searchParams))} />;
 }
 
 // Another shop's product (or a malformed id) is a 404, the same as a missing
@@ -172,7 +160,7 @@ function ProductView({
             saved={shown}
             parentVersion={parentVersion}
             latestVersion={latest?.version ?? null}
-            latestHref={productDetailHref(product.id, listParams)}
+            latestHref={productDetailHref(DASHBOARD_ROUTES, product.id, listParams)}
             quota={quota}
             hasApproved={product.status === "approved"}
             hasNewDraft={product.hasNewDraft && shown?.status === "approved"}
@@ -185,6 +173,7 @@ function ProductView({
             versions={versions}
             shownVersion={shown?.version ?? null}
             listParams={listParams}
+            routes={DASHBOARD_ROUTES}
           />
         </div>
       </div>

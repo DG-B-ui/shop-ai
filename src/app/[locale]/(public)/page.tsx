@@ -1,4 +1,4 @@
-import { SparklesIcon } from "lucide-react";
+import { ArrowRightIcon, SparklesIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
@@ -18,6 +18,15 @@ export default function Home() {
         </Button>
         <Button asChild size="lg" variant="outline">
           <Link href="/sign-in">{t("signIn")}</Link>
+        </Button>
+      </div>
+      {/* The public read-only demo shop (task 7.5): no account needed. */}
+      <div>
+        <Button asChild variant="link" className="px-0">
+          <Link href="/demo">
+            {t("demoLink")}
+            <ArrowRightIcon aria-hidden="true" />
+          </Link>
         </Button>
       </div>
     </main>

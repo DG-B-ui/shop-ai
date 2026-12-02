@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { DemoShopReadOnlyError } from "@/server/services/shop-errors";
 import { approveVersionAction, saveEditedVersionAction, unapproveVersionAction } from "./actions";
 
 const mocks = vi.hoisted(() => {
@@ -91,6 +92,13 @@ describe.each([
     for (const service of services()) service.mockRejectedValue(makeError());
 
     expect(await run()).toEqual({ ok: false, error: "notFound" });
+    expect(mocks.refresh).not.toHaveBeenCalled();
+  });
+
+  it("returns readOnly for the demo shop and does not refresh", async () => {
+    for (const service of services()) service.mockRejectedValue(new DemoShopReadOnlyError("demo"));
+
+    expect(await run()).toEqual({ ok: false, error: "readOnly" });
     expect(mocks.refresh).not.toHaveBeenCalled();
   });
 

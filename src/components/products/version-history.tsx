@@ -2,7 +2,7 @@ import { HistoryIcon } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { useId } from "react";
 import { Link } from "@/i18n/navigation";
-import { productDetailHref, type ProductListParams } from "@/lib/product-list-params";
+import { productDetailHref, type ProductListParams, type ProductRoutes } from "@/lib/product-list-params";
 import { cn } from "@/lib/utils";
 import type { VersionSummary } from "@/server/services/description-review";
 import { DescriptionStatusBadge } from "./description-status-badge";
@@ -16,11 +16,13 @@ export function VersionHistory({
   versions,
   shownVersion,
   listParams,
+  routes,
 }: {
   productId: string;
   versions: VersionSummary[];
   shownVersion: number | null;
   listParams: ProductListParams;
+  routes: ProductRoutes;
 }) {
   const t = useTranslations("Review.history");
   const format = useFormatter();
@@ -41,7 +43,12 @@ export function VersionHistory({
           return (
             <li key={version.id}>
               <Link
-                href={productDetailHref(productId, listParams, version.version === latestVersion ? null : version.version)}
+                href={productDetailHref(
+                  routes,
+                  productId,
+                  listParams,
+                  version.version === latestVersion ? null : version.version,
+                )}
                 aria-current={shown ? "page" : undefined}
                 className={cn(
                   "flex min-h-11 flex-col gap-1 rounded-md px-2 py-2 text-sm outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring",

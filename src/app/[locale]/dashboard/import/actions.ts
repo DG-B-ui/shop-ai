@@ -13,6 +13,7 @@ import {
   type ConfirmResult,
   type ImportPreview,
 } from "@/server/services/csv-import";
+import { DemoShopReadOnlyError } from "@/server/services/shop-errors";
 import { getShopForOwner } from "@/server/services/shops";
 
 // Thin doors to the CSV import service: they authenticate, take the shop from
@@ -66,7 +67,12 @@ export async function previewImportAction(formData: FormData): Promise<PreviewAc
   const upload = await readUpload(formData);
   if ("error" in upload) return upload;
 
-  return { ok: true, preview: await previewImport(upload) };
+  try {
+    return { ok: true, preview: await previewImport(upload) };
+  } catch (error) {
+    if (error instanceof DemoShopReadOnlyError) return { ok: false, error: "readOnly" };
+    throw error;
+  }
 }
 
 export async function confirmImportAction(formData: FormData): Promise<ConfirmActionResult> {
@@ -79,6 +85,7 @@ export async function confirmImportAction(formData: FormData): Promise<ConfirmAc
     return { ok: true, result };
   } catch (error) {
     if (error instanceof ImportConflictError) return { ok: false, error: "conflict" };
+    if (error instanceof DemoShopReadOnlyError) return { ok: false, error: "readOnly" };
     throw error;
   }
 }

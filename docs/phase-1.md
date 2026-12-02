@@ -82,6 +82,25 @@
   fetched) until Task 7.5 gives the demo shop real photos. Description checks
   now match phrases as whole words only, and a photoMention check flags talk
   about the photo.
+- Public demo shop (task 7.5, part B): a read-only shop at /[locale]/demo
+  instead of a shared demo account, so a visitor sees list → product →
+  versions → export without signing up and nothing they do can spend API
+  credits or change data. Read-only in three layers: the demo pages call
+  only read services with the demo shop's id; every write service (generate,
+  edit, approve, unapprove, CSV preview/confirm) throws DemoShopReadOnlyError
+  for it before writing or reserving quota, and the doors answer 403 /
+  "readOnly"; the schema (migration 0012, additive) allows one demo shop
+  (`shops.is_demo`, partial unique index) and no owner for it (CHECK), so no
+  session can ever resolve to it. The data is committed
+  (scripts/data/demo-shop/): products and photo credits, descriptions
+  generated once with Haiku 5.5 (Prompt v2, text only) and reviewed by hand,
+  plus three hand edits (edits.json, before/after in descriptions.review.md).
+  `npm run db:seed:demo` replaces only the demo shop's products in one
+  transaction, with ids derived from "casa-livezii:" + handle (+ version),
+  so reseeding never breaks shared links. Product components take a
+  `routes` argument (dashboard or demo) so a demo link can't lead into the
+  dashboard. Later: tune the bulletsRepeated check or the prompt (it fires on
+  almost every product: the prose restates the bullets).
 - Invite-only sign-up (task 7.5, part A): sign-up needs an invite code,
   checked and used up on the server in Better Auth's
   `databaseHooks.user.create.before` (not only in the UI). Codes live in
@@ -165,13 +184,19 @@
   handles"; existing products are updated, none duplicated; variants,
   prices, stock and images are untouched; Titles unchanged; ș/ț intact in
   the description and SEO fields.
-- [ ] 7.5. Demo safeguards, so the app can be shared publicly without
+- [x] 7.5. Demo safeguards, so the app can be shared publicly without
   strangers spending API credits. Part A (invite-only sign-up) done:
   `invite_codes` + `invite_code_redemptions`, server-side check in the
   sign-up hook, invite code field and "how to ask" note on the sign-up
   page, `npm run invite:create`. Migration 0011 must be applied on Neon
-  before merge. Part B (a public read-only demo shop at /[locale]/demo with
-  real photos and pre-generated descriptions) is a separate PR.
+  before merge. Part B done: the public read-only demo shop "Casa Livezii"
+  at /[locale]/demo (20 products, CC0/public-domain Wikimedia Commons
+  photos, 25 pre-generated description versions in every state, the
+  Shopify export), linked from the home and sign-up pages; no account, no
+  generation. A headless walkthrough (scripts/demo-walkthrough.mjs) goes
+  home → list → product → older version → export → CSV in 22 s with 3 s of
+  reading per step. Migration 0012 and `db:seed:demo -- --allow-remote=<host>`
+  must run on Neon before merge.
 - [x] 5. Photo input (vision). Done: fetch + resize service, photo rules,
   checkbox (off by default) and notice, attempt/version records, measured on
   4 fixture products with matching photos (scripts/data/vision-fixtures/,

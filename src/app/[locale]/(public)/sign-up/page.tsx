@@ -45,6 +45,15 @@ export default function SignUpPage() {
           })}
         </p>
         <SignUpForm />
+        <p className="text-sm text-muted-foreground">
+          {t("demoHint")}{" "}
+          <Link
+            href="/demo"
+            className={cn("rounded-sm font-medium text-primary underline underline-offset-4 hover:text-primary-hover", focusRing)}
+          >
+            {t("demoLink")}
+          </Link>
+        </p>
       </div>
     </AuthCard>
   );

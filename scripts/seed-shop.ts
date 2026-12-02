@@ -33,7 +33,8 @@ export async function findSeedShop({ create }: { create: boolean }): Promise<See
   let [shop] = await db
     .select()
     .from(shops)
-    .where(and(eq(shops.name, DEMO_SHOP_NAME), isNull(shops.ownerId)))
+    // Never the public demo shop (db:seed:demo).
+    .where(and(eq(shops.name, DEMO_SHOP_NAME), isNull(shops.ownerId), eq(shops.isDemo, false)))
     .limit(1);
   if (!shop && create) {
     [shop] = await db.insert(shops).values({ name: DEMO_SHOP_NAME }).returning();

@@ -19,7 +19,8 @@
   "Home": {
     "intro": "SEO-friendly Romanian product descriptions for your online shop. Upload your product export, review the generated texts and import them back into your shop.",
     "signUp": "Create account",
-    "signIn": "Sign in"
+    "signIn": "Sign in",
+    "demoLink": "See the demo shop"
   },
   "SignIn": {
     "title": "Sign in",
@@ -32,7 +33,9 @@
     "submit": "Create account",
     "haveAccount": "Already have an account?",
     "signInLink": "Sign in",
-    "inviteOnly": "Accounts are invite-only while the app is in testing. To get a code, message me on <link>LinkedIn</link>."
+    "inviteOnly": "Accounts are invite-only while the app is in testing. To get a code, message me on <link>LinkedIn</link>.",
+    "demoLink": "See the demo shop",
+    "demoHint": "No account needed:"
   },
   "AuthFields": {
     "name": "Name",
@@ -125,7 +128,8 @@
       "duplicateMatch": "Another row in the file already updates this product.",
       "noShop": "Your account has no shop.",
       "noFile": "Choose a CSV file.",
-      "conflict": "Your products changed during the import. Nothing was saved; please try again."
+      "conflict": "Your products changed during the import. Nothing was saved; please try again.",
+      "readOnly": "The demo shop is read-only."
     },
     "warnings": {
       "noMatchKey": "The file has no SKU or Handle column, so importing it again will add the products a second time.",
@@ -151,7 +155,9 @@
     "maxTokens": "The generated description was too long and got cut off. Please try again.",
     "unavailable": "Generation isn't available right now. Please try again later.",
     "shopNotFound": "Shop not found.",
-    "nothingToExport": "There is nothing to export yet: approve a description of a product imported from your Shopify export first."
+    "nothingToExport": "There is nothing to export yet: approve a description of a product imported from your Shopify export first.",
+    "demoReadOnly": "The demo shop is read-only.",
+    "demoUnavailable": "The demo shop isn't available right now."
   },
   "Common": {
     "close": "Close",
@@ -336,7 +342,8 @@
       "notFound": "This version or product no longer exists. Reload the page.",
       "invalid": "Some fields aren’t valid. Fix them and save again.",
       "unchanged": "There are no changes to save.",
-      "unavailable": "Something went wrong. Try again."
+      "unavailable": "Something went wrong. Try again.",
+      "readOnly": "The demo shop is read-only."
     },
     "toast": {
       "saved": "Version {version} saved",
@@ -385,5 +392,23 @@
     "step4": "Start the import. Only the description and the SEO fields change.",
     "titleNote": "Export right after importing a fresh Shopify export: the file sends each product's name as it was in that export, so a name you changed in Shopify since then would be changed back.",
     "spreadsheetNote": "To look at the file, open it in Google Sheets (Shopify's recommendation) or, in Excel, with Data › From Text/CSV and UTF-8, so ș and ț show correctly."
+  },
+  "Demo": {
+    "metaTitle": "Demo shop",
+    "bannerTitle": "Demo shop, read-only",
+    "bannerText": "Casa Livezii is a made-up shop with 20 products. Its descriptions were generated in advance with shop-ai, so nothing is generated or changed here.",
+    "stepsLabel": "What to try",
+    "step1": "Open a product and read its description.",
+    "step2": "Compare the versions in its history.",
+    "step3": "Download the Shopify CSV.",
+    "cta": "Want descriptions for your own products? Accounts are invite-only: message me on <link>LinkedIn</link>.",
+    "navLabel": "Demo",
+    "products": "Products",
+    "export": "Export",
+    "photoCredit": "Photos: <link>Wikimedia Commons</link>, CC0 or public domain.",
+    "unavailableTitle": "The demo isn't available right now",
+    "unavailableText": "The demo shop hasn't been loaded yet. Please come back a little later.",
+    "noDescriptionTitle": "No description in the demo",
+    "noDescriptionText": "This product was left without a description so you can see the starting state too. In an account, you generate one with a click."
   }
 }

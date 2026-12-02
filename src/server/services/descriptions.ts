@@ -40,6 +40,7 @@ import {
 } from "./generation-quota";
 import { ImageFetchError } from "./image-fetch";
 import { parsePartialJson } from "./partial-json";
+import { assertShopWritable } from "./shops";
 import { loadProductPhoto, photoNoticeCode, type ProductPhoto } from "./product-photo";
 
 // Room for adaptive thinking plus ~250 words of HTML and the other fields
@@ -137,6 +138,9 @@ async function prepare({
   signal,
   usePhoto = false,
 }: GenerateDescriptionInput): Promise<Prepared> {
+  // Before the quota: a request for the demo shop reserves no attempt.
+  await assertShopWritable(shopId);
+
   // The product together with its shop's description language.
   const [found] = await db
     .select({ product: products, language: shops.descriptionLanguage })
