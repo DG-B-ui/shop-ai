@@ -137,7 +137,8 @@
   shown in RON until shops get a currency setting.
 - [x] 4a. Streamed generation + usage limits (service, SSE route, attempts
   table, daily quotas, spend-limit errors; effort low, max_tokens 4000;
-  docs/plans/task-4-product-page.md)
+  docs/plans/task-4-product-page.md). 0 blocks generation (0 left); it does
+  not remove the limit. Use a large number (e.g. 100000) for local runs.
 - [x] 4b. Product page UI (live streaming view, cancel, remaining count,
   error states; back link keeps the list filters; docs/plans/task-4-product-page.md)
 - [x] 6. Review: edit, approve, regenerate, history
@@ -202,11 +203,67 @@
   4 fixture products with matching photos (scripts/data/vision-fixtures/,
   docs/measurements/vision.md). Migration 0010 must be applied on Neon
   before merge.
-- [ ] 8. Playwright MCP set up in Claude Code (claude mcp add playwright),
-       then Playwright e2e for the flows + 50-product acceptance run
+- [x] 8. Playwright MCP set up in Claude Code (claude mcp add playwright),
+  then Playwright e2e for the flows + 50-product acceptance run. Done:
+  - e2e runs on its own dev server (port 3100) against a local fake
+    Anthropic server (tests/e2e/fake-anthropic/), so generation goes through
+    the real route, service and database with no real API call. New specs:
+    core flow (sign-up → import → generate → edit → approve → regenerate →
+    export), review (?v=N, edit from a version, unsaved-changes dialog for
+    links and sign-out), a failed generation (529 → retry), demo write
+    doors (401 anonymous, 404 signed in, demo unchanged).
+  - Tests: 936 unit, 268 DB, 34 e2e (13 files).
+  - Acceptance run (`npm run ai:acceptance`, docs/measurements/acceptance-50.md,
+    Haiku 5.5, effort low, text only, 50 seed products stratified by source
+    length): 50/50 succeeded, all `end_turn`, no retries; $0.026 in total
+    ($0.0005 per product); first delta median 1.3 s, p95 6.4 s; adaptive
+    thinking in 7/50 runs (median first delta 5.5 s with it, 1.2 s
+    without). Check flags: bulletsRepeated 26, nameRepeated 8, addressForm
+    6, categoryInTitle 6, sourceMention 2 (heuristics, not read by eye yet).
+    Matches the generation_attempts rows.
+- [ ] 9. UI fixes from the Task 8 checks:
+  - At 375 px the "Descriere generată" toast covers the Aprobă / Editează
+    buttons while it is shown.
+  - The product page's tab title is "Produse"; it should be the product
+    name.
 - [ ] Milestone: demo recording + first LinkedIn post
 
+## Bugs to fix
+- **Next, before the demo:** auth forms keep their state after sign-out (sign-up and sign-in). Seen on
+  the Vercel preview; reproduced locally with Playwright MCP during Task 8
+  at 375 and 1280 px (2026-12-02):
+  - Sign-up: create an account → sign out → open the sign-up page again
+    through an in-app link. The form still shows the name, email, password
+    and invite code entered before, and "Creează cont" stays disabled with
+    its spinner.
+  - Sign-in, the more visible case: sign in → sign out. The sign-in page
+    the user lands on still shows the email and password, and "Intră în
+    cont" stays disabled with its spinner, so the user can't sign in again
+    without reloading.
+  - A full reload clears both forms. While the bug shows, the DOM still
+    holds the hidden sign-up, sign-in and dashboard pages (three `<main>`
+    elements); when the auth page had dropped out of those three routes,
+    the form came back empty. Likely cause: Cache Components keep up to 3
+    routes alive in `<Activity>`, so a hidden auth page keeps its React
+    state, including the pending flag set when its submit started.
+- Mobile nav sheet stays open after "Continuă editarea" (375 px, Task 8):
+  edit a description → open the menu → tap a nav link → the
+  unsaved-changes dialog → "Continuă editarea". The dialog closes but the
+  navigation sheet stays open over the editor, and focus drops to `<body>`
+  instead of returning to the editor or the menu.
+
 ## Later (not Phase 1)
+- Not-found pages return HTTP 200: with streaming, the status is sent
+  before `notFound()` runs (seen on /dashboard/products/<id of another
+  shop>), so the not-found UI comes with a 200.
+- Sign-up says when an email already has an account, which reveals
+  registered emails (limited by the invite-only sign-up). Revisit with
+  email verification.
+- `next dev` flake under 4 e2e workers: "Unexpected end of JSON input"
+  (once as "Failed to generate static paths for /[locale]/sign-up"),
+  failing about 1 test in 6 full runs. Fix before e2e goes into CI,
+  probably by running e2e against `next build` + `next start` (the
+  styleguide specs need a dev-only route, so they would need another home).
 - Photo-rule tuning (own task, before the photo default can go back on).
   What the task 5 measurement found (docs/measurements/vision.md): a
   material named from the photo (stool "din lemn" in 6/6 Haiku runs and on
