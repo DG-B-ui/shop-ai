@@ -2,6 +2,7 @@ import { loadEnvConfig } from "@next/env";
 import { execFileSync } from "node:child_process";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { PRICES_CHECKED_AT, priceFor } from "./pricing";
 import { findSeedShop, localDatabaseError } from "./seed-shop";
 
 // Calls the REAL Claude API (costs money, ~$0.01 per run on Haiku): compares
@@ -49,15 +50,6 @@ const CONFIGS: Config[] = [
   { name: "C (low, thinking off)", options: { maxTokens: 4000, effort: "low", thinking: "disabled" } },
 ];
 
-// USD per million tokens, for the cost column only (Pricing,
-// https://platform.claude.com/docs/en/about-claude/pricing). Haiku 5.5 is
-// the price for prompts up to 100,000 tokens.
-const PRICES_CHECKED_AT = "2026-12-01";
-const PRICES: Record<string, { input: number; output: number }> = {
-  "claude-haiku-5-5": { input: 0.1, output: 0.5 },
-  "claude-sonnet-5-5": { input: 2, output: 10 },
-  "claude-opus-5-5": { input: 4, output: 20 },
-};
 
 interface MeasuredProduct {
   key: string;
@@ -362,7 +354,7 @@ function buildReport({
   const lines: string[] = [];
   const print = (line = "") => lines.push(line);
   const seconds = (ms: number | null) => (ms === null ? "—" : `${(ms / 1000).toFixed(1)} s`);
-  const price = Object.entries(PRICES).find(([prefix]) => model.startsWith(prefix))?.[1];
+  const price = priceFor(model);
   const cost = (r: Result) =>
     price ? `$${((r.inputTokens * price.input + r.outputTokens * price.output) / 1_000_000).toFixed(5)}` : "—";
   const imageLabel = (r: Result) =>

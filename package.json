@@ -20,7 +20,8 @@
     "db:seed": "tsx scripts/seed.ts",
     "db:seed:descriptions": "tsx scripts/seed-descriptions.ts",
     "db:seed:demo": "tsx scripts/seed-demo.ts",
-    "ai:measure": "tsx scripts/measure-generation.ts",
+    "ai:acceptance": "tsx scripts/acceptance-run.ts",
+    "ai:measure":"tsx scripts/measure-generation.ts",
     "invite:create": "tsx scripts/create-invite.ts",
     "demo:photos": "tsx scripts/prepare-demo-photos.ts",
     "demo:descriptions": "tsx scripts/generate-demo-descriptions.ts"

@@ -50,3 +50,6 @@ screenshots/
 
 # Saved Playwright sessions (npm run screenshots:login); live cookies, never commit
 .auth/
+
+# Playwright MCP output (screenshots, snapshots, logs)
+.playwright-mcp/
