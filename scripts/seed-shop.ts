@@ -1,19 +1,14 @@
 import type { ShopRow } from "../src/server/db/schema";
+import { databaseTargetError } from "../src/server/dev/database-guard";
 
 // Shared by the seed scripts: the local-only guard and the seed shop.
 
 export const DEMO_SHOP_NAME = "Magazin Demo";
-const LOCAL_HOSTS = ["localhost", "127.0.0.1"];
 
-// Null if DATABASE_URL is set and local; otherwise the reason to refuse.
+// Null if DATABASE_URL is set and local; otherwise the reason to refuse. The
+// dev seeds never run remotely, so there is no --allow-remote here.
 export function localDatabaseError(script: string): string | null {
-  const url = process.env.DATABASE_URL;
-  if (!url) return "DATABASE_URL is not set; add it to .env.local";
-  const host = new URL(url).hostname;
-  if (!LOCAL_HOSTS.includes(host)) {
-    return `Refusing to run: ${script} only runs against a local database, but DATABASE_URL points at "${host}".`;
-  }
-  return null;
+  return databaseTargetError(script, { url: process.env.DATABASE_URL });
 }
 
 export interface SeedShop {
