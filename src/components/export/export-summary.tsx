@@ -4,13 +4,15 @@ import { useId, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import type { ShopifyExportSummary } from "@/server/services/shopify-export";
 
-// The route that returns the file (outside the locale, like the other APIs).
+// The routes that return the file (outside the locale, like the other APIs):
+// the signed-in owner's shop, and the public demo shop (task 7.5).
 export const SHOPIFY_EXPORT_HREF = "/api/export/shopify";
+export const DEMO_SHOPIFY_EXPORT_HREF = "/api/demo/export/shopify";
 
 // The export page's content, from props only (the page passes the summary;
 // the styleguide renders fixed ones): what the file will contain, why other
 // products aren't in it, the download, and how to import it into Shopify.
-export function ExportSummary({ summary }: { summary: ShopifyExportSummary }) {
+export function ExportSummary({ summary, downloadHref }: { summary: ShopifyExportSummary; downloadHref: string }) {
   const t = useTranslations("Export");
   const id = useId();
   const summaryId = `${id}-summary`;
@@ -67,7 +69,7 @@ export function ExportSummary({ summary }: { summary: ShopifyExportSummary }) {
             <div>
               <Button asChild>
                 {/* A plain link: the route answers with an attachment, so the page stays. */}
-                <a href={SHOPIFY_EXPORT_HREF} download>
+                <a href={downloadHref} download>
                   <DownloadIcon aria-hidden="true" />
                   {t("download")}
                 </a>

@@ -20,8 +20,16 @@ import {
   ToastDemo,
 } from "@/components/dev/styleguide-demos";
 import { GenerationErrorsDemo, GenerationStatesDemo, PhotoInputDemos } from "@/components/dev/generation-demos";
-import { EditStatesDemo, LongDescriptionEditorDemo, ReviewStatesDemo } from "@/components/dev/review-demos";
-import { ExportSummary } from "@/components/export/export-summary";
+import {
+  EditStatesDemo,
+  LongDescriptionEditorDemo,
+  ReadOnlyDescriptionStatesDemo,
+  ReviewStatesDemo,
+} from "@/components/dev/review-demos";
+import { DemoBanner } from "@/components/demo/demo-banner";
+import { DemoNavLinks } from "@/components/demo/demo-nav";
+import { DemoUnavailable } from "@/components/demo/demo-unavailable";
+import { ExportSummary, SHOPIFY_EXPORT_HREF } from "@/components/export/export-summary";
 import { IMPORT_STATUS_BADGE } from "@/components/import/import-status";
 import { PREVIEW_COLUMN_CLASSES, PREVIEW_COLUMN_COUNT } from "@/components/import/preview-columns";
 import {
@@ -59,7 +67,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
-import { PRODUCT_STATUSES, type ProductListParams } from "@/lib/product-list-params";
+import { DASHBOARD_ROUTES, PRODUCT_STATUSES, type ProductListParams } from "@/lib/product-list-params";
 import { cn } from "@/lib/utils";
 import {
   Table,
@@ -439,12 +447,16 @@ function StyleguideContent() {
             ))}
           </div>
           <ProductListTransition>
-            <StatusTabs params={SAMPLE_LIST_PARAMS} counts={{ all: 200, none: 66, draft: 67, approved: 67 }} />
-            <ProductToolbar params={SAMPLE_LIST_PARAMS} />
+            <StatusTabs
+              params={SAMPLE_LIST_PARAMS}
+              counts={{ all: 200, none: 66, draft: 67, approved: 67 }}
+              routes={DASHBOARD_ROUTES}
+            />
+            <ProductToolbar params={SAMPLE_LIST_PARAMS} routes={DASHBOARD_ROUTES} />
           </ProductListTransition>
-          <ProductTable rows={SAMPLE_PRODUCTS} params={SAMPLE_LIST_PARAMS} />
+          <ProductTable rows={SAMPLE_PRODUCTS} params={SAMPLE_LIST_PARAMS} routes={DASHBOARD_ROUTES} />
           <div className="max-w-sm">
-            <ProductCards rows={SAMPLE_PRODUCTS} params={SAMPLE_LIST_PARAMS} />
+            <ProductCards rows={SAMPLE_PRODUCTS} params={SAMPLE_LIST_PARAMS} routes={DASHBOARD_ROUTES} />
           </div>
           <Pagination page={2} pageSize={25} total={200} hrefForPage={() => "/dev/styleguide"} />
         </div>
@@ -490,9 +502,21 @@ function StyleguideContent() {
           {EXPORT_SUMMARIES.map((demo) => (
             <div key={demo.label} className="flex flex-col gap-2">
               <p className="font-mono text-xs text-muted-foreground">{demo.label}</p>
-              <ExportSummary summary={demo.summary} />
+              <ExportSummary summary={demo.summary} downloadHref={SHOPIFY_EXPORT_HREF} />
             </div>
           ))}
+        </div>
+      </Section>
+
+      <Section
+        title="Demo shop"
+        description="The public read-only demo shop (/demo): the banner with the three steps and the invite link, its nav (Products current), the state without a seeded demo shop, and the read-only description card."
+      >
+        <div className="flex flex-col gap-6">
+          <DemoBanner />
+          <DemoNavLinks pathname="/demo/products" />
+          <DemoUnavailable />
+          <ReadOnlyDescriptionStatesDemo />
         </div>
       </Section>
 

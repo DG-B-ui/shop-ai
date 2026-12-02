@@ -10,6 +10,7 @@ import { useId, useReducer, useState, type ReactNode } from "react";
 import { DescriptionEditForm } from "@/components/products/description-edit-form";
 import { GenerationView } from "@/components/products/generation-view";
 import { LazyLongDescriptionEditor } from "@/components/products/lazy-long-description-editor";
+import { ReadOnlyDescription } from "@/components/products/read-only-description";
 import { ReviewActions } from "@/components/products/review-actions";
 import { UnsavedChangesDialog } from "@/components/products/unsaved-changes-dialog";
 import { VersionBanner } from "@/components/products/version-banner";
@@ -19,12 +20,12 @@ import { editReducer, initEditState, type EditAction, type EditState } from "@/l
 import type { DescriptionDto } from "@/lib/generation-events";
 import { INITIAL_GENERATION_STATE } from "@/lib/generation-state";
 import type { QuotaView } from "@/lib/generation-ui";
-import { DEFAULT_PRODUCT_LIST_PARAMS, productDetailHref } from "@/lib/product-list-params";
+import { DASHBOARD_ROUTES, DEFAULT_PRODUCT_LIST_PARAMS, productDetailHref } from "@/lib/product-list-params";
 import type { VersionSummary } from "@/server/services/description-review";
 
 const PRODUCT_ID = "00000000-0000-4000-8000-000000000001";
 const QUOTA: QuotaView = { remaining: 7, blockedBy: null, resetsAt: "2026-11-12T22:00:00.000Z" };
-const LATEST_HREF = productDetailHref(PRODUCT_ID, DEFAULT_PRODUCT_LIST_PARAMS);
+const LATEST_HREF = productDetailHref(DASHBOARD_ROUTES, PRODUCT_ID, DEFAULT_PRODUCT_LIST_PARAMS);
 const noop = () => {};
 
 const SAMPLE_HTML =
@@ -147,7 +148,7 @@ export function ReviewStatesDemo() {
         />
       </Labelled>
       <Labelled label="version history (v3 shown)">
-        <VersionHistory productId={PRODUCT_ID} versions={VERSIONS} shownVersion={3} listParams={DEFAULT_PRODUCT_LIST_PARAMS} />
+        <VersionHistory productId={PRODUCT_ID} versions={VERSIONS} shownVersion={3} listParams={DEFAULT_PRODUCT_LIST_PARAMS} routes={DASHBOARD_ROUTES} />
       </Labelled>
     </div>
   );
@@ -202,6 +203,27 @@ function LeaveDialogDemo() {
         Open the leave dialog
       </Button>
       <UnsavedChangesDialog open={open} onConfirm={() => setOpen(false)} onCancel={() => setOpen(false)} />
+    </div>
+  );
+}
+
+// The demo shop's read-only description card (task 7.5): the latest version
+// (an edit), an approved version with a newer draft, an older version, none.
+export function ReadOnlyDescriptionStatesDemo() {
+  return (
+    <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
+      <Labelled label="latest version (an edit of v2)">
+        <ReadOnlyDescription shown={EDITED_V3} parentVersion={2} latestVersion={3} latestHref={LATEST_HREF} hasNewDraft={false} />
+      </Labelled>
+      <Labelled label="approved, with a newer draft">
+        <ReadOnlyDescription shown={APPROVED_V2} parentVersion={null} latestVersion={2} latestHref={LATEST_HREF} hasNewDraft />
+      </Labelled>
+      <Labelled label="older version (?v=1)">
+        <ReadOnlyDescription shown={V1} parentVersion={null} latestVersion={3} latestHref={LATEST_HREF} hasNewDraft={false} />
+      </Labelled>
+      <Labelled label="no description">
+        <ReadOnlyDescription shown={null} parentVersion={null} latestVersion={null} latestHref={LATEST_HREF} hasNewDraft={false} />
+      </Labelled>
     </div>
   );
 }

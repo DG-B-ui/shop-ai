@@ -3,7 +3,7 @@ import { headers } from "next/headers";
 import { useTranslations } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
-import { ExportSummary } from "@/components/export/export-summary";
+import { ExportSummary, SHOPIFY_EXPORT_HREF } from "@/components/export/export-summary";
 import { PageHeader } from "@/components/page-header";
 import { CardSkeleton, LoadingState } from "@/components/states/skeletons";
 import { redirect } from "@/i18n/navigation";
@@ -56,5 +56,5 @@ async function ExportContent() {
   }
   const shop = await getShopForOwner(session.user.id);
   const summary = shop ? await getShopifyExportSummary({ shopId: shop.id }) : EMPTY_SUMMARY;
-  return <ExportSummary summary={summary} />;
+  return <ExportSummary summary={summary} downloadHref={SHOPIFY_EXPORT_HREF} />;
 }

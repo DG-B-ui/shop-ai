@@ -1,5 +1,6 @@
 import { headers } from "next/headers";
 import { apiTranslator, localeFromCookieHeader } from "@/i18n/api-locale";
+import { csvAttachment } from "@/lib/csv-attachment";
 import { auth } from "@/server/auth";
 import { exportShopifyCsv } from "@/server/services/shopify-export";
 import { getShopForOwner } from "@/server/services/shops";
@@ -21,12 +22,5 @@ export async function GET(): Promise<Response> {
   const { csv, exported, filename } = await exportShopifyCsv({ shopId: shop.id, now: new Date() });
   if (exported === 0) return error(404, "nothingToExport");
 
-  return new Response(new TextEncoder().encode(csv), {
-    headers: {
-      "Content-Type": "text/csv; charset=utf-8",
-      // The file name is ASCII (a slug and a date), so no filename* is needed.
-      "Content-Disposition": `attachment; filename="${filename}"`,
-      "Cache-Control": "no-store",
-    },
-  });
+  return csvAttachment(csv, filename);
 }
