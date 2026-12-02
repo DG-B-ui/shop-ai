@@ -44,19 +44,31 @@ export const descriptionLanguage = pgEnum(
   DESCRIPTION_LANGUAGES,
 );
 
-export const shops = pgTable("shops", {
-  id: uuid("id").primaryKey().defaultRandom(),
-  // Nullable: the db:seed demo shop has no owner.
-  ownerId: text("owner_id")
-    .unique()
-    .references(() => user.id, { onDelete: "cascade" }),
-  name: text("name").notNull(),
-  // Language of generated descriptions; independent of the UI language.
-  descriptionLanguage: descriptionLanguage("description_language")
-    .notNull()
-    .default(DEFAULT_DESCRIPTION_LANGUAGE),
-  ...timestamps,
-});
+export const shops = pgTable(
+  "shops",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    // Nullable: the db:seed shop and the public demo shop have no owner.
+    ownerId: text("owner_id")
+      .unique()
+      .references(() => user.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    // Language of generated descriptions; independent of the UI language.
+    descriptionLanguage: descriptionLanguage("description_language")
+      .notNull()
+      .default(DEFAULT_DESCRIPTION_LANGUAGE),
+    // The public read-only demo shop at /[locale]/demo (task 7.5). Every
+    // write service refuses it (assertShopWritable in services/shops.ts).
+    isDemo: boolean("is_demo").notNull().default(false),
+    ...timestamps,
+  },
+  (table) => [
+    // At most one demo shop.
+    uniqueIndex("shops_single_demo").on(table.isDemo).where(sql`${table.isDemo}`),
+    // Nobody owns the demo shop, so no session ever resolves to it.
+    check("shops_demo_unowned", sql`not ${table.isDemo} or ${table.ownerId} is null`),
+  ],
+);
 
 export const products = pgTable(
   "products",
