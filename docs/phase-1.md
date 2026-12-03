@@ -236,28 +236,33 @@
 - [ ] Milestone: demo recording + first LinkedIn post
 
 ## Bugs to fix
-- **Next, before the demo:** auth forms keep their state after sign-out (sign-up and sign-in). Seen on
-  the Vercel preview; reproduced locally with Playwright MCP during Task 8
-  at 375 and 1280 px (2026-12-02):
-  - Sign-up: create an account → sign out → open the sign-up page again
-    through an in-app link. The form still shows the name, email, password
-    and invite code entered before, and "Creează cont" stays disabled with
-    its spinner.
-  - Sign-in, the more visible case: sign in → sign out. The sign-in page
-    the user lands on still shows the email and password, and "Intră în
-    cont" stays disabled with its spinner, so the user can't sign in again
-    without reloading.
-  - A full reload clears both forms. While the bug shows, the DOM still
-    holds the hidden sign-up, sign-in and dashboard pages (three `<main>`
-    elements); when the auth page had dropped out of those three routes,
-    the form came back empty. Likely cause: Cache Components keep up to 3
-    routes alive in `<Activity>`, so a hidden auth page keeps its React
-    state, including the pending flag set when its submit started.
-- Mobile nav sheet stays open after "Continuă editarea" (375 px, Task 8):
-  edit a description → open the menu → tap a nav link → the
-  unsaved-changes dialog → "Continuă editarea". The dialog closes but the
-  navigation sheet stays open over the editor, and focus drops to `<body>`
-  instead of returning to the editor or the menu.
+- [x] Auth forms kept their state after sign-out (fixed 2026-12-02,
+  `tests/e2e/auth-state.spec.ts`). Cause, confirmed with Playwright MCP:
+  Cache Components keep up to 3 routes alive in a hidden `<Activity>`, and
+  the forms' inputs are uncontrolled, with `pending` reset only on error.
+  After a successful sign-in, the hidden page kept the email, password,
+  invite code and `pending=true`, and the client-side sign-out brought it
+  back as it was. The same thing left the dashboard's "Ieși din cont" disabled
+  after signing in again. Fix:
+  - The forms empty themselves and reset `pending` when Activity hides them
+    (`useResetWhenHidden`, a ref cleanup; only a form typed in or submitted,
+    because dev StrictMode runs the cleanup once on mount).
+  - Sign-out is a full page load (`window.location.assign`), which drops
+    every kept route of the signed-out user.
+  - The submit stays disabled until the form hydrates, and both forms are
+    `method="post"`. A cold page submitted before hydration did a native
+    GET with the password in the URL, and every sign-in after sign-out is
+    now a cold page.
+  - The unsaved-changes guard lets a confirmed sign-out unload without the
+    browser's own prompt.
+- [x] Mobile nav sheet stayed open after "Continuă editarea" (fixed
+  2026-12-02, `review.spec.ts`, 375 px). Cause: the guard's capture-phase
+  click handler also called `stopPropagation()`, so the link's `onClick`
+  (which closes the sheet) never ran, and the dialog returned focus to a
+  link that was gone. Fix:
+  - `preventDefault()` only; Next's Link skips navigating a prevented
+    click.
+  - The dialog returns focus to the editor field used last.
 
 ## Later (not Phase 1)
 - Acceptance flags to read: addressForm 6/50 and categoryInTitle 6/50
@@ -266,6 +271,8 @@
 - Not-found pages return HTTP 200: with streaming, the status is sent
   before `notFound()` runs (seen on /dashboard/products/<id of another
   shop>), so the not-found UI comes with a 200.
+- The proxy could redirect signed-in users away from /sign-in and
+  /sign-up (today they see the form; Back from the dashboard lands there).
 - Sign-up says when an email already has an account, which reveals
   registered emails (limited by the invite-only sign-up). Revisit with
   email verification.
@@ -303,9 +310,6 @@
   limitate"); agreement slips ("datorită formei … și a materialelor") and an
   invented word ("pensat"); adaptive thinking switched on in 2 of 12 v2
   runs (+3–5 s to the first delta). Candidates for the Phase 2 evals.
-- e2e flake: tests/e2e/description-language.spec.ts failed once (a
-  toHaveValue check) on the dev server's first compile during Task 6; it
-  passed on rerun and 4/4 alone. Look at it when e2e goes into CI (Task 8).
 - Output with no text after sanitizing fails without the one Zod retry
   (check runs in save(), not in ai.ts validation); revisit only if it shows
   up in measurements / Prompt v2.
