@@ -19,6 +19,8 @@ test("the shop's description language persists and is independent of the UI lang
   await select.selectOption("en");
   await page.getByRole("button", { name: "Salvează" }).click();
   await expect(select).toHaveValue("en");
+  // The save is a server action: wait until it has finished before reloading.
+  await expect(page.getByText("Setare salvată.", { exact: true })).toBeVisible();
 
   await page.reload();
   await expect(page.getByLabel("Limba descrierilor")).toHaveValue("en");
