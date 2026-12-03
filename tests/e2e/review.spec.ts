@@ -74,6 +74,26 @@ test("an in-app link with unsaved edits asks first; keep editing, then discard",
   await expect(page.getByRole("heading", { level: 1, name: "Produse" })).toBeVisible();
 });
 
+test("at 375 px, keep editing from the mobile menu closes the menu and returns focus to the editor", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await startEditing(page);
+  const url = page.url();
+
+  await page.getByRole("button", { name: "Deschide meniul" }).click();
+  const menu = page.getByRole("dialog", { name: "Meniu" });
+  await menu.getByRole("link", { name: "Produse" }).click();
+  const dialog = page.getByRole("dialog", { name: "Renunți la modificări?" });
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole("button", { name: "Continuă editarea" }).click();
+
+  await expect(dialog).toBeHidden();
+  await expect(menu).toHaveCount(0);
+  const shortDescription = page.getByLabel("Descriere scurtă");
+  await expect(shortDescription).toBeFocused();
+  await expect(shortDescription).toHaveValue("O descriere scurtă schimbată, încă nesalvată.");
+  expect(page.url()).toBe(url);
+});
+
 test("signing out with unsaved edits asks first; discard signs out", async ({ page }) => {
   await startEditing(page);
 

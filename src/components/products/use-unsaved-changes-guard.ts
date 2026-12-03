@@ -11,8 +11,9 @@ type Pending = { href: string } | { resolve: (leave: boolean) => void } | { disc
 
 // While `dirty`, asks before unsaved edits are lost:
 // - reload, closing the tab, external links: the browser's own beforeunload prompt;
-// - in-app links (sidebar, history, back link): the click is intercepted in
-//   the capture phase, before Next's Link handles it, and the dialog opens;
+// - in-app links (sidebar, history, back link): the click's default is
+//   prevented in the capture phase, before Next's Link handles it (Link then
+//   skips navigating), and the dialog opens;
 // - signing out: through the leave guard (src/lib/leave-guard.ts).
 // Confirming calls onDiscard first (the edits are dropped, so a page kept
 // alive by <Activity> never shows them again), then continues. The browser's
@@ -22,14 +23,20 @@ export function useUnsavedChangesGuard({ dirty, onDiscard }: { dirty: boolean; o
   const router = useRouter();
   const [pending, setPending] = useState<Pending | null>(null);
   const onDiscardRef = useRef(onDiscard);
+  // Set when the owner confirmed leaving through the leave guard (signing
+  // out): sign-out then reloads the page, which must not trigger the browser's
+  // own prompt on top of ours, even before React has removed the listener.
+  const unloadConfirmedRef = useRef(false);
   useEffect(() => {
     onDiscardRef.current = onDiscard;
   });
 
   useEffect(() => {
     if (!dirty) return;
+    unloadConfirmedRef.current = false;
 
     const onBeforeUnload = (event: BeforeUnloadEvent) => {
+      if (unloadConfirmedRef.current) return;
       event.preventDefault();
       // Older browsers only show the prompt when returnValue is set.
       event.returnValue = "";
@@ -39,8 +46,9 @@ export function useUnsavedChangesGuard({ dirty, onDiscard }: { dirty: boolean; o
       if (!(anchor instanceof HTMLAnchorElement)) return;
       const link = { href: anchor.href, target: anchor.target, download: anchor.hasAttribute("download") };
       if (!shouldGuardNavigation(event, link, window.location.href)) return;
+      // preventDefault only: Next's Link still runs its onClick (e.g. the
+      // mobile menu closing itself) but doesn't navigate a prevented click.
       event.preventDefault();
-      event.stopPropagation();
       setPending({ href: anchor.href });
     };
     const unregister = setLeaveGuard(() => new Promise<boolean>((resolve) => setPending({ resolve })));
@@ -63,6 +71,7 @@ export function useUnsavedChangesGuard({ dirty, onDiscard }: { dirty: boolean; o
       const url = new URL(current.href);
       router.push(`${url.pathname}${url.search}${url.hash}`);
     } else if ("resolve" in current) {
+      unloadConfirmedRef.current = true;
       current.resolve(true);
     }
   }

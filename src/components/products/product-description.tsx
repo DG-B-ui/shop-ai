@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { toast } from "sonner";
 import {
   approveVersionAction,
@@ -98,6 +98,17 @@ export function ProductDescription({
   const dirty = edit !== null && isDirty(edit);
   const guard = useUnsavedChangesGuard({ dirty, onDiscard: discard });
 
+  // "Keep editing" returns focus to the editor field used last. The dialog's
+  // own default (the element focused when it opened) can be gone by then,
+  // e.g. a link in the mobile menu, which closes itself, leaving focus on <body>.
+  const lastEditorFocus = useRef<HTMLElement | null>(null);
+  function returnFocusToEditor(event: Event) {
+    const target = lastEditorFocus.current;
+    if (!target?.isConnected) return;
+    event.preventDefault();
+    target.focus();
+  }
+
   async function save() {
     if (!edit) return;
     setPending("save");
@@ -174,19 +185,31 @@ export function ProductDescription({
         }
         editor={
           edit ? (
-            <DescriptionEditForm
-              state={edit}
-              dispatch={dispatch}
-              serverIssues={serverIssues}
-              error={saveError}
-              saving={pending === "save"}
-              onSave={save}
-              onDiscard={dirty ? guard.askToDiscard : discard}
-            />
+            <div
+              className="contents"
+              onFocus={(event) => {
+                if (event.target instanceof HTMLElement) lastEditorFocus.current = event.target;
+              }}
+            >
+              <DescriptionEditForm
+                state={edit}
+                dispatch={dispatch}
+                serverIssues={serverIssues}
+                error={saveError}
+                saving={pending === "save"}
+                onSave={save}
+                onDiscard={dirty ? guard.askToDiscard : discard}
+              />
+            </div>
           ) : undefined
         }
       />
-      <UnsavedChangesDialog open={guard.dialogOpen} onConfirm={guard.confirm} onCancel={guard.cancel} />
+      <UnsavedChangesDialog
+        open={guard.dialogOpen}
+        onConfirm={guard.confirm}
+        onCancel={guard.cancel}
+        onCloseAutoFocus={returnFocusToEditor}
+      />
     </>
   );
 }

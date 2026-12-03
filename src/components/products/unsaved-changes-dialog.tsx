@@ -13,21 +13,24 @@ import {
 
 // "Discard your changes?" before unsaved edits are thrown away (leaving the
 // page, signing out, or the editor's Discard button). Escape, the close button
-// and "Keep editing" all cancel.
+// and "Keep editing" all cancel. The dialog has no trigger, so the caller
+// says where focus goes when it closes (onCloseAutoFocus, as in Radix).
 export function UnsavedChangesDialog({
   open,
   onConfirm,
   onCancel,
+  onCloseAutoFocus,
 }: {
   open: boolean;
   onConfirm: () => void;
   onCancel: () => void;
+  onCloseAutoFocus?: (event: Event) => void;
 }) {
   const t = useTranslations("Review.leave");
   const tCommon = useTranslations("Common");
   return (
     <Dialog open={open} onOpenChange={(next) => !next && onCancel()}>
-      <DialogContent closeLabel={tCommon("close")}>
+      <DialogContent closeLabel={tCommon("close")} onCloseAutoFocus={onCloseAutoFocus}>
         <DialogHeader>
           <DialogTitle>{t("title")}</DialogTitle>
           <DialogDescription>{t("text")}</DialogDescription>
