@@ -3,6 +3,7 @@
 import {
   CircleAlertIcon,
   CircleCheckIcon,
+  DownloadIcon,
   FileSpreadsheetIcon,
   TriangleAlertIcon,
 } from "lucide-react";
@@ -36,7 +37,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { cn } from "@/lib/utils";
+import { cn, focusRing } from "@/lib/utils";
 import {
   MAX_FILE_BYTES,
   MAX_FILE_MB,
@@ -61,6 +62,9 @@ import {
 const PREVIEW_DEBOUNCE_MS = 400;
 
 const IGNORE = "";
+
+// The made-up Shopify export for testers (public/samples/, task 9).
+const SAMPLE_CSV_PATH = "/samples/produse-exemplu.csv";
 
 const STATUSES: readonly PreviewStatus[] = ["new", "update", "error"];
 
@@ -248,6 +252,21 @@ export function CsvImport() {
             />
             <p id="csv-file-hint" className="text-sm text-muted-foreground">
               {t("fileHint", { limit: MAX_FILE_MB, rows: MAX_ROWS })}
+            </p>
+            {/* A static file (public/samples/), for testers without their own export. */}
+            <p className="text-sm text-muted-foreground">
+              <a
+                href={SAMPLE_CSV_PATH}
+                download
+                className={cn(
+                  "inline-flex items-center gap-1 rounded-sm font-medium text-primary underline underline-offset-4 hover:text-primary-hover",
+                  focusRing,
+                )}
+              >
+                <DownloadIcon aria-hidden="true" className="size-4" />
+                {t("sampleLink")}
+              </a>{" "}
+              {t("sampleHint")}
             </p>
           </div>
         </CardContent>
