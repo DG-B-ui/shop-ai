@@ -174,13 +174,16 @@
 
   Check: `npm run ai:measure` before and after, with the seed shop set to
   RO (same 3 products), comparing tokens, validity and the outputs.
-- [x] 7. Shopify CSV export. Since 6b the long description has no lists by
+- [x] 7. Shopify-compatible CSV export (the Shopify import format; not yet
+  imported into a real store, see 7b). Since 6b the long description has no lists by
   design, so the Shopify body (Body HTML) must include the bullets. Done:
   export page + GET /api/export/shopify; the importer now also reads
   Shopify's current column names ("URL handle"). Migration 0009 must be
   applied on Neon before merge.
-- [ ] 7b. **Required before the demo:** import the exported file into a
-  Shopify development store (not tested yet; there is no store). Check:
+- [ ] 7b. After the first post: import the exported file into a Shopify
+  development store (not tested yet; there is no store). Until then the
+  export is described as a "Shopify-compatible CSV", never as tested on
+  Shopify. Check:
   the import finishes without errors with "Overwrite products with matching
   handles"; existing products are updated, none duplicated; variants,
   prices, stock and images are untouched; Titles unchanged; ș/ț intact in
@@ -222,6 +225,25 @@
     6, categoryInTitle 6, sourceMention 2 (heuristics, not read by eye yet).
     Matches the generation_attempts rows.
 - [ ] 9. UI polish:
+  - Tester onboarding (part 1):
+    - [x] A sample CSV on the import page (public/samples/produse-exemplu.csv):
+      8 made-up products (invented brands, 3 categories, varied
+      descriptions, one with variants) in Shopify's current export format
+      with URL handles, so a tester can go import → generate → edit →
+      approve → export without their own data. Unit and DB tests import it
+      through the real service and export every product once approved.
+    - [x] Invite links: /[locale]/sign-up?code=… fills the code in
+      (normalized, shown as XXXX-XXXX-XX); the server check is unchanged
+      and the page stays prerendered.
+    - [x] Signed-in users are sent from /sign-in and /sign-up to the
+      dashboard: in the proxy (session checked only there and only with a
+      cookie; a stale cookie is cleared instead of looping), plus a client
+      check on the auth pages for Back, which shows a kept page with no
+      request.
+    - Testers' invite code: one shared code, 10 uses, 30 days, created on
+      Neon with `npm run invite:create -- --note "Testeri" --max-uses 10
+      --expires-days 30 --allow-remote=<host>`; shared as
+      `/ro/sign-up?code=<code>`. The code itself is not written here.
   - Micro-interactions, streaming feel, toasts, and clear onboarding
     (upload CSV → pick a product → generate → approve).
   - A real landing page instead of the bare home: the problem, the 3 steps,
@@ -233,7 +255,8 @@
     buttons while it is shown.
   - The product page's tab title is "Produse"; it should be the product
     name.
-- [ ] Milestone: demo recording + first LinkedIn post
+- [ ] Milestone: first LinkedIn post (no video; the public demo shop and
+  tester accounts show the app)
 
 ## Bugs to fix
 - [x] Auth forms kept their state after sign-out (fixed 2026-12-02,
@@ -271,8 +294,6 @@
 - Not-found pages return HTTP 200: with streaming, the status is sent
   before `notFound()` runs (seen on /dashboard/products/<id of another
   shop>), so the not-found UI comes with a 200.
-- The proxy could redirect signed-in users away from /sign-in and
-  /sign-up (today they see the form; Back from the dashboard lands there).
 - Sign-up says when an email already has an account, which reveals
   registered emails (limited by the invite-only sign-up). Revisit with
   email verification.
