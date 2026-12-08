@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { AuthCard } from "@/components/auth/auth-card";
+import { RedirectIfSignedIn } from "@/components/auth/redirect-if-signed-in";
 import { SignUpForm } from "@/components/auth/sign-up-form";
 import { Link } from "@/i18n/navigation";
 import { ACCESS_REQUEST_URL } from "@/lib/contact";
@@ -44,6 +45,7 @@ export default function SignUpPage() {
             ),
           })}
         </p>
+        <RedirectIfSignedIn />
         <SignUpForm />
         <p className="text-sm text-muted-foreground">
           {t("demoHint")}{" "}
