@@ -17,6 +17,9 @@ import { useCallback, useEffect, useRef } from "react";
 //
 // The ref is stable on purpose: an inline ref callback would be detached and
 // reattached on every render.
+//
+// `markUsed` is for values set from code rather than typed, such as the
+// invite code taken from the URL (sign-up form): they are emptied on hide too.
 export function useResetWhenHidden(onReset: () => void) {
   const onResetRef = useRef(onReset);
   const shouldReset = useRef(false);
@@ -38,5 +41,5 @@ export function useResetWhenHidden(onReset: () => void) {
     shouldReset.current = true;
   }, []);
 
-  return { ref, onInput: markUsed, onSubmitCapture: markUsed };
+  return { formProps: { ref, onInput: markUsed, onSubmitCapture: markUsed }, markUsed };
 }

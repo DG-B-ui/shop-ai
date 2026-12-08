@@ -1,8 +1,9 @@
-import { useId, type InputHTMLAttributes } from "react";
+import { useId, type ComponentProps } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
-type AuthFieldProps = InputHTMLAttributes<HTMLInputElement> & {
+// ComponentProps (not InputHTMLAttributes) so it takes a ref (React 19).
+type AuthFieldProps = ComponentProps<"input"> & {
   label: string;
   name: string;
 };

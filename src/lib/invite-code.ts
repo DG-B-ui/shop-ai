@@ -38,3 +38,13 @@ export function generateInviteCode(): string {
 export function formatInviteCode(code: string): string {
   return code.match(/.{1,4}/g)?.join("-") ?? code;
 }
+
+// The code of an invite link (/sign-up?code=…), to fill in the sign-up form:
+// normalized like the server does, then shown grouped. Null when there is no
+// usable code. Prefilling is only a convenience; the server checks the code.
+export function inviteCodeFromSearch(search: string): string | null {
+  const raw = new URLSearchParams(search).get("code");
+  if (raw === null || raw.length > MAX_INVITE_CODE_INPUT) return null;
+  const code = normalizeInviteCode(raw);
+  return code === "" ? null : formatInviteCode(code);
+}

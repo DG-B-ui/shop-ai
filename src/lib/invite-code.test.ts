@@ -3,6 +3,7 @@ import {
   formatInviteCode,
   generateInviteCode,
   INVITE_CODE_ALPHABET,
+  inviteCodeFromSearch,
   isValidInviteCode,
   MAX_INVITE_CODE_INPUT,
   normalizeInviteCode,
@@ -76,5 +77,33 @@ describe("formatInviteCode", () => {
   it("round-trips through normalizeInviteCode", () => {
     const code = generateInviteCode();
     expect(normalizeInviteCode(formatInviteCode(code))).toBe(code);
+  });
+});
+
+describe("inviteCodeFromSearch", () => {
+  it("returns the ?code= value normalized and in display form", () => {
+    expect(inviteCodeFromSearch("?code=ab3d%20ef7h-jk")).toBe("AB3D-EF7H-JK");
+  });
+
+  it("reads the code among other parameters, with or without the leading ?", () => {
+    expect(inviteCodeFromSearch("utm=x&code=e2e-local")).toBe("E2EL-OCAL");
+  });
+
+  it("returns null without a code", () => {
+    expect(inviteCodeFromSearch("")).toBeNull();
+    expect(inviteCodeFromSearch("?other=1")).toBeNull();
+  });
+
+  it("returns null for a blank code or one with only dashes and spaces", () => {
+    expect(inviteCodeFromSearch("?code=")).toBeNull();
+    expect(inviteCodeFromSearch("?code=%20-%20")).toBeNull();
+  });
+
+  it("returns null for input longer than the raw input cap", () => {
+    expect(inviteCodeFromSearch(`?code=${"A".repeat(MAX_INVITE_CODE_INPUT + 1)}`)).toBeNull();
+  });
+
+  it("uses the first code when there are several", () => {
+    expect(inviteCodeFromSearch("?code=first1&code=second2")).toBe("FIRS-T1");
   });
 });

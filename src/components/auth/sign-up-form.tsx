@@ -1,10 +1,11 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "@/i18n/navigation";
 import { authClient } from "@/lib/auth-client";
 import { authErrorKey } from "@/lib/auth-errors";
+import { inviteCodeFromSearch } from "@/lib/invite-code";
 import { AuthField } from "./auth-field";
 import { AuthError, AuthSubmit } from "./auth-form-parts";
 import { useResetWhenHidden } from "./use-reset-when-hidden";
@@ -16,10 +17,24 @@ export function SignUpForm() {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
-  const resetWhenHidden = useResetWhenHidden(() => {
+  const inviteCodeRef = useRef<HTMLInputElement>(null);
+  const { formProps: resetWhenHidden, markUsed } = useResetWhenHidden(() => {
     setPending(false);
     setError(null);
   });
+
+  // An invite link (/sign-up?code=…) fills the code in. Read from the URL in
+  // an effect, not useSearchParams, so the page stays fully prerendered. Set
+  // as the value (not defaultValue) and marked as used: when the page is
+  // hidden, form.reset() empties it like a typed code, and when Back shows the
+  // page again this effect runs again and refills it. A typed code wins.
+  useEffect(() => {
+    const input = inviteCodeRef.current;
+    const code = inviteCodeFromSearch(window.location.search);
+    if (!input || !code || input.value !== "") return;
+    input.value = code;
+    markUsed();
+  }, [markUsed]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -61,6 +76,7 @@ export function SignUpForm() {
       <AuthField
         label={tFields("inviteCode")}
         name="inviteCode"
+        ref={inviteCodeRef}
         autoComplete="off"
         autoCapitalize="characters"
         spellCheck={false}
