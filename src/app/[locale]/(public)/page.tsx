@@ -1,34 +1,54 @@
-import { ArrowRightIcon, SparklesIcon } from "lucide-react";
-import { useTranslations } from "next-intl";
-import { Button } from "@/components/ui/button";
-import { Link } from "@/i18n/navigation";
+import type { Metadata } from "next";
+import { useLocale, useTranslations } from "next-intl";
+import { getTranslations } from "next-intl/server";
+import { BeforeAfter } from "@/components/landing/before-after";
+import { LandingCtas } from "@/components/landing/landing-ctas";
+import { LandingSteps } from "@/components/landing/landing-steps";
+import { isLocale, routing, type Locale } from "@/i18n/routing";
+import { localeAlternates, socialMetadata } from "@/lib/metadata";
+
+// The landing page (task 9): static, no session or database read. The
+// before/after comes from the committed demo fixtures.
+
+export async function generateMetadata({ params }: PageProps<"/[locale]">): Promise<Metadata> {
+  const { locale: requested } = await params;
+  const locale: Locale = isLocale(requested) ? requested : routing.defaultLocale;
+  const t = await getTranslations({ locale, namespace: "Landing" });
+  const title = t("metaTitle");
+  const description = t("metaDescription");
+  return {
+    title: { absolute: title },
+    description,
+    alternates: localeAlternates(locale, ""),
+    ...socialMetadata({ locale, title, description, path: "", imageAlt: t("ogImageAlt") }),
+  };
+}
 
 export default function Home() {
-  const t = useTranslations("Home");
+  const t = useTranslations("Landing");
+  const locale = useLocale() as Locale;
   return (
-    <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center gap-6 px-4 py-16 sm:items-center sm:text-center">
-      <span className="flex size-12 items-center justify-center rounded-xl bg-primary text-primary-foreground">
-        <SparklesIcon aria-hidden="true" className="size-6" />
-      </span>
-      <h1 className="text-4xl font-semibold tracking-tight">shop-ai</h1>
-      <p className="text-lg leading-8 text-muted-foreground">{t("intro")}</p>
-      <div className="flex flex-col gap-3 sm:flex-row">
-        <Button asChild size="lg">
-          <Link href="/sign-up">{t("signUp")}</Link>
-        </Button>
-        <Button asChild size="lg" variant="outline">
-          <Link href="/sign-in">{t("signIn")}</Link>
-        </Button>
-      </div>
-      {/* The public read-only demo shop (task 7.5): no account needed. */}
-      <div>
-        <Button asChild variant="link" className="px-0">
-          <Link href="/demo">
-            {t("demoLink")}
-            <ArrowRightIcon aria-hidden="true" />
-          </Link>
-        </Button>
-      </div>
+    <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-20 px-4 py-12 sm:py-16 md:gap-24">
+      <section aria-labelledby="hero-title" className="flex max-w-3xl flex-col gap-6">
+        <p className="text-sm font-medium text-primary">{t("eyebrow")}</p>
+        <h1 id="hero-title" className="text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
+          {t("title")}
+        </h1>
+        <p className="text-lg leading-8 text-muted-foreground">{t("lead")}</p>
+        <p className="font-medium">{t("value")}</p>
+        <LandingCtas className="pt-2" />
+      </section>
+
+      <section aria-labelledby="problem-title" className="flex max-w-3xl flex-col gap-3">
+        <h2 id="problem-title" className="text-2xl font-semibold tracking-tight sm:text-3xl">
+          {t("problemTitle")}
+        </h2>
+        <p className="leading-7 text-muted-foreground">{t("problemText")}</p>
+      </section>
+
+      <LandingSteps locale={locale} />
+
+      <BeforeAfter />
     </main>
   );
 }

@@ -56,6 +56,16 @@ export default function SignUpPage() {
             {t("demoLink")}
           </Link>
         </p>
+        <p className="text-sm text-muted-foreground">
+          {t("privacyHint")}{" "}
+          <Link
+            href="/privacy"
+            className={cn("rounded-sm font-medium text-primary underline underline-offset-4 hover:text-primary-hover", focusRing)}
+          >
+            {t("privacyLink")}
+          </Link>
+          .
+        </p>
       </div>
     </AuthCard>
   );

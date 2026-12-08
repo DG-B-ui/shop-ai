@@ -1,0 +1,98 @@
+{
+  "products-ro-light-desktop": {
+    "width": 1452,
+    "height": 900
+  },
+  "products-en-light-desktop": {
+    "width": 1452,
+    "height": 900
+  },
+  "products-ro-light-mobile": {
+    "width": 732,
+    "height": 1792
+  },
+  "products-en-light-mobile": {
+    "width": 732,
+    "height": 1744
+  },
+  "product-ro-light-desktop": {
+    "width": 1200,
+    "height": 1027
+  },
+  "product-en-light-desktop": {
+    "width": 1200,
+    "height": 1027
+  },
+  "product-ro-light-mobile": {
+    "width": 732,
+    "height": 1295
+  },
+  "product-en-light-mobile": {
+    "width": 732,
+    "height": 1295
+  },
+  "export-ro-light-desktop": {
+    "width": 1200,
+    "height": 846
+  },
+  "export-en-light-desktop": {
+    "width": 1200,
+    "height": 806
+  },
+  "export-ro-light-mobile": {
+    "width": 732,
+    "height": 894
+  },
+  "export-en-light-mobile": {
+    "width": 732,
+    "height": 894
+  },
+  "products-ro-dark-desktop": {
+    "width": 1452,
+    "height": 900
+  },
+  "products-en-dark-desktop": {
+    "width": 1452,
+    "height": 900
+  },
+  "products-ro-dark-mobile": {
+    "width": 732,
+    "height": 1792
+  },
+  "products-en-dark-mobile": {
+    "width": 732,
+    "height": 1744
+  },
+  "product-ro-dark-desktop": {
+    "width": 1200,
+    "height": 1027
+  },
+  "product-en-dark-desktop": {
+    "width": 1200,
+    "height": 1027
+  },
+  "product-ro-dark-mobile": {
+    "width": 732,
+    "height": 1295
+  },
+  "product-en-dark-mobile": {
+    "width": 732,
+    "height": 1295
+  },
+  "export-ro-dark-desktop": {
+    "width": 1200,
+    "height": 846
+  },
+  "export-en-dark-desktop": {
+    "width": 1200,
+    "height": 806
+  },
+  "export-ro-dark-mobile": {
+    "width": 732,
+    "height": 894
+  },
+  "export-en-dark-mobile": {
+    "width": 732,
+    "height": 894
+  }
+}

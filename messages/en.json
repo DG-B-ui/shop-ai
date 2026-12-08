@@ -16,11 +16,68 @@
     "themeDark": "Dark",
     "themeSystem": "System"
   },
-  "Home": {
-    "intro": "SEO-friendly Romanian product descriptions for your online shop. Upload your product export, review the generated texts and import them back into your shop.",
+  "Landing": {
+    "metaTitle": "shop-ai: Romanian product descriptions for online shops",
+    "metaDescription": "Import products from a CSV, generate a title, descriptions, key points and a meta description in Romanian, approve them and export a Shopify-compatible CSV.",
+    "ogImageAlt": "shop-ai: Romanian product descriptions, generated from the product's data. A product page in the demo shop.",
+    "eyebrow": "For Romanian online shops",
+    "title": "Romanian product descriptions, written from the data you already have",
+    "lead": "Upload your product export (a Shopify CSV or a plain CSV). For each product, generate a title, short description, long description, key points and meta description. Review them, then export them as a Shopify-compatible CSV.",
+    "value": "You decide what gets published: only descriptions you approve go into the export.",
+    "demoCta": "See the demo shop",
+    "demoHint": "no account needed",
+    "inviteQuestion": "Have an invite code?",
     "signUp": "Create account",
+    "noCode": "No code?",
+    "askLinkedIn": "Ask for one on LinkedIn",
+    "haveAccount": "Already have an account?",
     "signIn": "Sign in",
-    "demoLink": "See the demo shop"
+    "problemTitle": "Lots of products, few good descriptions",
+    "problemText": "In many small shops, descriptions are copied from the supplier, two lines long, or missing. Buyers don't find what they want to know, and search engines find little text about the product. Writing one by hand for each of hundreds of products takes a long time, so it keeps getting put off.",
+    "stepsTitle": "Three steps",
+    "steps": {
+      "import": {
+        "title": "Import",
+        "text": "Upload a CSV exported from Shopify or a plain product CSV. You see a preview before you confirm the import.",
+        "alt": "The demo shop's product list, with each product's description status"
+      },
+      "generate": {
+        "title": "Generate",
+        "text": "For each product, Claude writes the title, short description, long description, key points and meta description from the product's own data. The text appears as it is written.",
+        "alt": "A product page in the demo shop, with the generated description and version history"
+      },
+      "export": {
+        "title": "Approve and export",
+        "text": "Read, edit if needed, and approve. Older versions stay in the history. Approved descriptions export to a Shopify-compatible CSV.",
+        "alt": "The demo shop's export page, with the products ready to export"
+      }
+    },
+    "exampleTitle": "Before and after",
+    "exampleIntro": "A product from the Casa Livezii demo shop: the description it was imported with, and the generated version, approved without edits. Descriptions are generated in Romanian.",
+    "beforeLabel": "Before: the imported description",
+    "afterLabel": "After: generated with {model}, approved",
+    "exampleLink": "See this product in the demo shop"
+  },
+  "Footer": {
+    "label": "Footer",
+    "privacy": "Privacy",
+    "demo": "Demo shop",
+    "builtBy": "Built by <link>Dan George</link> · Next.js + Claude API",
+    "portfolio": "A portfolio project",
+    "source": "Source code"
+  },
+  "Privacy": {
+    "metaDescription": "What data shop-ai keeps, who processes it and how to delete your account.",
+    "title": "Privacy",
+    "intro": "shop-ai is a portfolio project in testing, not a commercial service.",
+    "storeTitle": "What we store",
+    "store": "Your account's name and email, your password (hashed only), sign-in sessions (IP address and browser), imported products, generated and edited descriptions, and a log of generations (for the daily limits).",
+    "processorsTitle": "Who processes it",
+    "processors": "Anthropic (product data and, only if you choose, the product photo, sent for generation); Vercel (hosting); Neon (database).",
+    "cookiesTitle": "Cookies",
+    "cookies": "Only the session cookie and the language cookie. The theme is saved in your browser. No analytics, no ads.",
+    "deletionTitle": "Deleting your account",
+    "deletion": "Your account and all its data are deleted on request; message me on <link>LinkedIn</link>."
   },
   "SignIn": {
     "title": "Sign in",
@@ -35,7 +92,9 @@
     "signInLink": "Sign in",
     "inviteOnly": "Accounts are invite-only while the app is in testing. To get a code, message me on <link>LinkedIn</link>.",
     "demoLink": "See the demo shop",
-    "demoHint": "No account needed:"
+    "demoHint": "No account needed:",
+    "privacyHint": "See what data we keep:",
+    "privacyLink": "Privacy"
   },
   "AuthFields": {
     "name": "Name",

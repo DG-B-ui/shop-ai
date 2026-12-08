@@ -5,7 +5,9 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { notFound } from "next/navigation";
 import { ThemeProvider } from "@/components/theme/theme-provider";
 import { ThemeScript } from "@/components/theme/theme-script";
-import { isLocale, routing } from "@/i18n/routing";
+import { isLocale, routing, type Locale } from "@/i18n/routing";
+import { socialMetadata } from "@/lib/metadata";
+import { siteUrl } from "@/lib/site-url";
 import "../globals.css";
 
 const geistSans = Geist({
@@ -22,9 +24,25 @@ export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
 }
 
-export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations("Metadata");
-  return { title: t("title"), description: t("description") };
+// Defaults for every page: metadataBase makes the relative image and
+// alternate URLs absolute; pages with their own title set openGraph again
+// (src/lib/metadata.ts), since Next replaces it as a whole.
+export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Promise<Metadata> {
+  const { locale: requested } = await params;
+  const locale: Locale = isLocale(requested) ? requested : routing.defaultLocale;
+  const t = await getTranslations({ locale, namespace: "Metadata" });
+  const tLanding = await getTranslations({ locale, namespace: "Landing" });
+  return {
+    metadataBase: new URL(siteUrl()),
+    title: t("title"),
+    description: t("description"),
+    ...socialMetadata({
+      locale,
+      title: t("title"),
+      description: t("description"),
+      imageAlt: tLanding("ogImageAlt"),
+    }),
+  };
 }
 
 export default async function RootLayout({
