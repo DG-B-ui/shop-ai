@@ -16,14 +16,55 @@
     "themeDark": "Întunecată",
     "themeSystem": "Ca sistemul"
   },
-  "Home": {
-    "intro": "Descrieri de produs în limba română, optimizate SEO, pentru magazinul tău online. Încarci exportul de produse, verifici textele generate și le imporți înapoi în magazin.",
-    "signUp": "Creează cont",
-    "signIn": "Intră în cont",
-    "demoLink": "Vezi magazinul demo"
-  },
   "Landing": {
-    "ogImageAlt": "shop-ai: descrieri de produs în română, generate din datele produsului. Pagina unui produs din magazinul demo."
+    "metaTitle": "shop-ai: descrieri de produs în română pentru magazine online",
+    "metaDescription": "Importă produsele din CSV, generează titlu, descrieri, puncte cheie și meta descriere în română, aprobă-le și exportă un CSV compatibil cu Shopify.",
+    "ogImageAlt": "shop-ai: descrieri de produs în română, generate din datele produsului. Pagina unui produs din magazinul demo.",
+    "eyebrow": "Pentru magazine online din România",
+    "title": "Descrieri de produs în română, scrise din datele pe care le ai deja",
+    "lead": "Încarci exportul de produse (CSV din Shopify sau un CSV simplu). Pentru fiecare produs generezi titlu, descriere scurtă, descriere lungă, puncte cheie și meta descriere. Le verifici, apoi le exporți într-un CSV compatibil cu Shopify.",
+    "value": "Tu decizi ce se publică: în export ajung doar descrierile aprobate de tine.",
+    "demoCta": "Vezi magazinul demo",
+    "demoHint": "fără cont",
+    "inviteQuestion": "Ai un cod de invitație?",
+    "signUp": "Creează cont",
+    "noCode": "Nu ai cod?",
+    "askLinkedIn": "Cere unul pe LinkedIn",
+    "haveAccount": "Ai deja cont?",
+    "signIn": "Intră în cont",
+    "problemTitle": "Multe produse, puține descrieri bune",
+    "problemText": "În multe magazine mici, descrierile sunt copiate de la furnizor, au două rânduri sau lipsesc cu totul. Cumpărătorul nu află ce îl interesează, iar motoarele de căutare găsesc puțin text despre produs. Să scrii de mână o descriere pentru fiecare din sute de produse durează mult, așa că rămâne mereu pe mai târziu.",
+    "stepsTitle": "Trei pași",
+    "steps": {
+      "import": {
+        "title": "Importă",
+        "text": "Încarci un CSV exportat din Shopify sau un CSV simplu cu produsele tale. Vezi o previzualizare înainte să confirmi importul.",
+        "alt": "Lista de produse din magazinul demo, cu starea descrierii fiecărui produs"
+      },
+      "generate": {
+        "title": "Generează",
+        "text": "Pentru fiecare produs, Claude scrie titlul, descrierea scurtă, descrierea lungă, punctele cheie și meta descrierea, pornind de la datele produsului. Textul apare pe ecran pe măsură ce este scris.",
+        "alt": "Pagina unui produs din magazinul demo, cu descrierea generată și istoricul versiunilor"
+      },
+      "export": {
+        "title": "Aprobă și exportă",
+        "text": "Citești, editezi dacă e nevoie și aprobi. Versiunile vechi rămân în istoric. Descrierile aprobate se exportă într-un CSV compatibil cu Shopify.",
+        "alt": "Pagina de export din magazinul demo, cu produsele gata de export"
+      }
+    },
+    "exampleTitle": "Înainte și după",
+    "exampleIntro": "Un produs din magazinul demo Casa Livezii: descrierea primită la import și varianta generată, aprobată fără modificări.",
+    "beforeLabel": "Înainte: descrierea din import",
+    "afterLabel": "După: generată cu {model}, aprobată",
+    "exampleLink": "Vezi produsul în magazinul demo"
+  },
+  "Footer": {
+    "label": "Subsol",
+    "privacy": "Confidențialitate",
+    "demo": "Magazinul demo",
+    "builtBy": "Construit de <link>Dan George</link> · Next.js + Claude API",
+    "portfolio": "Proiect de portofoliu",
+    "source": "Cod sursă"
   },
   "Privacy": {
     "metaDescription": "Ce date păstrează shop-ai, cine le prelucrează și cum îți ștergi contul.",
