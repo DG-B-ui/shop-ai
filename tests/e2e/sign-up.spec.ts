@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { uniqueId } from "./helpers/flows";
 import { E2E_INVITE_CODE, fillInviteCode } from "./helpers/invite";
 
 // Sign-up is invite-only (task 7.5). Runs against the local dev database
@@ -65,6 +66,24 @@ test("a wrong code shows the English error in the English UI", async ({ page }) 
   await page.getByRole("button", { name: "Create account" }).click();
 
   await expect(page.getByText("This invite code is not valid or has expired.")).toBeVisible();
+});
+
+// Tester onboarding (task 9): the invite link /ro/sign-up?code=… fills the
+// field in, in display form; the server normalizes it as for a typed code.
+test("an invite link's ?code= fills in the code, and the account is created with it", async ({ page }) => {
+  await page.goto(`/ro/sign-up?code=${E2E_INVITE_CODE.toLowerCase()}`);
+  await expect(page.getByLabel("Cod de invitație")).toHaveValue("E2EL-OCAL");
+
+  await fillAccount(page, `e2e-codelink-${uniqueId()}@example.com`);
+  await page.getByRole("button", { name: "Creează cont" }).click();
+
+  await expect(page).toHaveURL("/ro/dashboard");
+});
+
+test("an over-long ?code= leaves the field empty", async ({ page }) => {
+  await page.goto(`/ro/sign-up?code=${"A".repeat(65)}`);
+  await expect(page.getByRole("button", { name: "Creează cont" })).toBeEnabled();
+  await expect(page.getByLabel("Cod de invitație")).toHaveValue("");
 });
 
 test("a valid code, typed in lowercase, creates the account", async ({ page }) => {

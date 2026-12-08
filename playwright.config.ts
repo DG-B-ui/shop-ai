@@ -15,6 +15,10 @@ export default defineConfig({
   globalSetup: "./tests/e2e/global-setup.ts",
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
+  // 4 locally: Playwright's default (half the cores, 8 here) makes the
+  // `next dev` flake ("Unexpected end of JSON input", docs/phase-1.md, Later)
+  // hit more often. CI keeps the default.
+  workers: process.env.CI ? undefined : 4,
   use: {
     baseURL,
     trace: "on-first-retry",

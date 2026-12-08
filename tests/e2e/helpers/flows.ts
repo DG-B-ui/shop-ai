@@ -72,8 +72,13 @@ export function shopifyCsv(products: CsvProduct[]): string {
 // preview starts from the input's onChange, so a file set before hydration
 // (a cold dev-server compile) is lost; setting it again is what a user would do.
 export async function uploadCsv(page: Page, products: CsvProduct[], timeout = 30_000): Promise<void> {
+  await uploadCsvFile(page, Buffer.from(shopifyCsv(products), "utf8"), timeout);
+}
+
+// The same, for a file's raw bytes.
+export async function uploadCsvFile(page: Page, buffer: Buffer, timeout = 30_000): Promise<void> {
   await page.goto("/ro/dashboard/import");
-  const file = { name: "produse.csv", mimeType: "text/csv", buffer: Buffer.from(shopifyCsv(products), "utf8") };
+  const file = { name: "produse.csv", mimeType: "text/csv", buffer };
   await expect(async () => {
     await page.getByLabel("Fișier CSV").setInputFiles(file);
     await expect(page.getByRole("heading", { name: "Previzualizare" })).toBeVisible({ timeout: 3_000 });
