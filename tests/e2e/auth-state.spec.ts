@@ -98,13 +98,18 @@ for (const path of ["/ro/sign-in", "/ro/sign-up"]) {
   });
 }
 
-test("going back to the sign-in page after signing in shows an empty, enabled form", async ({ page }) => {
+// Back brings the kept sign-in page back with no server request, so the proxy
+// can't redirect; RedirectIfSignedIn sends a signed-in user on to the
+// dashboard (task 9). The hidden sign-in page was emptied when it was hidden.
+test("going back to the sign-in page after signing in lands on the dashboard, with no password left in the page", async ({
+  page,
+}) => {
   const { email } = await signUp(page, "auth-state");
   await signOut(page);
   await signIn(page, email);
 
   await page.goBack();
-  await expect(page).toHaveURL("/ro/sign-in");
+  await expect(page).toHaveURL("/ro/dashboard");
 
-  await expectEmptySignIn(page);
+  await expectNoSecretsInDom(page);
 });

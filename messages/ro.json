@@ -77,6 +77,8 @@
     "intro": "Încarcă un fișier CSV cu produse (de exemplu un export Shopify). Vezi o previzualizare înainte să se salveze ceva.",
     "fileLabel": "Fișier CSV",
     "fileHint": "Separat prin virgulă sau punct și virgulă, cel mult {limit, number} MB și {rows, number} de rânduri.",
+    "sampleLink": "Descarcă un fișier de exemplu",
+    "sampleHint": "(8 produse inventate, în formatul exportului Shopify).",
     "loadingPreview": "Se citește fișierul…",
     "mappingTitle": "Coloane",
     "mappingHint": "Alege ce câmp al produsului completează fiecare coloană. Previzualizarea se actualizează când schimbi o coloană.",

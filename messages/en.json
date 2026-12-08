@@ -77,6 +77,8 @@
     "intro": "Upload a product CSV (for example a Shopify export). You'll see a preview before anything is saved.",
     "fileLabel": "CSV file",
     "fileHint": "Comma or semicolon separated, at most {limit, number} MB and {rows, number} rows.",
+    "sampleLink": "Download a sample file",
+    "sampleHint": "(8 made-up products, in Shopify export format).",
     "loadingPreview": "Reading the file…",
     "mappingTitle": "Columns",
     "mappingHint": "Choose which product field each column fills. The preview updates when you change a column.",

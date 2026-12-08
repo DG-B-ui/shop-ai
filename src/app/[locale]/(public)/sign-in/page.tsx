@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { AuthCard } from "@/components/auth/auth-card";
+import { RedirectIfSignedIn } from "@/components/auth/redirect-if-signed-in";
 import { SignInForm } from "@/components/auth/sign-in-form";
 import { Link } from "@/i18n/navigation";
 import { cn, focusRing } from "@/lib/utils";
@@ -28,6 +29,7 @@ export default function SignInPage() {
         </p>
       }
     >
+      <RedirectIfSignedIn />
       <SignInForm />
     </AuthCard>
   );

@@ -16,7 +16,7 @@ export function SignInForm() {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
-  const resetWhenHidden = useResetWhenHidden(() => {
+  const { formProps: resetWhenHidden } = useResetWhenHidden(() => {
     setPending(false);
     setError(null);
   });
