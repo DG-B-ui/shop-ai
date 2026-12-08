@@ -25,6 +25,19 @@
   "Landing": {
     "ogImageAlt": "shop-ai: Romanian product descriptions, generated from the product's data. A product page in the demo shop."
   },
+  "Privacy": {
+    "metaDescription": "What data shop-ai keeps, who processes it and how to delete your account.",
+    "title": "Privacy",
+    "intro": "shop-ai is a portfolio project in testing, not a commercial service.",
+    "storeTitle": "What we store",
+    "store": "Your account's name and email, your password (hashed only), sign-in sessions (IP address and browser), imported products, generated and edited descriptions, and a log of generations (for the daily limits).",
+    "processorsTitle": "Who processes it",
+    "processors": "Anthropic (product data and, only if you choose, the product photo, sent for generation); Vercel (hosting); Neon (database).",
+    "cookiesTitle": "Cookies",
+    "cookies": "Only the session cookie and the language cookie. The theme is saved in your browser. No analytics, no ads.",
+    "deletionTitle": "Deleting your account",
+    "deletion": "Your account and all its data are deleted on request; message me on <link>LinkedIn</link>."
+  },
   "SignIn": {
     "title": "Sign in",
     "submit": "Sign in",
@@ -38,7 +51,9 @@
     "signInLink": "Sign in",
     "inviteOnly": "Accounts are invite-only while the app is in testing. To get a code, message me on <link>LinkedIn</link>.",
     "demoLink": "See the demo shop",
-    "demoHint": "No account needed:"
+    "demoHint": "No account needed:",
+    "privacyHint": "See what data we keep:",
+    "privacyLink": "Privacy"
   },
   "AuthFields": {
     "name": "Name",

@@ -25,6 +25,19 @@
   "Landing": {
     "ogImageAlt": "shop-ai: descrieri de produs în română, generate din datele produsului. Pagina unui produs din magazinul demo."
   },
+  "Privacy": {
+    "metaDescription": "Ce date păstrează shop-ai, cine le prelucrează și cum îți ștergi contul.",
+    "title": "Confidențialitate",
+    "intro": "shop-ai este un proiect de portofoliu, în testare, nu un serviciu comercial.",
+    "storeTitle": "Ce date păstrăm",
+    "store": "Numele și adresa de email ale contului, parola (doar ca hash), sesiunile de autentificare (adresa IP și browserul), produsele importate, descrierile generate și editate, și un jurnal al generărilor (pentru limitele zilnice).",
+    "processorsTitle": "Cine le prelucrează",
+    "processors": "Anthropic (datele produsului și, doar dacă alegi, fotografia produsului, trimise la generare); Vercel (găzduirea aplicației); Neon (baza de date).",
+    "cookiesTitle": "Cookie-uri",
+    "cookies": "Doar cookie-ul de sesiune și cel de limbă. Tema e salvată în browser. Fără analytics, fără reclame.",
+    "deletionTitle": "Ștergerea contului",
+    "deletion": "Contul și toate datele lui se șterg la cerere; scrie-mi pe <link>LinkedIn</link>."
+  },
   "SignIn": {
     "title": "Intră în cont",
     "submit": "Intră în cont",
@@ -38,7 +51,9 @@
     "signInLink": "Intră în cont",
     "inviteOnly": "Conturile se creează doar cu invitație, cât timp aplicația este în testare. Pentru un cod, scrie-mi pe <link>LinkedIn</link>.",
     "demoLink": "Vezi magazinul demo",
-    "demoHint": "Fără cont:"
+    "demoHint": "Fără cont:",
+    "privacyHint": "Vezi ce date păstrăm:",
+    "privacyLink": "Confidențialitate"
   },
   "AuthFields": {
     "name": "Nume",
