@@ -22,6 +22,9 @@
     "signIn": "Intră în cont",
     "demoLink": "Vezi magazinul demo"
   },
+  "Landing": {
+    "ogImageAlt": "shop-ai: descrieri de produs în română, generate din datele produsului. Pagina unui produs din magazinul demo."
+  },
   "SignIn": {
     "title": "Intră în cont",
     "submit": "Intră în cont",

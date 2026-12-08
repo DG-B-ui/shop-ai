@@ -22,6 +22,9 @@
     "signIn": "Sign in",
     "demoLink": "See the demo shop"
   },
+  "Landing": {
+    "ogImageAlt": "shop-ai: Romanian product descriptions, generated from the product's data. A product page in the demo shop."
+  },
   "SignIn": {
     "title": "Sign in",
     "submit": "Sign in",
