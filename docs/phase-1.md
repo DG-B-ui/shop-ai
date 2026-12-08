@@ -246,8 +246,26 @@
       `/ro/sign-up?code=<code>`. The code itself is not written here.
   - Micro-interactions, streaming feel, toasts, and clear onboarding
     (upload CSV → pick a product → generate → approve).
-  - A real landing page instead of the bare home: the problem, the 3 steps,
-    a screenshot or a before/after example.
+  - Landing page (part 2):
+    - [x] A real landing page instead of the bare home (RO and EN, static):
+      hero, the problem, the 3 steps with demo-shop screenshots (light and
+      dark, cropped to the part that tells the step, with mobile crops below
+      lg), a before/after from the Casa Livezii demo shop (the teapot, read
+      from the committed fixtures), CTAs (demo shop, sign-up with an invite code, a
+      code on LinkedIn), footer with the author credit (source link behind
+      `SHOW_SOURCE_LINK`, off while the repo is private).
+    - [x] /[locale]/privacy: what is stored, who processes it (Anthropic,
+      Vercel, Neon), cookies, deletion on request; linked from the footer
+      and the sign-up page.
+    - [x] Metadata: per-locale title and description, `metadataBase`
+      (`BETTER_AUTH_URL`), Open Graph + Twitter card with a static
+      1200×630 image per locale (public/og/, `npm run landing:images`),
+      hreflang ro/en/x-default; the dashboard is noindex.
+    - [x] Model names in the UI as people read them ("Claude Haiku 5.5",
+      `src/lib/model-name.ts`), in the dashboard and the demo.
+    - Tests: `tests/e2e/landing.spec.ts` (replaces home.spec.ts).
+    - Before merge: check that `BETTER_AUTH_URL` on Vercel is the
+      production URL (the OG and hreflang URLs come from it).
   - A drag-and-drop zone for the CSV upload.
   - A compact RO/EN control in the mobile public header.
   - The import preview as stacked cards on mobile (reuse `ListCard`).
