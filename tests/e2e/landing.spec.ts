@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { ACCESS_REQUEST_URL, PROFILE_URL } from "../../src/lib/contact";
+import { ACCESS_REQUEST_URL, PROFILE_URL, SOURCE_URL } from "../../src/lib/contact";
 import { signUp } from "./helpers/flows";
 
 // The landing page (task 9, part 2): static, RO and EN, CTAs, privacy page,
@@ -15,6 +15,7 @@ const LOCALES = [
     linkedIn: "Cere unul pe LinkedIn",
     privacy: "Confidențialitate",
     signUpPrivacy: "Confidențialitate",
+    source: "Cod sursă",
     generatedWith: "Generată cu Claude Haiku 5.5",
   },
   {
@@ -26,6 +27,7 @@ const LOCALES = [
     linkedIn: "Ask for one on LinkedIn",
     privacy: "Privacy",
     signUpPrivacy: "Privacy",
+    source: "Source code",
     generatedWith: "Generated with Claude Haiku 5.5",
   },
 ] as const;
@@ -90,8 +92,9 @@ for (const l of LOCALES) {
       const footer = page.getByRole("contentinfo");
 
       await expect(footer.getByRole("link", { name: "Dan George" })).toHaveAttribute("href", PROFILE_URL);
-      // The repository is private: no source link while SHOW_SOURCE_LINK is off.
-      await expect(footer.locator('a[href*="github.com"]')).toHaveCount(0);
+      const source = footer.getByRole("link", { name: l.source, exact: true });
+      await expect(source).toHaveAttribute("href", SOURCE_URL);
+      await expect(source).toHaveAttribute("target", "_blank");
 
       await footer.getByRole("link", { name: l.privacy }).click();
       await expect(page).toHaveURL(`/${l.locale}/privacy`);
