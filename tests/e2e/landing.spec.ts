@@ -134,6 +134,37 @@ for (const l of LOCALES) {
   });
 }
 
+test.describe("language control in the public header", () => {
+  test("on a phone it is one compact menu button", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto("/ro");
+    const header = page.getByRole("banner");
+
+    // The segmented RO/EN links are the desktop layout.
+    await expect(header.getByRole("link", { name: "English" })).toBeHidden();
+    const trigger = header.getByRole("button", { name: "Limba: Română" });
+    await expect(trigger).toBeVisible();
+    // One row: the header stays as tall as the logo row.
+    expect((await header.boundingBox())!.height).toBeLessThanOrEqual(57);
+
+    await trigger.click();
+    await page.getByRole("menuitem", { name: "English" }).click();
+    await expect(page).toHaveURL("/en");
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    await expect(page.getByRole("banner").getByRole("button", { name: "Language: English" })).toBeVisible();
+  });
+
+  test("on desktop it keeps the RO/EN links", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("/ro");
+    const header = page.getByRole("banner");
+
+    await expect(header.getByRole("button", { name: "Limba: Română" })).toBeHidden();
+    await header.getByRole("link", { name: "English" }).click();
+    await expect(page).toHaveURL("/en");
+  });
+});
+
 test("the dashboard is noindex", async ({ page }) => {
   await signUp(page, "landing-noindex");
 

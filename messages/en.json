@@ -6,6 +6,7 @@
   "Header": {
     "home": "shop-ai",
     "language": "Language",
+    "languageCurrent": "Language: {language}",
     "ro": "RO",
     "en": "EN",
     "roLabel": "Română",
