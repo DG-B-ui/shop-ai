@@ -172,6 +172,7 @@
     "pickTitle": "Tap to choose the CSV file",
     "changeHint": "Drag another file here or click to change it",
     "chosenFile": "{name} · {size, number} KB",
+    "rowValue": "Line {row, number}",
     "fileHint": "Comma or semicolon separated, at most {limit, number} MB and {rows, number} rows.",
     "sampleLink": "Download a sample file",
     "sampleHint": "(8 made-up products, in Shopify export format).",

@@ -172,6 +172,7 @@
     "pickTitle": "Apasă ca să alegi fișierul CSV",
     "changeHint": "Trage alt fișier aici sau apasă ca să-l schimbi",
     "chosenFile": "{name} · {size, number} KB",
+    "rowValue": "Rândul {row, number}",
     "fileHint": "Separat prin virgulă sau punct și virgulă, cel mult {limit, number} MB și {rows, number} de rânduri.",
     "sampleLink": "Descarcă un fișier de exemplu",
     "sampleHint": "(8 produse inventate, în formatul exportului Shopify).",

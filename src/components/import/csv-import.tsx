@@ -39,9 +39,10 @@ import {
 } from "@/lib/import-issues";
 import { formatPreviewPrice } from "@/lib/import-price";
 import { PRODUCT_FIELDS, type ImportMapping, type ProductField } from "@/lib/import-mapping";
-import type { ImportPreview, PreviewStatus } from "@/server/services/csv-import";
+import type { ImportPreview, PreviewRow, PreviewStatus } from "@/server/services/csv-import";
 import { CsvDropZone } from "./csv-drop-zone";
 import { IMPORT_STATUS_BADGE } from "./import-status";
+import { ImportPreviewCards } from "./preview-cards";
 import { PREVIEW_COLUMN_CLASSES, PREVIEW_COLUMN_COUNT } from "./preview-columns";
 import {
   previewRowIssueClass,
@@ -200,6 +201,14 @@ export function CsvImport() {
     return t(`warnings.${issue.code}`);
   }
 
+  // A row's errors and warnings, for the table's strip and the mobile cards.
+  function issuesOf(row: PreviewRow): PreviewIssueItem[] {
+    return [
+      ...row.errors.map((issue) => ({ kind: "error" as const, key: issue.code, text: issueText(issue) })),
+      ...row.warnings.map((issue) => ({ kind: "warning" as const, key: issue.code, text: warningText(issue) })),
+    ];
+  }
+
   if (result) {
     return (
       <Card aria-live="polite">
@@ -340,7 +349,10 @@ export function CsvImport() {
                   </Alert>
                 ))}
 
-                <div className={cn("rounded-md border transition-opacity", pending && "opacity-60")}>
+                <div className={cn("md:hidden transition-opacity", pending && "opacity-60")}>
+                  <ImportPreviewCards rows={preview.rows} issuesOf={issuesOf} />
+                </div>
+                <div className={cn("hidden rounded-md border transition-opacity md:block", pending && "opacity-60")}>
                   <Table scrollLabel={t("previewTableLabel")}>
                     <TableHeader>
                       <TableRow className="bg-muted/50 hover:bg-muted/50">
@@ -354,18 +366,7 @@ export function CsvImport() {
                     </TableHeader>
                     <TableBody>
                       {preview.rows.map((row) => {
-                        const issues: PreviewIssueItem[] = [
-                          ...row.errors.map((issue) => ({
-                            kind: "error" as const,
-                            key: issue.code,
-                            text: issueText(issue),
-                          })),
-                          ...row.warnings.map((issue) => ({
-                            kind: "warning" as const,
-                            key: issue.code,
-                            text: warningText(issue),
-                          })),
-                        ];
+                        const issues = issuesOf(row);
                         return (
                           <Fragment key={row.row}>
                             <TableRow className={cn("align-top", previewRowIssueClass(issues))}>

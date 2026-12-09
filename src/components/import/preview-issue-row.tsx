@@ -24,6 +24,44 @@ export function previewRowIssueClass(issues: PreviewIssueItem[]): string {
   return rowTone ? cn("border-b-0", TINT[rowTone]) : "";
 }
 
+// The same tint for a whole mobile card (ImportPreviewCards).
+export function previewCardIssueClass(issues: PreviewIssueItem[]): string {
+  const rowTone = tone(issues);
+  return rowTone ? TINT[rowTone] : "";
+}
+
+// The errors and warnings of one row, each with its icon and color.
+export function PreviewIssueList({
+  rowLabel,
+  issues,
+  className,
+}: {
+  /** Screen-reader prefix tying the messages to their row, e.g. "Line in file 4". */
+  rowLabel: string;
+  issues: PreviewIssueItem[];
+  className?: string;
+}) {
+  return (
+    <ul className={cn("flex flex-col gap-1 text-sm", className)}>
+      {issues.map((issue) => {
+        const Icon = issue.kind === "error" ? CircleAlertIcon : TriangleAlertIcon;
+        return (
+          <li
+            key={`${issue.kind}-${issue.key}`}
+            className={cn("flex gap-1.5", issue.kind === "error" ? "text-destructive" : "text-warning")}
+          >
+            <Icon aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+            <span>
+              <span className="sr-only">{rowLabel}: </span>
+              {issue.text}
+            </span>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
 // A full-width strip directly under a preview row with its errors and
 // warnings. It starts at the table's left edge (same padding as the first
 // column). On narrow screens the table scrolls; the messages stay within the
@@ -44,26 +82,11 @@ export function PreviewIssueRow({
   return (
     <TableRow className={TINT[rowTone]}>
       <TableCell colSpan={colSpan} className="px-2 pt-0 pb-2 whitespace-normal">
-        <ul className="sticky left-2 flex max-w-[calc(100vw-6rem)] flex-col gap-1 text-sm lg:max-w-[calc(100vw-22rem)]">
-          {issues.map((issue) => {
-            const Icon = issue.kind === "error" ? CircleAlertIcon : TriangleAlertIcon;
-            return (
-              <li
-                key={`${issue.kind}-${issue.key}`}
-                className={cn(
-                  "flex gap-1.5",
-                  issue.kind === "error" ? "text-destructive" : "text-warning",
-                )}
-              >
-                <Icon aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-                <span>
-                  <span className="sr-only">{rowLabel}: </span>
-                  {issue.text}
-                </span>
-              </li>
-            );
-          })}
-        </ul>
+        <PreviewIssueList
+          rowLabel={rowLabel}
+          issues={issues}
+          className="sticky left-2 max-w-[calc(100vw-6rem)] lg:max-w-[calc(100vw-22rem)]"
+        />
       </TableCell>
     </TableRow>
   );
