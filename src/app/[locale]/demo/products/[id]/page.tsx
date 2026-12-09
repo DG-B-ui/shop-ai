@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
-import { Suspense } from "react";
+import { cache, Suspense } from "react";
 import { z } from "zod";
 import { PageHeader } from "@/components/page-header";
 import { BackLink } from "@/components/products/back-to-list";
@@ -28,9 +28,21 @@ import { getDemoShop } from "@/server/services/shops";
 
 type Props = PageProps<"/[locale]/demo/products/[id]">;
 
-export async function generateMetadata(): Promise<Metadata> {
-  const [t, tDemo] = await Promise.all([getTranslations("Products"), getTranslations("Demo")]);
-  return { title: `${t("title")} · ${tDemo("metaTitle")}` };
+// The demo shop's product, loaded once per request for both the tab title and
+// the page (React cache dedupes the calls). Null for a malformed or unknown id.
+const loadDemoProduct = cache(async (id: string) => {
+  const productId = z.uuid().safeParse(id);
+  if (!productId.success) return null;
+  const shop = await getDemoShop();
+  const product = shop ? await getProduct({ shopId: shop.id, productId: productId.data }) : null;
+  return shop && product ? { shop, product } : null;
+});
+
+// The tab names the product; the list's title for a missing one.
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const [t, tDemo, { id }] = await Promise.all([getTranslations("Products"), getTranslations("Demo"), params]);
+  const found = await loadDemoProduct(id);
+  return { title: `${found ? found.product.name : t("title")} · ${tDemo("metaTitle")}` };
 }
 
 // A demo product: its data, the description version on screen (the latest,
@@ -68,13 +80,9 @@ async function BackToList({ searchParams }: Pick<Props, "searchParams">) {
 // A product of another shop (or a malformed id) is a 404: only the demo
 // shop's products are reachable here.
 async function DemoProductContent({ params, searchParams }: Pick<Props, "params" | "searchParams">) {
-  const { id } = await params;
-  const productId = z.uuid().safeParse(id);
-  if (!productId.success) notFound();
-
-  const shop = await getDemoShop();
-  const product = shop ? await getProduct({ shopId: shop.id, productId: productId.data }) : null;
-  if (!shop || !product) notFound();
+  const found = await loadDemoProduct((await params).id);
+  if (!found) notFound();
+  const { shop, product } = found;
 
   const query = await searchParams;
   const listParams = parseProductListParams(query);
