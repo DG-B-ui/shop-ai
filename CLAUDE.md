@@ -36,6 +36,7 @@ npm run landing:images                    # dev server on :3000, demo shop seede
 node scripts/demo-walkthrough.mjs [--read-ms=3000]   # headless timed demo path (home → product → older version → export → CSV), fails over 60 s
 npm run test:db      # DB integration tests (*.db.test.ts) against shop_ai_test; needs Docker
 npm run invite:create -- --note "Ana" [--max-uses 1] [--expires-days 14] [--code X]   # sign-up is invite-only; prints the code. Local DB only; for Neon set DATABASE_URL in the shell and add --allow-remote=<its host>
+npm run admin:delete-users -- --keep <email> [--yes]   # deletes every other account with all its data (sessions, shop, products, descriptions, attempts, invite redemptions) in one transaction; never the demo shop or invite codes; dry run with counts per table without --yes. Local DB only; for Neon set DATABASE_URL in the shell and add --allow-remote=<its host>
 npm run ai:measure   # REAL API, manual only (~$0.01): compares generation settings on 3 seed products (tokens, time to first delta); localhost only
 
 npm run screenshots:login   # save a logged-in session to .auth/session.json (SCREENSHOT_EMAIL, SCREENSHOT_PASSWORD); git-ignored, never commit
