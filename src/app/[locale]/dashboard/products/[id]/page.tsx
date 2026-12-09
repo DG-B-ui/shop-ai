@@ -3,7 +3,7 @@ import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
-import { Suspense } from "react";
+import { cache, Suspense } from "react";
 import { z } from "zod";
 import { PageHeader } from "@/components/page-header";
 import { BackLink } from "@/components/products/back-to-list";
@@ -16,6 +16,7 @@ import { CardSkeleton, LoadingState, PageHeaderSkeleton } from "@/components/sta
 import { redirect } from "@/i18n/navigation";
 import type { DescriptionDto } from "@/lib/generation-events";
 import type { QuotaView } from "@/lib/generation-ui";
+import { SITE_NAME } from "@/lib/metadata";
 import {
   DASHBOARD_ROUTES,
   DEFAULT_PRODUCT_LIST_PARAMS,
@@ -34,9 +35,22 @@ import { getShopForOwner } from "@/server/services/shops";
 
 type Props = PageProps<"/[locale]/dashboard/products/[id]">;
 
-export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations("Products");
-  return { title: t("title") };
+// The session and the product, loaded once per request for both the tab
+// title and the page (React cache dedupes the calls).
+const loadSession = cache(async () => auth.api.getSession({ headers: await headers() }));
+
+const loadProduct = cache(async (userId: string, productId: string) => {
+  const shop = await getShopForOwner(userId);
+  const product = shop ? await getProduct({ shopId: shop.id, productId }) : null;
+  return shop && product ? { shop, product } : null;
+});
+
+// The tab names the product; the list's title for a missing one.
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const [t, session, { id }] = await Promise.all([getTranslations("Products"), loadSession(), params]);
+  const productId = z.uuid().safeParse(id);
+  const found = session && productId.success ? await loadProduct(session.user.id, productId.data) : null;
+  return { title: found ? `${found.product.name} · ${SITE_NAME}` : t("title") };
 }
 
 // The product and its description: the latest version (or an older one with
@@ -78,7 +92,7 @@ async function BackToList({ searchParams }: Pick<Props, "searchParams">) {
 // Another shop's product (or a malformed id) is a 404, the same as a missing
 // one, so product ids from other shops are not revealed.
 async function ProductContent({ params, searchParams }: Pick<Props, "params" | "searchParams">) {
-  const session = await auth.api.getSession({ headers: await headers() });
+  const session = await loadSession();
   if (!session) {
     return redirect({ href: "/sign-in", locale: await getLocale() });
   }
@@ -86,12 +100,12 @@ async function ProductContent({ params, searchParams }: Pick<Props, "params" | "
   const productId = z.uuid().safeParse(id);
   if (!productId.success) notFound();
 
-  const [shop, quota] = await Promise.all([
-    getShopForOwner(session.user.id),
+  const [found, quota] = await Promise.all([
+    loadProduct(session.user.id, productId.data),
     getGenerationQuota({ userId: session.user.id }),
   ]);
-  const product = shop ? await getProduct({ shopId: shop.id, productId: productId.data }) : null;
-  if (!shop || !product) notFound();
+  if (!found) notFound();
+  const { shop, product } = found;
 
   const query = await searchParams;
   const listParams = parseProductListParams(query);

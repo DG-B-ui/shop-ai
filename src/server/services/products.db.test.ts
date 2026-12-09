@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { beforeEach, describe, expect, it } from "vitest";
 import type { ShopRow } from "../db/schema";
 import { addDescription, createProduct, createShop } from "../db/test/fixtures";
-import { getProduct, listProducts, type ListProductsInput } from "./products";
+import { countProducts, getProduct, listProducts, type ListProductsInput } from "./products";
 
 const defaults = { status: "all", page: 1, pageSize: 25, sort: "updated" } as const;
 
@@ -147,6 +147,33 @@ describe("listProducts", () => {
         shopTotal: 0,
         page: 1,
         counts: { all: 0, none: 0, draft: 0, approved: 0 },
+      });
+    });
+
+    // The dashboard's next action reads the counts without a page of rows.
+    it("countProducts returns the same counts and shop total as listProducts", async () => {
+      const result = await list(shop.id);
+      expect(await countProducts({ shopId: shop.id })).toEqual({ ...result.counts, shopTotal: result.shopTotal });
+    });
+
+    it("countProducts applies a search like listProducts", async () => {
+      expect(await countProducts({ shopId: shop.id, q: "sapun" })).toEqual({
+        all: 4,
+        none: 3,
+        draft: 0,
+        approved: 1,
+        shopTotal: 6,
+      });
+    });
+
+    it("countProducts returns zeros for a shop without products and ignores other shops", async () => {
+      const empty = await createShop("Gol");
+      expect(await countProducts({ shopId: empty.id })).toEqual({
+        all: 0,
+        none: 0,
+        draft: 0,
+        approved: 0,
+        shopTotal: 0,
       });
     });
   });

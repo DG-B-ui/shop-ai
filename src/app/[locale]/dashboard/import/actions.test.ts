@@ -80,6 +80,14 @@ describe.each([
     expect(confirmImport).not.toHaveBeenCalled();
   });
 
+  it("rejects a file that is not a CSV before reading it", async () => {
+    const text = new File(["note"], "notite.txt", { type: "text/plain" });
+
+    expect(await action(form({ file: text, mapping }))).toEqual({ ok: false, error: "notCsv" });
+    expect(previewImport).not.toHaveBeenCalled();
+    expect(confirmImport).not.toHaveBeenCalled();
+  });
+
   it.each(["{", '{"name":1}', '["name","name"]', '["shopId"]'])("rejects mapping %j", async (bad) => {
     expect(await action(form({ mapping: bad }))).toEqual({ ok: false, error: "invalidMapping" });
     expect(previewImport).not.toHaveBeenCalled();

@@ -1,14 +1,8 @@
 "use client";
 
-import {
-  CircleAlertIcon,
-  CircleCheckIcon,
-  DownloadIcon,
-  FileSpreadsheetIcon,
-  TriangleAlertIcon,
-} from "lucide-react";
+import { CircleAlertIcon, CircleCheckIcon, TriangleAlertIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { Fragment, useEffect, useRef, useState, useTransition, type ChangeEvent } from "react";
+import { Fragment, useEffect, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 import {
   confirmImportAction,
@@ -26,8 +20,6 @@ import {
   CardFooter,
   CardHeader,
 } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import {
   Table,
@@ -37,19 +29,20 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { cn, focusRing } from "@/lib/utils";
+import { cn } from "@/lib/utils";
+import { checkUploadFile } from "@/lib/import-file";
 import {
-  MAX_FILE_BYTES,
   MAX_FILE_MB,
-  MAX_ROWS,
   type ImportErrorCode,
   type ImportIssue,
   type ImportWarningCode,
 } from "@/lib/import-issues";
 import { formatPreviewPrice } from "@/lib/import-price";
 import { PRODUCT_FIELDS, type ImportMapping, type ProductField } from "@/lib/import-mapping";
-import type { ImportPreview, PreviewStatus } from "@/server/services/csv-import";
+import type { ImportPreview, PreviewRow, PreviewStatus } from "@/server/services/csv-import";
+import { CsvDropZone } from "./csv-drop-zone";
 import { IMPORT_STATUS_BADGE } from "./import-status";
+import { ImportPreviewCards } from "./preview-cards";
 import { PREVIEW_COLUMN_CLASSES, PREVIEW_COLUMN_COUNT } from "./preview-columns";
 import {
   previewRowIssueClass,
@@ -62,9 +55,6 @@ import {
 const PREVIEW_DEBOUNCE_MS = 400;
 
 const IGNORE = "";
-
-// The made-up Shopify export for testers (public/samples/, task 9).
-const SAMPLE_CSV_PATH = "/samples/produse-exemplu.csv";
 
 const STATUSES: readonly PreviewStatus[] = ["new", "update", "error"];
 
@@ -98,6 +88,18 @@ export function CsvImport() {
     [],
   );
 
+  // A file dropped next to the zone would make the browser open or download
+  // it and leave the page; while this page is open, such a drop does nothing.
+  useEffect(() => {
+    const ignore = (event: DragEvent) => event.preventDefault();
+    window.addEventListener("dragover", ignore);
+    window.addEventListener("drop", ignore);
+    return () => {
+      window.removeEventListener("dragover", ignore);
+      window.removeEventListener("drop", ignore);
+    };
+  }, []);
+
   function clearDebounce() {
     if (debounceTimer.current) clearTimeout(debounceTimer.current);
     debounceTimer.current = null;
@@ -126,21 +128,17 @@ export function CsvImport() {
     });
   }
 
-  function handleFile(event: ChangeEvent<HTMLInputElement>) {
-    const chosen = event.target.files?.[0] ?? null;
+  // A file picked in the input or dropped on the zone.
+  function chooseFile(chosen: File | null) {
     clearDebounce();
     latestRequest.current++;
     setPreview(null);
     setMapping(null);
     setResult(null);
-    setFile(chosen);
-    if (!chosen) return;
-    if (chosen.size > MAX_FILE_BYTES) {
-      setError("tooLarge");
-      return;
-    }
-    setError(null);
-    runPreview(chosen, null);
+    const refused = chosen ? checkUploadFile(chosen) : null;
+    setFile(refused ? null : chosen);
+    setError(refused);
+    if (chosen && !refused) runPreview(chosen, null);
   }
 
   function handleMapping(column: number, value: string) {
@@ -203,6 +201,14 @@ export function CsvImport() {
     return t(`warnings.${issue.code}`);
   }
 
+  // A row's errors and warnings, for the table's strip and the mobile cards.
+  function issuesOf(row: PreviewRow): PreviewIssueItem[] {
+    return [
+      ...row.errors.map((issue) => ({ kind: "error" as const, key: issue.code, text: issueText(issue) })),
+      ...row.warnings.map((issue) => ({ kind: "warning" as const, key: issue.code, text: warningText(issue) })),
+    ];
+  }
+
   if (result) {
     return (
       <Card aria-live="polite">
@@ -236,39 +242,12 @@ export function CsvImport() {
           <h2 className="text-lg leading-none font-semibold">{t("fileCardTitle")}</h2>
         </CardHeader>
         <CardContent>
-          <div className="flex flex-col gap-2 rounded-lg border border-dashed border-input p-4">
-            <Label htmlFor="csv-file" className="gap-2">
-              <FileSpreadsheetIcon aria-hidden="true" className="size-4 text-muted-foreground" />
-              {t("fileLabel")}
-            </Label>
-            <Input
-              key={inputKey}
-              id="csv-file"
-              type="file"
-              accept=".csv,text/csv"
-              onChange={handleFile}
-              aria-describedby="csv-file-hint"
-              className="cursor-pointer"
-            />
-            <p id="csv-file-hint" className="text-sm text-muted-foreground">
-              {t("fileHint", { limit: MAX_FILE_MB, rows: MAX_ROWS })}
-            </p>
-            {/* A static file (public/samples/), for testers without their own export. */}
-            <p className="text-sm text-muted-foreground">
-              <a
-                href={SAMPLE_CSV_PATH}
-                download
-                className={cn(
-                  "inline-flex items-center gap-1 rounded-sm font-medium text-primary underline underline-offset-4 hover:text-primary-hover",
-                  focusRing,
-                )}
-              >
-                <DownloadIcon aria-hidden="true" className="size-4" />
-                {t("sampleLink")}
-              </a>{" "}
-              {t("sampleHint")}
-            </p>
-          </div>
+          <CsvDropZone
+            inputKey={inputKey}
+            file={file}
+            invalid={error === "notCsv" || error === "tooLarge"}
+            onFile={chooseFile}
+          />
         </CardContent>
       </Card>
 
@@ -370,7 +349,10 @@ export function CsvImport() {
                   </Alert>
                 ))}
 
-                <div className={cn("rounded-md border transition-opacity", pending && "opacity-60")}>
+                <div className={cn("md:hidden transition-opacity", pending && "opacity-60")}>
+                  <ImportPreviewCards rows={preview.rows} issuesOf={issuesOf} />
+                </div>
+                <div className={cn("hidden rounded-md border transition-opacity md:block", pending && "opacity-60")}>
                   <Table scrollLabel={t("previewTableLabel")}>
                     <TableHeader>
                       <TableRow className="bg-muted/50 hover:bg-muted/50">
@@ -384,18 +366,7 @@ export function CsvImport() {
                     </TableHeader>
                     <TableBody>
                       {preview.rows.map((row) => {
-                        const issues: PreviewIssueItem[] = [
-                          ...row.errors.map((issue) => ({
-                            kind: "error" as const,
-                            key: issue.code,
-                            text: issueText(issue),
-                          })),
-                          ...row.warnings.map((issue) => ({
-                            kind: "warning" as const,
-                            key: issue.code,
-                            text: warningText(issue),
-                          })),
-                        ];
+                        const issues = issuesOf(row);
                         return (
                           <Fragment key={row.row}>
                             <TableRow className={cn("align-top", previewRowIssueClass(issues))}>

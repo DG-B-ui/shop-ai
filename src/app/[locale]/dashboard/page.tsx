@@ -1,17 +1,19 @@
-import { PackageIcon, UploadIcon, type LucideIcon } from "lucide-react";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { useTranslations } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
-import { Suspense, type ReactNode } from "react";
+import { Suspense } from "react";
 import { SignOutButton } from "@/components/auth/sign-out-button";
 import { DescriptionLanguageForm } from "@/components/dashboard/description-language-form";
+import { NextActionCard } from "@/components/dashboard/next-action-card";
+import { OnboardingSteps } from "@/components/onboarding/onboarding-steps";
 import { PageHeader } from "@/components/page-header";
 import { CardSkeleton, LoadingState } from "@/components/states/skeletons";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { Link, redirect } from "@/i18n/navigation";
+import { redirect } from "@/i18n/navigation";
+import { nextAction } from "@/lib/next-action";
 import { auth } from "@/server/auth";
+import { countProducts } from "@/server/services/products";
 import { getShopForOwner } from "@/server/services/shops";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -53,40 +55,12 @@ async function DashboardContent() {
     getShopForOwner(session.user.id),
     getTranslations("Dashboard"),
   ]);
+  const next = shop ? nextAction(await countProducts({ shopId: shop.id })) : null;
 
   return (
     <div className="flex flex-col gap-6">
-      {shop && (
-        <Card>
-          <CardHeader>
-            <h2 className="text-lg leading-none font-semibold">{t("getStartedTitle")}</h2>
-          </CardHeader>
-          <CardContent>
-            <ul className="flex flex-col divide-y">
-              <ActionRow
-                icon={UploadIcon}
-                title={t("importCardTitle")}
-                text={t("importCardText")}
-                action={
-                  <Button asChild>
-                    <Link href="/dashboard/import">{t("importLink")}</Link>
-                  </Button>
-                }
-              />
-              <ActionRow
-                icon={PackageIcon}
-                title={t("productsCardTitle")}
-                text={t("productsCardText")}
-                action={
-                  <Button asChild variant="outline">
-                    <Link href="/dashboard/products">{t("productsLink")}</Link>
-                  </Button>
-                }
-              />
-            </ul>
-          </CardContent>
-        </Card>
-      )}
+      {next?.kind === "empty" && <OnboardingSteps />}
+      {next && next.kind !== "empty" && <NextActionCard next={next} />}
 
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
         {shop && (
@@ -114,32 +88,5 @@ async function DashboardContent() {
         </Card>
       </div>
     </div>
-  );
-}
-
-function ActionRow({
-  icon: Icon,
-  title,
-  text,
-  action,
-}: {
-  icon: LucideIcon;
-  title: string;
-  text: string;
-  action: ReactNode;
-}) {
-  return (
-    <li className="flex flex-col gap-4 py-4 first:pt-0 last:pb-0 sm:flex-row sm:items-center">
-      <div className="flex min-w-0 flex-1 items-start gap-3">
-        <span className="flex size-9 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground">
-          <Icon aria-hidden="true" className="size-4" />
-        </span>
-        <div className="flex min-w-0 flex-col gap-0.5">
-          <h3 className="font-medium">{title}</h3>
-          <p className="text-sm text-muted-foreground">{text}</p>
-        </div>
-      </div>
-      <div className="shrink-0 sm:ml-4">{action}</div>
-    </li>
   );
 }

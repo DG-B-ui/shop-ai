@@ -26,8 +26,8 @@ export default function DemoLayout({ children }: LayoutProps<"/[locale]/demo">) 
           <AppLogo />
           <div className="flex items-center gap-1">
             {/* usePathname suspends on the product page (a dynamic segment). */}
-            <Suspense fallback={<LocaleSwitcherSkeleton />}>
-              <LocaleSwitcher />
+            <Suspense fallback={<LocaleSwitcherSkeleton compactOnMobile />}>
+              <LocaleSwitcher compactOnMobile />
             </Suspense>
             <ThemeToggle />
           </div>

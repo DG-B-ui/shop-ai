@@ -224,7 +224,7 @@
     without). Check flags: bulletsRepeated 26, nameRepeated 8, addressForm
     6, categoryInTitle 6, sourceMention 2 (heuristics, not read by eye yet).
     Matches the generation_attempts rows.
-- [ ] 9. UI polish:
+- [x] 9. UI polish:
   - Tester onboarding (part 1):
     - [x] A sample CSV on the import page (public/samples/produse-exemplu.csv):
       8 made-up products (invented brands, 3 categories, varied
@@ -244,8 +244,6 @@
       Neon with `npm run invite:create -- --note "Testeri" --max-uses 10
       --expires-days 30 --allow-remote=<host>`; shared as
       `/ro/sign-up?code=<code>`. The code itself is not written here.
-  - Micro-interactions, streaming feel, toasts, and clear onboarding
-    (upload CSV → pick a product → generate → approve).
   - Landing page (part 2):
     - [x] A real landing page instead of the bare home (RO and EN, static):
       hero, the problem, the 3 steps with demo-shop screenshots (light and
@@ -266,13 +264,45 @@
     - Tests: `tests/e2e/landing.spec.ts` (replaces home.spec.ts).
     - Before merge: check that `BETTER_AUTH_URL` on Vercel is the
       production URL (the OG and hreflang URLs come from it).
-  - A drag-and-drop zone for the CSV upload.
-  - A compact RO/EN control in the mobile public header.
-  - The import preview as stacked cards on mobile (reuse `ListCard`).
-  - At 375 px the "Descriere generată" toast covers the Aprobă / Editează
-    buttons while it is shown.
-  - The product page's tab title is "Produse"; it should be the product
-    name.
+  - UI polish (part 3):
+    - [x] Onboarding: an empty shop shows three steps on the dashboard and
+      the product list (import a CSV or download the sample → generate →
+      approve and export), with links to the import page and the sample.
+      With products, the dashboard shows the next step with real counts
+      (products without a description, then drafts to approve, then the
+      export), from one counts query (`countProducts`, the counts of
+      `listProducts` without rows; `src/lib/next-action.ts`).
+    - [x] A drag-and-drop zone for the CSV upload: drop or click, a real
+      file input inside (keyboard and label kept), the file name once
+      chosen, a clear state for a file that is not a CSV (new `notCsv`
+      code, checked on the client and in the actions, `src/lib/import-file.ts`)
+      or over 2 MB; the sample link stays in the zone. While the import page
+      is open, a file dropped outside the zone is ignored instead of opening
+      in the browser.
+    - [x] The import preview as stacked cards below md (`ListCard`, which
+      now takes no `href` for cards that aren't links, and a `footer` for
+      the issue strip); the table stays from md.
+    - [x] RO/EN in the public and demo headers below md: one globe button
+      with a menu; the RO/EN links from md. The app shell is unchanged.
+    - [x] Toasts at the top below md (they covered Aprobă / Editează after
+      "Descriere generată"); checked at 375 for generated, approved,
+      unapproved, setting saved and import done.
+    - [x] Product page tab title = the product name ("… · shop-ai" in the
+      dashboard, "… · Magazin demo" in the demo); one product load per
+      request for the title and the page (React `cache`).
+    - [x] Interaction audit: the dashboard's sign-out button shows a spinner
+      and "Se iese din cont…" while pending. Everything else already had
+      pending states, focus return and the streaming caret.
+    - [x] Styleguide: landing pieces, the public header and footer, the
+      onboarding steps and next-step cards, the drop zone states and the
+      preview cards.
+    - Tests: 997 unit, 273 DB, 77 e2e (new: onboarding, import-drop-zone,
+      import-mobile, product-title, mobile-toast; landing covers the mobile
+      language menu).
+    - Follow-up: switching language drops the query string (`?v=`, list
+      filters), because the switcher links to the pathname only; keeping it
+      needs `useSearchParams` and a Suspense boundary on the static public
+      pages.
 - [ ] Milestone: first LinkedIn post (no video; the public demo shop and
   tester accounts show the app)
 
@@ -320,6 +350,13 @@
   failing about 1 test in 6 full runs. Fix before e2e goes into CI,
   probably by running e2e against `next build` + `next start` (the
   styleguide specs need a dev-only route, so they would need another home).
+- `next dev` logs `Route "/[locale]/demo": Could not validate \`instant\`
+  because an error prevented the target segment from rendering` (cause
+  `NEXT_REDIRECT`) during e2e: /[locale]/demo only redirects to
+  /[locale]/demo/products, and partial prefetching's instant validation
+  treats the redirect as an error. Pre-existing (seen with the task 9
+  part 3 changes stashed); tests pass. Look at it with the move to
+  `next build` + `next start` for e2e.
 - Photo-rule tuning (own task, before the photo default can go back on).
   What the task 5 measurement found (docs/measurements/vision.md): a
   material named from the photo (stool "din lemn" in 6/6 Haiku runs and on

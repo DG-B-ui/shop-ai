@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { useTranslations } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
+import { OnboardingSteps } from "@/components/onboarding/onboarding-steps";
 import { PageHeader } from "@/components/page-header";
 import { ProductListSkeleton } from "@/components/products/product-list-skeleton";
 import { ProductListView } from "@/components/products/product-list-view";
@@ -75,15 +76,7 @@ async function ProductsContent({
           </Button>
         </>
       }
-      emptyText={t("emptyText")}
-      emptyAction={
-        <Button asChild>
-          <Link href="/dashboard/import">
-            <UploadIcon aria-hidden="true" />
-            {t("importAction")}
-          </Link>
-        </Button>
-      }
+      empty={<OnboardingSteps />}
     />
   );
 }
