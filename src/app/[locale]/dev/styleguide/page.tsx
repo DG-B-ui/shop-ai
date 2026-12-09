@@ -8,9 +8,19 @@ import {
 } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Fragment, type ReactNode } from "react";
 import { AppShell } from "@/components/app-shell/app-shell";
+import { NextActionCard } from "@/components/dashboard/next-action-card";
+import { DropZoneStatesDemo, PreviewCardsDemo } from "@/components/dev/import-demos";
+import { BeforeAfter } from "@/components/landing/before-after";
+import { LandingCtas } from "@/components/landing/landing-ctas";
+import { LandingSteps } from "@/components/landing/landing-steps";
+import { OnboardingSteps } from "@/components/onboarding/onboarding-steps";
+import { SiteFooter } from "@/components/site-footer";
+import { SiteHeader } from "@/components/site-header";
+import type { Locale } from "@/i18n/routing";
+import { nextAction } from "@/lib/next-action";
 import { ShopName } from "@/components/app-shell/shop-name";
 import { UserMenu } from "@/components/app-shell/user-menu";
 import {
@@ -150,6 +160,13 @@ const EXPORT_SUMMARIES = [
 
 const SAMPLE_LIST_PARAMS: ProductListParams = { status: "all", page: 2, sort: "updated" };
 
+// One per kind, from the real helper.
+const NEXT_ACTIONS = [
+  nextAction({ shopTotal: 12, none: 5, draft: 4, approved: 3 }),
+  nextAction({ shopTotal: 7, none: 0, draft: 1, approved: 6 }),
+  nextAction({ shopTotal: 9, none: 0, draft: 0, approved: 9 }),
+].filter((next) => next.kind !== "empty");
+
 const SAMPLE_PRODUCTS: ProductListRow[] = [
   { id: "00000000-0000-4000-8000-000000000001", name: "Cană ceramică albastră 350 ml", category: "Căni", sku: "CAN-350-BL", price: "49.90", imageUrl: null, status: "approved", hasNewDraft: true, updatedAt: new Date("2026-11-10T09:30:00Z") },
   { id: "00000000-0000-4000-8000-000000000002", name: "Ceai verde Sencha 100 g", category: "Ceaiuri", sku: "CEA-SEN-100", price: "32.00", imageUrl: "/missing-image.jpg", status: "draft", hasNewDraft: false, updatedAt: new Date("2026-11-08T14:00:00Z") },
@@ -193,6 +210,7 @@ export default function StyleguidePage() {
 
 function StyleguideContent() {
   const t = useTranslations("CsvImport");
+  const locale = useLocale() as Locale;
 
   return (
     <>
@@ -437,6 +455,16 @@ function StyleguideContent() {
       </Section>
 
       <Section
+        title="CSV import"
+        description="The upload zone: idle (drop a file or click to choose; on phones only “choose”), a file dragged over it, a chosen file, and a refused one (not a CSV or over 2 MB; the message is the page's error alert). The sample link sits in the zone, outside the click target. Below md the preview is a list of cards instead of the table above; a card with issues takes the row's tint."
+      >
+        <div className="flex flex-col gap-6">
+          <DropZoneStatesDemo />
+          <PreviewCardsDemo />
+        </div>
+      </Section>
+
+      <Section
         title="Product list"
         description="Status tabs with counts, search + sort (typing here navigates to the real list), the md+ table and the mobile cards (both shown here; the real page shows one per breakpoint), pagination. Rows link to the product page; the second row's image fails to load and falls back to the icon."
       >
@@ -554,6 +582,39 @@ function StyleguideContent() {
             }
           />
           <ErrorStateDemo />
+        </div>
+      </Section>
+
+      <Section
+        title="Onboarding and next action"
+        description="A new account's empty shop (dashboard and product list): the three steps with the import and sample links. Once products exist, the dashboard's next step with real counts: products without a description, then drafts to approve, then the export."
+      >
+        <div className="flex flex-col gap-6">
+          <OnboardingSteps />
+          {NEXT_ACTIONS.map((next) => (
+            <NextActionCard key={next.kind} next={next} />
+          ))}
+        </div>
+      </Section>
+
+      <Section
+        title="Landing"
+        description="The public home page's pieces: the CTAs, the three steps with their themed screenshots (mobile crops below lg) and the before/after from the demo fixtures."
+      >
+        <div className="flex flex-col gap-8">
+          <LandingCtas />
+          <LandingSteps locale={locale} />
+          <BeforeAfter />
+        </div>
+      </Section>
+
+      <Section
+        title="Public header and footer"
+        description="The header of the public pages: below md the language is one globe button with a menu (make the window narrower to see it), from md the RO/EN links. The footer stacks on phones."
+      >
+        <div className="flex flex-col gap-6 rounded-lg border">
+          <SiteHeader />
+          <SiteFooter />
         </div>
       </Section>
 
