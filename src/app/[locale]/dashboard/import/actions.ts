@@ -3,7 +3,8 @@
 import { headers } from "next/headers";
 import { localeFromCookieHeader } from "@/i18n/api-locale";
 import { redirect } from "@/i18n/navigation";
-import { MAX_FILE_BYTES, type ImportErrorCode } from "@/lib/import-issues";
+import { checkUploadFile } from "@/lib/import-file";
+import type { ImportErrorCode } from "@/lib/import-issues";
 import { importMappingSchema, type ImportMapping } from "@/lib/import-mapping";
 import { auth } from "@/server/auth";
 import {
@@ -44,7 +45,8 @@ async function readUpload(formData: FormData): Promise<Upload | Failure> {
   const file = formData.get("file");
   if (!(file instanceof File)) return { ok: false, error: "noFile" };
   // Checked before reading the body into memory.
-  if (file.size > MAX_FILE_BYTES) return { ok: false, error: "tooLarge" };
+  const fileError = checkUploadFile(file);
+  if (fileError) return { ok: false, error: fileError };
 
   let mapping: ImportMapping | undefined;
   const mappingField = formData.get("mapping");

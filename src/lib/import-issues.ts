@@ -27,6 +27,7 @@ export const IMPORT_ERROR_CODES = [
   // Request-level (server actions).
   "noShop",
   "noFile",
+  "notCsv",
   "conflict",
   // The shop is the public read-only demo shop (task 7.5).
   "readOnly",
