@@ -136,16 +136,13 @@ function orderBy(listed: ShopProducts, sort: ProductSort): SQL[] {
   }
 }
 
-export async function listProducts(input: ListProductsInput): Promise<ProductList> {
-  const pageSize = Math.min(Math.max(Math.trunc(input.pageSize) || 1, 1), MAX_PAGE_SIZE);
-  const requestedPage = Math.max(Math.trunc(input.page) || 1, 1);
+export type ProductCounts = StatusCounts & Pick<ProductList, "shopTotal">;
 
-  const listed = shopProducts(input.shopId);
-  const search = searchCondition(listed, input.q);
+// One query: the per-status counts (matching the search) and the shop total.
+async function queryCounts(listed: ShopProducts, search: SQL): Promise<ProductCounts> {
   const countWhere = (status: ProductStatus) =>
     sql<number>`(count(*) filter (where ${search} and ${listed.status} = ${status}))::int`;
-
-  const countsQuery = db
+  const [row] = await db
     .with(listed)
     .select({
       shopTotal: sql<number>`count(*)::int`,
@@ -155,6 +152,21 @@ export async function listProducts(input: ListProductsInput): Promise<ProductLis
       approved: countWhere("approved"),
     })
     .from(listed);
+  return row;
+}
+
+// The counts of listProducts without a page of rows (the dashboard's next action).
+export async function countProducts(input: Pick<ListProductsInput, "shopId" | "q">): Promise<ProductCounts> {
+  const listed = shopProducts(input.shopId);
+  return queryCounts(listed, searchCondition(listed, input.q));
+}
+
+export async function listProducts(input: ListProductsInput): Promise<ProductList> {
+  const pageSize = Math.min(Math.max(Math.trunc(input.pageSize) || 1, 1), MAX_PAGE_SIZE);
+  const requestedPage = Math.max(Math.trunc(input.page) || 1, 1);
+
+  const listed = shopProducts(input.shopId);
+  const search = searchCondition(listed, input.q);
 
   const where =
     input.status === "all" ? search : and(search, eq(listed.status, input.status));
@@ -169,7 +181,7 @@ export async function listProducts(input: ListProductsInput): Promise<ProductLis
       .offset((page - 1) * pageSize);
 
   // Both queries run together; only a page past the end needs a second try.
-  const [[countRow], firstRows] = await Promise.all([countsQuery, rowsAt(requestedPage)]);
+  const [countRow, firstRows] = await Promise.all([queryCounts(listed, search), rowsAt(requestedPage)]);
   const { shopTotal, ...counts } = countRow;
   const total = counts[input.status];
   const lastPage = Math.max(Math.ceil(total / pageSize), 1);

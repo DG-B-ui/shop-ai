@@ -121,15 +121,47 @@
     "save": "Salvează",
     "importLink": "Importă produse din CSV",
     "subtitle": "Importă produsele magazinului și alege limba în care se generează descrierile.",
-    "getStartedTitle": "Începe aici",
     "importCardTitle": "Importă produse",
     "importCardText": "Încarcă un CSV (de exemplu un export Shopify). Vezi o previzualizare înainte de a salva ceva.",
-    "productsCardTitle": "Produse",
-    "productsCardText": "Lista produselor și starea descrierilor lor.",
-    "productsLink": "Vezi produsele",
     "settingsTitle": "Setările magazinului",
     "accountTitle": "Cont",
-    "saved": "Setare salvată."
+    "saved": "Setare salvată.",
+    "nextTitle": "Următorul pas",
+    "next": {
+      "none": {
+        "title": "{count, plural, one {# produs fără descriere} few {# produse fără descriere} other {# de produse fără descriere}}",
+        "text": "Deschide un produs și generează-i descrierea.",
+        "link": "Vezi produsele fără descriere"
+      },
+      "draft": {
+        "title": "{count, plural, one {# ciornă de aprobat} few {# ciorne de aprobat} other {# de ciorne de aprobat}}",
+        "text": "Citește ciornele, editează-le dacă e nevoie și aprobă-le.",
+        "link": "Vezi ciornele"
+      },
+      "export": {
+        "title": "Toate descrierile sunt aprobate",
+        "text": "Exportă descrierile aprobate într-un CSV pentru Shopify.",
+        "link": "Exportă pentru Shopify"
+      }
+    }
+  },
+  "Onboarding": {
+    "title": "Primii pași",
+    "intro": "Magazinul tău nu are încă produse. Trei pași până la prima descriere aprobată:",
+    "import": {
+      "title": "Importă produsele",
+      "text": "Încarcă un CSV, de exemplu exportul de produse din Shopify. Nu ai unul la îndemână? Descarcă fișierul de exemplu, cu 8 produse inventate.",
+      "link": "Importă un CSV",
+      "sample": "Descarcă fișierul de exemplu"
+    },
+    "generate": {
+      "title": "Generează o descriere",
+      "text": "Deschide un produs din listă și apasă „Generează descrierea”. Textul apare pe ecran pe măsură ce este scris."
+    },
+    "approve": {
+      "title": "Aprobă și exportă",
+      "text": "Citește descrierea, editeaz-o dacă e nevoie și aprob-o. Descrierile aprobate se exportă într-un CSV compatibil cu Shopify."
+    }
   },
   "CsvImport": {
     "title": "Importă produse",
@@ -279,7 +311,6 @@
     "skuValue": "SKU {sku}",
     "updatedOn": "Actualizat {date}",
     "emptyTitle": "Niciun produs încă",
-    "emptyText": "Importă produsele magazinului dintr-un fișier CSV (de exemplu un export Shopify), apoi generează descrierile.",
     "noResultsTitle": "Niciun produs găsit",
     "noResultsText": "Niciun produs nu se potrivește cu căutarea sau filtrul ales.",
     "clearFilters": "Șterge filtrele",

@@ -1,4 +1,4 @@
-import { DownloadIcon } from "lucide-react";
+import { DownloadIcon, PackageIcon } from "lucide-react";
 import type { Metadata } from "next";
 import { useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import { PageHeader } from "@/components/page-header";
 import { ProductListSkeleton } from "@/components/products/product-list-skeleton";
 import { ProductListView } from "@/components/products/product-list-view";
+import { EmptyState } from "@/components/states/empty-state";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { DEMO_ROUTES, PRODUCT_PAGE_SIZE, parseProductListParams } from "@/lib/product-list-params";
@@ -57,7 +58,7 @@ async function DemoProductsContent({ searchParams }: Pick<PageProps<"/[locale]/d
           </Link>
         </Button>
       }
-      emptyText={tDemo("unavailableText")}
+      empty={<EmptyState icon={PackageIcon} title={t("emptyTitle")} description={tDemo("unavailableText")} />}
     />
   );
 }

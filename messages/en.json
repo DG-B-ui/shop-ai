@@ -121,15 +121,47 @@
     "save": "Save",
     "importLink": "Import products from CSV",
     "subtitle": "Import your shop’s products and choose the language descriptions are generated in.",
-    "getStartedTitle": "Get started",
     "importCardTitle": "Import products",
     "importCardText": "Upload a CSV (for example a Shopify export). You’ll see a preview before anything is saved.",
-    "productsCardTitle": "Products",
-    "productsCardText": "Your product list and the status of each description.",
-    "productsLink": "View products",
     "settingsTitle": "Shop settings",
     "accountTitle": "Account",
-    "saved": "Setting saved."
+    "saved": "Setting saved.",
+    "nextTitle": "Next step",
+    "next": {
+      "none": {
+        "title": "{count, plural, one {# product without a description} other {# products without a description}}",
+        "text": "Open a product and generate its description.",
+        "link": "View products without a description"
+      },
+      "draft": {
+        "title": "{count, plural, one {# draft to approve} other {# drafts to approve}}",
+        "text": "Read the drafts, edit them if needed and approve them.",
+        "link": "View drafts"
+      },
+      "export": {
+        "title": "Every description is approved",
+        "text": "Export the approved descriptions to a CSV for Shopify.",
+        "link": "Export for Shopify"
+      }
+    }
+  },
+  "Onboarding": {
+    "title": "Getting started",
+    "intro": "Your shop has no products yet. Three steps to your first approved description:",
+    "import": {
+      "title": "Import your products",
+      "text": "Upload a CSV, for example your Shopify product export. No file at hand? Download the sample file with 8 made-up products.",
+      "link": "Import a CSV",
+      "sample": "Download the sample file"
+    },
+    "generate": {
+      "title": "Generate a description",
+      "text": "Open a product from the list and press “Generate description”. The text appears on screen as it is written."
+    },
+    "approve": {
+      "title": "Approve and export",
+      "text": "Read the description, edit it if needed and approve it. Approved descriptions export to a Shopify-compatible CSV."
+    }
   },
   "CsvImport": {
     "title": "Import products",
@@ -279,7 +311,6 @@
     "skuValue": "SKU {sku}",
     "updatedOn": "Updated {date}",
     "emptyTitle": "No products yet",
-    "emptyText": "Import your shop’s products from a CSV file (for example a Shopify export), then generate their descriptions.",
     "noResultsTitle": "No products found",
     "noResultsText": "No product matches your search or the selected filter.",
     "clearFilters": "Clear filters",

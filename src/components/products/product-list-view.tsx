@@ -1,4 +1,4 @@
-import { PackageIcon, SearchXIcon } from "lucide-react";
+import { SearchXIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { PageHeader } from "@/components/page-header";
@@ -22,17 +22,15 @@ export function ProductListView({
   list,
   routes,
   actions,
-  emptyText,
-  emptyAction,
+  empty,
 }: {
   params: ProductListParams;
   list: ProductList | null;
   routes: ProductRoutes;
   /** The header's buttons, shown when the shop has products. */
   actions?: ReactNode;
-  /** The empty shop's text and action (e.g. Import products). */
-  emptyText: string;
-  emptyAction?: ReactNode;
+  /** What an empty shop shows under the header (the dashboard's onboarding steps). */
+  empty: ReactNode;
 }) {
   const t = useTranslations("Products");
   const shopTotal = list?.shopTotal ?? 0;
@@ -49,7 +47,7 @@ export function ProductListView({
     return (
       <>
         {header}
-        <EmptyState icon={PackageIcon} title={t("emptyTitle")} description={emptyText} action={emptyAction} />
+        {empty}
       </>
     );
   }
