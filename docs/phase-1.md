@@ -357,6 +357,9 @@
   treats the redirect as an error. Pre-existing (seen with the task 9
   part 3 changes stashed); tests pass. Look at it with the move to
   `next build` + `next start` for e2e.
+- photo-input.spec.ts:48 (photo notice) timed out once in a full e2e run
+  (76/77, Dec 9), passed 3/3 alone; likely load-related like the `next dev`
+  flake.
 - Photo-rule tuning (own task, before the photo default can go back on).
   What the task 5 measurement found (docs/measurements/vision.md): a
   material named from the photo (stool "din lemn" in 6/6 Haiku runs and on
